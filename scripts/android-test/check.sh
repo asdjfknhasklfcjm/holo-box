@@ -22,6 +22,7 @@ javac -encoding UTF-8 --release 8 -classpath "$sdk" -d classes "$src/WindowTest.
 adb install --no-streaming window.apk
 adb shell am force-stop com.holobox.mobile
 timeout 225 adb shell am instrument -w -r com.holobox.windowtest/.WindowTest | tee result
+grep -Fq 'livePaint=passed' result
 grep -Fq 'windowTest=passed' result
 grep -Fq 'INSTRUMENTATION_CODE: -1' result
-echo 'Verified automatic window recovery, Back, repeated loss protection and a manual reload.'
+echo 'Verified 27 live-cover samples, automatic window recovery, Back, repeated loss protection and a manual reload.'

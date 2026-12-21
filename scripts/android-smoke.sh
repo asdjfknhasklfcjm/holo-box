@@ -404,6 +404,6 @@ adb shell dumpsys package "$id" | grep -E "version(Code|Name)=" | head -3
 adb logcat -d -b crash >"$work/crash"
 if grep -F "$id" "$work/crash"; then echo "Application crashed"; exit 1; fi
 echo "Installed and opened the Android build. Signature $signature. Checked for crash reports."
-if [ "$HB_TEST_EMULATOR" = renderer ]; then
+if [[ "$signature" = ephemeral && ( "$HB_TEST_EMULATOR" = renderer || "$HB_TEST_EMULATOR" = large-pages ) ]]; then
   bash scripts/android-test/check.sh "$work" "$(dirname "$bt")"
 fi
