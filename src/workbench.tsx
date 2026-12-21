@@ -254,7 +254,7 @@ function DownloadQueue() {
     <div className="workbench-actions muted"><span>{groups.size} {tr("项 ·")} {ordered.filter(([,g])=>g.some(active)).length} {tr("项处理中")}</span>
       {disk?.free!=null&&<span>{tr("可用")} {size(disk.free)}</span>}</div>
     {isMobile()?<p className="muted">{tr("在下载完成后点「保存到…」将封面导出到手机。")}</p>:<p className="file-path muted">{tr("默认目录")}　{settings.folder??tr("影片 / Holo Box")}</p>}
-    {disk?.issue&&<p role="alert" className="form-error">{disk.issue}{tr("。重新接入后可单独重试。")}</p>}
+    {disk?.issue&&<p role="alert" className="form-error">{errorText(disk.issue)}{tr("。重新接入后可单独重试。")}</p>}
     {!jobs.length&&<p className="muted">{tr("暂无下载任务")}</p>}
     {ordered.map(([key,list])=>{
       const first=list[0],failed=list.some(j=>j.state==="failed"),count=list.filter(j=>j.state==="complete").length;
@@ -871,7 +871,7 @@ export function RuleSettings({snapshot,browseMembers,submitted,initialMember}:{i
       {!!submitted && <small>{tr("最近一次我推通知提交给系统 ·")} {windowTime(submitted)}</small>}
     </section>
       <section className="panel"><h2>{isMac()?tr("macOS 系统通知"):tr("系统通知")}</h2>
-        {isMobile()&&<p className="muted">{tr("手机在应用打开时同步。系统暂停应用后可能收不到即时提醒，重新打开时会补收信息。")}</p>}
+        {isMobile()&&<p className="muted">{tr("已开系统提醒且时间明确的企划与游戏，最多预排最近 48 个提醒。系统可能延迟通知。新消息及改期在应用打开时同步。")}</p>}
         <p className="muted">{tr("下列事件开关只控制我推横幅。推文、投稿和直播仍会进入收件箱。")}</p>
         <div className="workbench-actions">
           {permission === 2 ? <span>{tr("已授权")}</span> : <button className="primary" onClick={() => void wb.perform(async () => {

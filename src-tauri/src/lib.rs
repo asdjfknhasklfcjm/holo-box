@@ -24,6 +24,10 @@ mod response;
 mod workspace;
 mod youtube_comments;
 mod platform;
+#[cfg(any(mobile,test))]
+mod notification_plan;
+#[cfg(any(mobile,test))]
+mod phone_usage;
 mod inline_player;
 
 use shorts::play_shorts;
@@ -53,6 +57,8 @@ struct App {
     snapshot_sync: tokio::sync::Mutex<()>,
     download_wake: Notify,
     cancel_video: AtomicBool,
+    #[cfg(mobile)]
+    budget: phone_usage::Budget,
 }
 
 impl App {
@@ -92,6 +98,8 @@ impl App {
             snapshot_sync: tokio::sync::Mutex::new(()),
             download_wake: Notify::new(),
             cancel_video: AtomicBool::new(false),
+            #[cfg(mobile)]
+            budget: phone_usage::Budget::default(),
         })
     }
 
@@ -571,6 +579,8 @@ async fn synchronizer(app: Arc<App>, on_change: impl Fn() + Sync) {
 
 async fn sync_sources(app: &App, client: &reqwest::Client, on_change: impl Fn()) {
     loop {
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Core).await;
         let pending = app.db().and_then(|db| {
             store::heartbeat(&db, now())?;
             store::next_source(&db)
@@ -603,8 +613,22 @@ async fn sync_sources(app: &App, client: &reqwest::Client, on_change: impl Fn())
 
 async fn verify_youtube(app: &App, client: &reqwest::Client, on_change: impl Fn()) {
     loop {
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Core).await;
         match app.db().and_then(|db| store::youtube_watch_candidates(&db, now())) {
             Ok(candidates) if !candidates.is_empty() => {
+                // Do not verify hundreds of old uploads on a metered link.
+                // The normal query already orders active/upcoming streams first.
+                #[cfg(mobile)]
+                let candidates=if app.budget.allowed(phone_usage::Task::Video) {candidates} else {
+                    app.db().map(|db|candidates.into_iter().filter(|id| {
+                        store::load_activity(&db,id).ok().flatten().is_some_and(|a|matches!(a.live_status.as_deref(),Some("live"|"upcoming")))
+                    }).take(2).collect::<Vec<_>>()).unwrap_or_default()
+                };
+                if candidates.is_empty(){
+                    tokio::time::sleep(std::time::Duration::from_secs(30)).await;
+                    continue;
+                }
                 let results: Vec<_> = stream::iter(candidates)
                     .map(|activity_id| async move {
                         let result = verify_youtube_video(client, &activity_id).await;
@@ -840,6 +864,71 @@ fn hold_awake_for_observation(started: i64) {
     }
 }
 
+// Only advertise a ready database after the whole restore check and first
+// write succeeded. The UI can retry without a second set of workers or a reset.
+fn prepare_local(data_dir: PathBuf) -> Result<Arc<App>, (native::StartupProblem,String)> {
+    use native::StartupProblem as Problem;
+    backup::recover_on_start(&data_dir, false).map_err(|reason|(Problem::Recovery,reason))?;
+    let service = collector::Client::load(&data_dir).map_err(|e|(Problem::Collector,e.to_string()))?;
+    let state = Arc::new(App::open(data_dir, service).map_err(|e|(Problem::Database,e.to_string()))?);
+    if state.collector.is_none() {
+        let db = state.db().map_err(|e|(Problem::Database,e))?;
+        store::heartbeat(&db, now()).map_err(|e|(Problem::Database,e))?;
+        #[cfg(target_os = "macos")]
+        hold_awake_for_observation(store::audit_started(&db).map_err(|e|(Problem::Database,e))?);
+    }
+    Ok(state)
+}
+
+fn start_local(app: &tauri::AppHandle) -> Result<(), (native::StartupProblem, String)> {
+    if app.try_state::<Arc<App>>().is_some() {
+        return Ok(());
+    }
+    let dir=app.path().app_data_dir().map_err(|e|(native::StartupProblem::Database,e.to_string()))?;
+    let state=prepare_local(dir)?;
+    if !app.manage(state.clone()) {
+        return Ok(());
+    }
+    native::init(app.clone());
+    #[cfg(mobile)]
+    tauri::async_runtime::spawn(platform::listen_mobile(app.clone()));
+    #[cfg(mobile)]
+    tauri::async_runtime::spawn(phone_usage::monitor(state.clone(),app.clone()));
+    locale::init(&state);
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
+    if let Err(err) = install_tray(app) {
+        // The main window remains open and can still be quit normally.
+        eprintln!("Holo Box tray is unavailable: {err}");
+    }
+    #[cfg(mobile)]
+    tauri::async_runtime::spawn(notification_plan::run(state.clone()));
+    tauri::async_runtime::spawn(workspace::send_alerts(state.clone()));
+    tauri::async_runtime::spawn(workspace::notification_clicks(app.clone()));
+    tauri::async_runtime::spawn(media::run_downloads(app.clone(), state.clone()));
+    if state.collector.is_some(){tauri::async_runtime::spawn(fan::retry_policy(state.clone()));}
+    if state.collector.is_none() {
+        let handle = app.clone();
+        tauri::async_runtime::spawn(synchronizer(state, move || {
+            let _ = handle.emit("sync-changed", ());
+        }));
+    }
+    Ok(())
+}
+
+// A failing instance exposes the type only, never local paths or config.
+// Retry goes through the same checked path as cold launch.
+#[derive(Default)]
+struct StartupState(Mutex<Option<native::StartupProblem>>);
+
+#[tauri::command]
+fn startup_check(gui: tauri::AppHandle, status: tauri::State<'_,StartupState>, retry:bool) -> Option<native::StartupProblem> {
+    let Ok(mut problem) = status.0.lock() else {return Some(native::StartupProblem::Database)};
+    if retry && problem.is_some() {
+        *problem = start_local(&gui).err().map(|e|e.0);
+    }
+    *problem
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(desktop)]
@@ -880,36 +969,14 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_holo_portable::init());
     builder
         .plugin(tauri_plugin_opener::init())
+        .manage(StartupState::default())
         .setup(|app| {
-            use native::{startup_error,StartupProblem};
-            let data_dir = app.path().app_data_dir().unwrap_or_else(|e|startup_error(StartupProblem::Database,&e.to_string()));
-            backup::recover_on_start(&data_dir, false).unwrap_or_else(|reason| startup_error(StartupProblem::Recovery,&reason));
-            let service = collector::Client::load(&data_dir).unwrap_or_else(|e|startup_error(StartupProblem::Collector,&e.to_string()));
-            let state = Arc::new(App::open(data_dir, service).unwrap_or_else(|e|startup_error(StartupProblem::Database,&e.to_string())));
-            app.manage(state.clone());
-            native::init(app.handle().clone());
-            #[cfg(mobile)]
-            tauri::async_runtime::spawn(platform::listen_mobile(app.handle().clone()));
-            locale::init(&state);
-            #[cfg(any(target_os = "macos", target_os = "windows"))]
-            install_tray(app)?;
-            tauri::async_runtime::spawn(workspace::send_alerts(state.clone()));
-            tauri::async_runtime::spawn(workspace::notification_clicks(app.handle().clone()));
-            tauri::async_runtime::spawn(media::run_downloads(app.handle().clone(), state.clone()));
-            if state.collector.is_some(){tauri::async_runtime::spawn(fan::retry_policy(state.clone()));}
-            if state.collector.is_none() {
-                {
-                    let db = state.db().map_err(std::io::Error::other)?;
-                    store::heartbeat(&db, now()).map_err(std::io::Error::other)?;
-                    #[cfg(target_os = "macos")]
-                    hold_awake_for_observation(
-                        store::audit_started(&db).map_err(std::io::Error::other)?,
-                    );
-                }
-                let handle = app.handle().clone();
-                tauri::async_runtime::spawn(synchronizer(state, move || {
-                    let _ = handle.emit("sync-changed", ());
-                }));
+            let status=app.state::<StartupState>();
+            let mut gate=status.0.lock().map_err(|_| std::io::Error::other("Holo Box startup unavailable"))?;
+            if let Err((kind, _reason))=start_local(app.handle()){
+                *gate=Some(kind);
+                #[cfg(target_os="macos")]
+                native::startup_error(kind,&_reason);
             }
             Ok(())
         })
@@ -954,6 +1021,9 @@ pub fn run() {
             workspace::export_materials,
             native::pick_workbench_path,
             platform::device,
+            #[cfg(mobile)]
+            phone_usage::mobile_activity,
+            startup_check,
             platform::open_notification_settings,
             platform::export_file,
             platform::short_comments,
@@ -978,6 +1048,8 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("启动 Holo Box 失败")
         .run(|_app, _event| {
+            #[cfg(mobile)]
+            if matches!(_event, tauri::RunEvent::Resumed) { notification_plan::changed(); }
             #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Reopen { has_visible_windows: false, .. } = _event {
                 if let Some(window) = _app.get_webview_window("main") {
@@ -991,7 +1063,7 @@ pub fn run() {
 }
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
-fn install_tray(app: &tauri::App) -> tauri::Result<()> {
+fn install_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
     use tauri::menu::{Menu, MenuItem};
     let language=locale::current();
     let mut labels=Vec::new();
@@ -1052,6 +1124,36 @@ mod network_tests {
     use super::*;
     use std::io::{Read, Write};
     use std::net::TcpListener;
+
+    #[test]
+    fn broken_service_or_storage_never_launches_empty_or_destroys_the_store() {
+        use native::StartupProblem;
+        use std::fs;
+        let id = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let root = std::env::temp_dir().join(format!("holo-cold-start-{}-{id}",std::process::id()));
+        fs::create_dir(&root).unwrap();
+        let cfg=root.join("collector.json");
+        let db=root.join("holo-box.sqlite3");
+        fs::write(&cfg,b"{").unwrap();
+        assert_eq!(prepare_local(root.clone()).err().unwrap().0, StartupProblem::Collector);
+        assert!(!db.exists());
+        assert_eq!(fs::read(&cfg).unwrap(),b"{");
+        fs::remove_file(&cfg).unwrap();
+        fs::write(&db,b"incomplete database").unwrap();
+        assert!(matches!(prepare_local(root.clone()).err().unwrap().0,StartupProblem::Recovery|StartupProblem::Database));
+        assert_eq!(fs::read(&db).unwrap(), b"incomplete database");
+        fs::remove_file(&db).unwrap();
+        let app=prepare_local(root.clone()).unwrap();
+        workspace::set_config(&app.db().unwrap(),"probe", &17_i32).unwrap();
+        drop(app);
+        fs::write(&cfg,b"[]").unwrap();
+        assert_eq!(prepare_local(root.clone()).err().unwrap().0,StartupProblem::Collector);
+        fs::remove_file(&cfg).unwrap();
+        let second=prepare_local(root.clone()).unwrap();
+        assert_eq!(workspace::config::<i32>(&second.db().unwrap(),"probe").unwrap(),17);
+        drop(second);
+        fs::remove_dir_all(&root).unwrap();
+    }
 
     #[tokio::test]
     async fn polling_recovers_after_an_http_outage_and_imports_the_new_item() {

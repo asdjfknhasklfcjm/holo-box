@@ -1,6 +1,6 @@
 import {errorText} from "./i18n/errors.ts";
 import { HandSheet } from "./handset";
-import { useHandset } from "./device";
+import { useHandset, usePhoneScope } from "./device";
 import { unit, tr, locale } from "./i18n/language";
 import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { invoke } from "@tauri-apps/api/core";
@@ -172,6 +172,7 @@ function exposure(p: Prefs) {
 const savedScroll = new Map<string, number>();
 let persistence = Promise.resolve();
 export function FanPage({ data, bookmarks, open, saved = false, target }: Props) {
+  usePhoneScope("fan");
   const wb = useWorkbench();
   const [feed, setFeed] = useState<Feed>();
   const [edition, reprint] = useState(0);

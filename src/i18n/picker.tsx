@@ -14,16 +14,17 @@ function setDesktopLanguage(language: Language) {
 }
 
 let startup: Promise<void> = Promise.resolve();
-export async function bootLanguage() {
+export async function bootLanguage(save=true) {
   const saved = localStorage.getItem(preference);
   const lang = initialLanguage(saved, navigator.language, !!localStorage.getItem("hb-welcome"));
   await prepareLanguage(lang);
   // Remember the first-run system choice before the guide marks this as an existing profile.
-  if (saved !== lang) {
+  if (save && saved !== lang) {
     try { localStorage.setItem(preference, lang) }
     catch { console.warn("Unable to keep the initial language on this device") }
   }
   activateLanguage(lang);
+  if (!save) return;
   startup = setDesktopLanguage(lang).catch(() => {
     // A temporary database failure must still leave the recovery interface usable.
     console.warn("Could not apply the launch language to the desktop menu");

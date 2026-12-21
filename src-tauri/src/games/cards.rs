@@ -165,8 +165,12 @@ async fn scan(lang: &str, u: &mut Update, c: &Client) -> Result<()> {
 }
 pub(crate) async fn run(app: &App, c: &Client) {
     loop {
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Cards).await;
         let mut data: Updates = app.db().and_then(|db| config(&db, KEY)).unwrap_or_default();
         for lang in ["jp", "en"] {
+            #[cfg(mobile)]
+            app.budget.wait(crate::phone_usage::Task::Cards).await;
             let u = data.entry(lang.into()).or_default();
             if now() - u.attempt < if u.error.is_empty() { 86400 } else { 3600 } {
                 continue;

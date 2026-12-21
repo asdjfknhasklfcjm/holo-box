@@ -1,3 +1,4 @@
+import {usePhoneScope} from "../device";
 import {errorText} from "../i18n/errors.ts";
 import { locale, tr } from "../i18n/language";
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
@@ -293,6 +294,8 @@ export function Games({
     if (item) change(item.game);
   }, [item?.id]);
   const game = item?.game ?? current;
+  usePhoneScope("games");
+  usePhoneScope(game==="ocg"?"cards":"core");
   if (!data) return <p className="g-blank">{store.error || tr("正在读取本地资料…")}</p>;
   const p = { data, save, snapshot, open };
   const followed = item && isFollowed(data, item);

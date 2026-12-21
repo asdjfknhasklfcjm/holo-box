@@ -136,6 +136,11 @@ main { overflow: auto; scrollbar-gutter: stable }
 .schedule-row { display: flex; align-items: center; gap: 9px; padding: 9px 12px; min-height: 40px; text-align: left; min-width: 0 }
 .schedule-row + .schedule-row { border-top: 1px solid var(--line) }
 .schedule-row:hover, .activity-row:hover { background: var(--hover) }
+.schedule-time svg { display:none }
+.schedule-by { display:none; color:var(--muted); font-size:12px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+@media(min-width:1180px) {
+  .schedule-by { display:block; max-width:132px }
+}
 .schedule-time { font-size: 11px; color: var(--accent); font-variant-numeric: tabular-nums; min-width: 69px; flex: none }
 .schedule-title { flex: 1; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; font-size: 12px; font-weight: 560 }
 .schedule-row > svg { color: var(--muted); flex: none }
@@ -229,6 +234,8 @@ button:is(.content-bookmark,.art-bookmark)[aria-pressed=false]:hover {
 .empty p, .startup p { color: var(--muted); font-size: 13px }
 .startup { min-height: 100vh }
 .startup img { width: 80px }
+.launch-help p {max-inline-size:34em;line-height:1.75;text-wrap:pretty}
+.launch-help .primary {min-height:44px;margin-top:8px}
 .member-actions { display: flex; align-items: center; gap: 8px; margin-left: auto }
 .member-actions .secondary { min-height: 40px }
 .member-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin-top: 14px }

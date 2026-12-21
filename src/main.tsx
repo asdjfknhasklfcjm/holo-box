@@ -43,7 +43,7 @@ import "./styles.css";
 import "./experience.css";
 import { HandNav, HandFilters } from "./handset";
 import { PortablePlayer } from "./portable-player";
-import { initDevice, isMac, isMobile, isWindows, useDeviceBack, useHandset } from "./device";
+import { initDevice, isMac, isMobile, isWindows, useDeviceBack, useHandset, usePhoneScope } from "./device";
 import "./handset.css";
 import "./handset-content.css";
 
@@ -677,8 +677,9 @@ function FeedView({ data, view, changeView, save, open, bookmarks, liveControls,
           <div className="section-heading upcoming"><h2><CalendarClock size={18} /> {tr("即将开播")} <span className="count">{upcoming.length}</span></h2></div>
           <div className="schedule-list">{(view === "live" ? upcoming : upcoming.slice(0,3)).map(activity =>
             <div className="schedule-entry" data-row-key={activity.id} key={activity.id}><button className="schedule-row" onClick={() => wb.play(activity)}>
-              <span className="schedule-time">{dateTime(activity.publishedAt)}</span>
+              <span className="schedule-time"><Clock3 aria-hidden size={13}/>{dateTime(activity.publishedAt)}</span>
               <Avatar member={memberMap.get(activity.memberIds[0])} size="small" />
+              <span className="schedule-by" title={publisherOf(activity)}>{publisherOf(activity)}</span>
               <span className="schedule-title">{activity.title}</span>
               <PlatformPill platform={activity.platform} /><ArrowUpRight size={15} />
             </button><LiveFollowButton live={activity} controls={liveControls} /><MaterialMenu activity={activity} /></div>)}</div>
@@ -1001,6 +1002,7 @@ function App({overview}: {overview:boolean}) {
   const [savingLive, setSavingLive] = useState(false);
   const [scope, setScope] = useState<Filters>();
   const [view, setView] = useState<View>(overview ? "all" : startupView);
+  usePhoneScope(["live","replays","videos","shorts","blackBox"].includes(view)?"video":view==="projects"||view==="calendar"?"shop":"core");
   const [fanTarget,showFan]=useState<FanTarget|null>(null);
   const [person,detail]=useState("");
   const [search,searchFor]=useState<string|null>(null);
@@ -1317,11 +1319,40 @@ class AppBoundary extends Component {
   }
 }
 
+type LaunchIssue = "recovery" | "collector" | "database";
+function LaunchHelp({issue}:{issue:LaunchIssue}) {
+  const [kind,update]=useState(issue);
+  const [busy,check]=useState(false);
+  async function retry() {
+    check(true);
+    try {
+      const problem=await invoke<LaunchIssue|null>("startup_check",{retry:true});
+      if(!problem) {location.reload();return}
+      update(problem);
+    } catch {update("database")}
+    finally {check(false)}
+  }
+  return <section className="startup launch-help" role="alert">
+    <img src={appIcon} alt="" />
+    <h1>{kind==="collector"?tr("无法读取采集服务配置"):kind==="recovery"?tr("资料库尚未通过启动检查"):tr("暂时无法打开资料库")}</h1>
+    <p>{kind==="collector"?tr("请检查 collector.json 是否可读，恢复原配置后再重试。应用没有切换到空白资料库。")
+       :tr("请检查可用空间，确认设备已解锁后重试。请保留应用和已有备份，避免卸载或清空数据。")}</p>
+    <button disabled={busy} className="primary" onClick={()=>void retry()}>{busy?tr("正在打开本地资料库…"):tr("重试读取")}</button>
+  </section>;
+}
+
 async function start() {
   const root = createRoot(document.getElementById("root")!);
   await initDevice();
   let interrupted = false;
   if (isTauri()) {
+    const issue=await invoke<LaunchIssue|null>("startup_check",{retry:false}).catch(()=>"database" as const);
+    if(issue){
+      try { appearance(); await bootLanguage(false) }
+      catch { console.warn("Unable to load recovery preferences") }
+      root.render(<LaunchHelp issue={issue}/>);
+      return;
+    }
     try {
       const pending = await invoke<{stamp:string;prefs:Record<string,string>}|null>("personal_data",{action:"pending-interface"});
       if (pending?.stamp && pending.prefs) {

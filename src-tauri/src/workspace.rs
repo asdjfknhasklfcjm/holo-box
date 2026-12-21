@@ -614,7 +614,10 @@ pub async fn save_alert_rules(app: State<'_, std::sync::Arc<App>>, rules: AlertR
     if let Some(service) = &app.collector {
         service.post::<()>("notification-rules", serde_json::to_value(&rules).map_err(error)?).await?;
     }
-    set_config(&*app.db()?, "alert_rules_v1", &rules)
+    set_config(&*app.db()?, "alert_rules_v1", &rules)?;
+    #[cfg(mobile)]
+    crate::notification_plan::changed();
+    Ok(())
 }
 
 #[tauri::command]
@@ -694,6 +697,8 @@ pub fn format_time(ms: i64) -> String {
 pub async fn verify_replays(app: &App, client: &reqwest::Client, on_change: impl Fn()) {
     use futures_util::{stream, StreamExt};
     loop {
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Core).await;
         let candidates = app.db().and_then(|db| replay_candidates(&db)).unwrap_or_default();
         let mut results = stream::iter(candidates).map(|activity| async move {
             let available = crate::media::verify_replay(client, &activity).await;
@@ -756,6 +761,8 @@ pub(crate) async fn deliver_once(app:&App,id:&str,title:&str,body:&str)->bool {
 
 pub async fn send_alerts(app: std::sync::Arc<App>) {
     loop {
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Core).await;
         let batch=get_batch(&app).await;
         if let Ok(batch)=&batch {
             let BannerBatch{rules,events,favorites}=batch;

@@ -23,6 +23,10 @@ while IFS= read -r -d '' app; do
     suffix=Device-unsigned
   fi
   test -s "$app/$exe"
+  # These are unsigned products at this point. Never patch a signed distribution.
+  cp src-tauri/portable/ios/PrivacyInfo.xcprivacy "$app/PrivacyInfo.xcprivacy"
+  plutil -lint "$app/PrivacyInfo.xcprivacy"
+  echo "Bundle version $(plutil -extract CFBundleVersion raw -o - "$info") · $(plutil -extract CFBundleShortVersionString raw -o - "$info")"
   lipo -archs "$app/$exe" | grep arm64
   if find "$app" -name '*.sqlite3' -o -name media-tools | grep .; then exit 1; fi
   if [ "$mode" = simulator ]; then
@@ -49,6 +53,24 @@ assert con.execute("pragma quick_check").fetchone()==("ok",)
 print("SQLite health check passed")
 PY
       xcrun simctl terminate "$udid" "$id"
+      if [ "$GITHUB_ACTIONS" = "true" ] && [ "$RUNNER_OS" = "macOS" ]; then
+        # Isolated simulator only. A malformed collector config must show the
+        # recovery screen, never reset the account or terminate on startup.
+        profile=$(dirname "$(find "$data" -name holo-box.sqlite3 -type f -print -quit)")
+        test -n "$profile" && test "$profile" != "."
+        test ! -e "$profile/collector.json"
+        printf '{' > "$profile/collector.json"
+        xcrun simctl launch "$udid" "$id"
+        sleep 4
+        xcrun simctl io "$udid" screenshot "$out/Simulator-recovery.png"
+        xcrun simctl terminate "$udid" "$id"
+        test "$(cat "$profile/collector.json")" = '{'
+        rm "$profile/collector.json"
+        xcrun simctl launch "$udid" "$id"
+        sleep 6
+        xcrun simctl io "$udid" screenshot "$out/Simulator-return.png"
+        xcrun simctl terminate "$udid" "$id"
+      fi
       xcrun simctl shutdown "$udid"
     else
       echo "No iPhone simulator is installed" >&2

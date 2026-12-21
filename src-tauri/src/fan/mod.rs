@@ -684,12 +684,16 @@ async fn step(app: &App, client: &reqwest::Client) -> Result<bool> {
 }
 pub async fn run(app: &App, client: &reqwest::Client) {
     loop {
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Fan).await;
         for _ in 0..6 {
             if !app.busy.load(std::sync::atomic::Ordering::Relaxed) {
                 break;
             }
             tokio::time::sleep(Duration::from_secs(2)).await;
         }
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Fan).await;
         let wait = match step(app, client).await {
             Ok(true) => 4,
             Ok(false) => 15,

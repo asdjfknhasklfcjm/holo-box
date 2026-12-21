@@ -193,6 +193,8 @@ pub fn set_language(
         || set_config(&*app.db()?, "ui_locale", &language),
     )?;
     activate(language);
+    #[cfg(mobile)]
+    crate::notification_plan::changed();
     Ok(())
 }
 

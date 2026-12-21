@@ -142,6 +142,8 @@ pub(crate) async fn check(app: &App, client: &reqwest::Client) -> Result<bool> {
 }
 pub async fn run(app: &App, client: &reqwest::Client, on_change: &(impl Fn() + Sync)) {
     loop {
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Video).await;
         match check(app, client).await {
             Ok(true) => on_change(),
             Err(e) => eprintln!("失传媒体复查失败 · {e}"),

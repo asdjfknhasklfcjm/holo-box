@@ -19,6 +19,34 @@ function subscribe(listener: () => void) {
 }
 export const useHandset = () => useSyncExternalStore(subscribe,isHandset);
 
+// Report the visible feature, never the search text, selected member or URL.
+type Scope = "core"|"games"|"cards"|"art"|"fan"|"shop"|"video";
+const activeScopes=new Map<symbol,Scope>();
+let queuedScope=false;
+export function sendPhoneUsage(){
+  if(!isMobile()||!isTauri()||queuedScope)return;
+  queuedScope=true;
+  queueMicrotask(()=>{
+    queuedScope=false;
+    let mode="auto";
+    try {
+      const choice=localStorage.getItem("hb-mobile-load");
+      if(choice==="always"||choice==="off")mode=choice;
+    } catch { /* A disabled preference store should not disable synchronization. */ }
+    const sections=[...new Set(activeScopes.values())];
+    void invoke("mobile_activity",{mode,sections}).catch(()=>{});
+  });
+}
+export function usePhoneScope(scope:Scope){
+  useEffect(()=>{
+    if(!isMobile())return;
+    const key=Symbol(scope);
+    activeScopes.set(key,scope);
+    sendPhoneUsage();
+    return ()=>{activeScopes.delete(key);sendPhoneUsage()};
+  },[scope]);
+}
+
 export async function initDevice() {
   const reported = isTauri() ? await invoke<string>("device").catch(()=>"") : "";
   if (reported==="android" || reported==="ios" || reported==="windows" || reported==="macos") os=reported;

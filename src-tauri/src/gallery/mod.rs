@@ -384,6 +384,8 @@ async fn harvest(app: &App, client: &reqwest::Client) -> Result<bool> {
 }
 pub async fn run(app: &App, client: &reqwest::Client) {
     loop {
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Art).await;
         let busy = harvest(app, client).await.unwrap_or_else(|e| {
             eprintln!("画册同步失败 · {e}");
             false

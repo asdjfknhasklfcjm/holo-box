@@ -2,14 +2,14 @@ package com.holobox.portable
 
 import android.Manifest
 import android.app.Activity
-import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.provider.Settings
 import android.view.View
 import android.webkit.WebView
@@ -28,7 +28,6 @@ import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
 import java.io.File
-import java.util.UUID
 import kotlin.concurrent.thread
 
 @TauriPlugin(permissions = [
@@ -56,9 +55,55 @@ class HoloPortablePlugin(private val host: Activity) : Plugin(host) {
         }
     }
 
-    override fun onPause(activity: AppCompatActivity) { inlinePlayer?.pause() }
-    override fun onResume(activity: AppCompatActivity) { inlinePlayer?.resume() }
+    // Only report whether the OS treats the network as costly. The monitor
+    // never reads identifiers, Wi-Fi names, addresses or the connection type.
+    private var active = true
+    private var awaitingBudget: Invoke? = null
+    private var lastSent: Pair<Boolean,Boolean>? = null
+    private var monitoring = false
+    private val connectivity get() = host.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    private val monitor = object : ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) = reportCost()
+        override fun onLost(network: Network) = reportCost()
+        override fun onAvailable(network: Network) = reportCost()
+    }
+    private fun reportCost() {
+        host.runOnUiThread {
+            val call = awaitingBudget ?: return@runOnUiThread
+            val metered = runCatching { connectivity.isActiveNetworkMetered }.getOrDefault(true)
+            val state = Pair(active, metered)
+            if (lastSent == state) return@runOnUiThread
+            awaitingBudget = null
+            lastSent = state
+            call.resolve(JSObject().apply { put("active", active); put("metered", metered) })
+        }
+    }
+    @Command
+    fun takeBudget(invoke: Invoke) {
+        host.runOnUiThread {
+            if (!monitoring) {
+                monitoring = runCatching { connectivity.registerDefaultNetworkCallback(monitor) }.isSuccess
+            }
+            awaitingBudget?.resolve(JSObject())
+            awaitingBudget = invoke
+            reportCost()
+        }
+    }
+    override fun onPause(activity: AppCompatActivity) {
+        active = false
+        reportCost()
+        inlinePlayer?.pause()
+    }
+    override fun onResume(activity: AppCompatActivity) {
+        active = true
+        reportCost()
+        inlinePlayer?.resume()
+    }
     override fun onDestroy(activity: AppCompatActivity) {
+        if (monitoring) runCatching { connectivity.unregisterNetworkCallback(monitor) }
+        monitoring = false
+        awaitingBudget?.resolve(JSObject())
+        awaitingBudget = null
         inlinePlayer?.release()
         inlinePlayer = null
     }
@@ -152,35 +197,17 @@ class HoloPortablePlugin(private val host: Activity) : Plugin(host) {
 
     @Command
     fun deliver(invoke: Invoke) {
-        if (permissionState() != 2) { invoke.resolve(value("ok", false)); return }
-        val payload = invoke.getArgs()
-        val key = payload.getString("key")
-        val token = UUID.randomUUID().toString()
-        try {
-            service.createNotificationChannel(NotificationChannel(channelId, "Holo Box", NotificationManager.IMPORTANCE_DEFAULT))
-            val now = System.currentTimeMillis()
-            val edits = prefs.edit()
-            for ((id, stored) in prefs.all) {
-                if (id.startsWith("tap-") && stored is String &&
-                    ((stored.substringBefore('|').toLongOrNull() ?: 0L) < now - 30L * 86400000L || stored.substringAfter('|') == key)) {
-                    edits.remove(id)
-                }
-            }
-            edits.putString("tap-$token", "$now|$key").apply()
-            val intent = Intent(host, host.javaClass).apply {
-                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                putExtra("holoTap", token)
-            }
-            val click = PendingIntent.getActivity(host, token.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val message = Notification.Builder(host, channelId)
-                .setSmallIcon(R.drawable.ic_holo_note)
-                .setContentTitle(payload.getString("title")).setContentText(payload.getString("body"))
-                .setContentIntent(click).setAutoCancel(true).build()
-            service.notify(key, 1, message)
-            invoke.resolve(value("ok", true))
-        } catch (_: Exception) {
-            prefs.edit().remove("tap-$token").apply()
-            invoke.resolve(value("ok", false))
+        host.runOnUiThread {
+            val ok = permissionState() == 2 && PhoneReminders.deliver(host, invoke.getArgs())
+            invoke.resolve(value("ok", ok))
+        }
+    }
+
+    @Command
+    fun planReminders(invoke: Invoke) {
+        host.runOnUiThread {
+            try { invoke.resolve(value("ok", PhoneReminders.reconcile(host, invoke.getArgs()))) }
+            catch (_: Exception) { invoke.resolve(value("ok", false)) }
         }
     }
 

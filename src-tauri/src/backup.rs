@@ -473,6 +473,8 @@ pub async fn personal_data(
             let target = id.ok_or("请选择备份")?;
             let result = restore(root, &bank, &target, &prefs)?;
             app.wake.notify_one();
+            #[cfg(mobile)]
+            crate::notification_plan::changed();
             Ok(result)
         }
         _ => Err("不支持的资料操作".into()),

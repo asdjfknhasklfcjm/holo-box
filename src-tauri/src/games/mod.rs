@@ -283,6 +283,8 @@ fn merged(c: &Catalog) -> Vec<Event> {
 async fn sync(app: &App, client: &Client, force: bool) -> Result<()> {
     let mut c: Catalog = config(&*app.db()?, CACHE)?;
     for s in SOURCES {
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Games).await;
         let f = c.feeds.entry(s.1.to_string()).or_default();
         if now() - f.attempt
             < if force {
@@ -324,6 +326,8 @@ async fn sync(app: &App, client: &Client, force: bool) -> Result<()> {
             Err(e) => f.error = e,
         }
         set_config(&*app.db()?, CACHE, &c)?;
+        #[cfg(mobile)]
+        crate::notification_plan::changed();
     }
     if c.wardrobe.update(client, force).await {
         set_config(&*app.db()?, CACHE, &c)?;
@@ -333,6 +337,8 @@ async fn sync(app: &App, client: &Client, force: bool) -> Result<()> {
 pub async fn run(app: &App, client: &Client) {
     let mut force = false;
     loop {
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Games).await;
         if let Err(e) = sync(app, client, force).await {
             eprintln!("游戏公告：{e}")
         }
@@ -404,7 +410,10 @@ pub fn games_save(app: State<'_, Arc<App>>, key: String, value: Value) -> Result
     } else {
         prefs.insert(key, value);
     }
-    set_config(&db, PERSONAL, &prefs)
+    set_config(&db, PERSONAL, &prefs)?;
+    #[cfg(mobile)]
+    crate::notification_plan::changed();
+    Ok(())
 }
 fn enabled(p: &Prefs, e: &Event) -> bool {
     p.get(&format!("follow:{}", e.id))
@@ -412,12 +421,35 @@ fn enabled(p: &Prefs, e: &Event) -> bool {
         .and_then(Value::as_bool)
         == Some(true)
 }
-fn due(n: &Node, t: i64) -> Option<i64> {
+fn timing(n: &Node) -> Option<(i64,i64)> {
     let at = chrono::DateTime::parse_from_rfc3339(&n.when)
         .ok()?
         .timestamp();
     let before = if n.kind == "end" { 86400 } else { 1800 };
-    (at - before <= t && t < at).then_some(at)
+    Some((at-before,at))
+}
+fn due(n: &Node,t:i64) -> Option<i64>{
+    let (start,at)=timing(n)?;
+    (start<=t && t<at).then_some(at)
+}
+#[cfg(any(mobile,test))]
+pub(crate) fn future_reminders(db:&Connection, stamp:i64) -> Result<Vec<crate::notification_plan::Reminder>> {
+    let p:Prefs=config(db,PERSONAL)?;
+    let mut out=Vec::new();
+    if p.get("banner")!=Some(&Value::Bool(true)){ return Ok(out) }
+    for e in merged(&config(db,CACHE)?).iter().filter(|e| enabled(&p,e)) {
+        for n in &e.nodes {
+            let Some((at,expires))=timing(n) else {continue};
+            if at<=stamp { continue }
+            let clock=chrono::DateTime::from_timestamp(expires,0).unwrap()
+                .with_timezone(&chrono::Local).format("%m/%d %H:%M");
+            out.push(crate::notification_plan::Reminder{
+                key:format!("project:{}::{}:{}",e.id,n.id,expires),at,expires,
+                title:e.title.clone(),body:format!("{} · {clock}",n.label),
+            });
+        }
+    }
+    Ok(out)
 }
 struct GameBanner {
     id: String,
@@ -624,6 +656,9 @@ mod tests {
         )
         .unwrap();
         crate::workspace::schema(&db).unwrap();
+        let plan=future_reminders(&db,at-86401).unwrap();
+        assert!(plan.iter().any(|r|r.at==at-86400 && r.expires==at));
+        assert!(future_reminders(&db,at-86400).unwrap().iter().all(|r|r.expires!=at));
         let first = check(&db, at - 60).unwrap();
         assert_eq!(first.len(), 1);
         // Failed sends remain retryable without duplicating the in-app reminder.
@@ -631,6 +666,7 @@ mod tests {
         assert_eq!(config::<Vec<Value>>(&db, ALERTS).unwrap().len(), 1);
         db.execute("INSERT INTO desktop_delivery VALUES(?1)", [&first[0].id])
             .unwrap();
+        assert!(plan.iter().any(|r|r.key==first[0].id));
         assert!(check(&db, at - 30).unwrap().is_empty());
         assert!(check(&db, at).unwrap().is_empty());
         assert!(config::<Vec<Value>>(&db, ALERTS).unwrap().is_empty());

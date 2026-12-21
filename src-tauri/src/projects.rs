@@ -775,8 +775,14 @@ pub async fn sync(app: &App, client: &reqwest::Client, on_change: &(impl Fn() + 
             _ = tokio::time::sleep(Duration::from_secs(delay)) => {}
             _ = app.project_wake.notified() => {}
         }
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Shop).await;
         match poll(app, client).await {
-            Ok(()) => on_change(),
+            Ok(()) => {
+                #[cfg(mobile)]
+                crate::notification_plan::changed();
+                on_change();
+            },
             Err(error) => {
                 eprintln!("官方企划同步失败: {error}");
                 tokio::time::sleep(Duration::from_secs(60)).await;
@@ -1194,6 +1200,54 @@ fn due(node: &AgendaNode, stamp: i64) -> Option<i64> {
         && stamp < time)
         .then_some(time)
 }
+fn alert_for(project:&Project,node:AgendaNode,deadline:i64,stamp:i64)->Alert {
+    let id = format!(
+        "project:{}:{}:{}:{}",
+        project.id, node.session_id, node.id, deadline
+    );
+    Alert {
+        id,
+        project_id: project.id.clone(),
+        session_id: node.session_id,
+        title: format!("{} · {}", node.kind.label(), project.title),
+        message: if node.kind == Kind::Sale {
+            let store = if discovery::geekjack::product_link(&node.url) {
+                "Geek Jack"
+            } else {
+                "官方商店"
+            };
+            format!(
+                "{store} · {} {} UTC{}",
+                node.when.day, node.when.time, node.when.offset
+            )
+        } else {
+            node.title
+        },
+        at: stamp,
+        node_id: node.id,
+        deadline,
+        read: false,
+    }
+}
+
+#[cfg(any(mobile,test))]
+pub(crate) fn future_reminders(db:&Connection, stamp:i64) -> Result<Vec<crate::notification_plan::Reminder>> {
+    let rules=follows(db)?;
+    let mut out=Vec::new();
+    if !rules.iter().any(|r|r.desktop) {return Ok(out)}
+    for project in projects(db)? {
+        for node in project.agenda(){
+            let Some(deadline)=node.when.timestamp() else {continue};
+            let at=deadline-node.kind.lead();
+            if at<=stamp || (project.listed_until>0 && project.listed_until<=at)
+                || due(&node,at)!=Some(deadline)
+                || !rules.iter().any(|r|r.desktop && subscribed(r,&node)) { continue }
+            let a=alert_for(&project,node,deadline,at);
+            out.push(crate::notification_plan::Reminder{key:a.id,at,expires:deadline,title:a.title,body:a.message});
+        }
+    }
+    Ok(out)
+}
 fn tick(db: &Connection, projects: &[Project], follows: &[Follow], stamp: i64) -> Result<()> {
     for project in projects {
         if project.listed_until > 0 && project.listed_until <= stamp {
@@ -1205,33 +1259,7 @@ fn tick(db: &Connection, projects: &[Project], follows: &[Follow], stamp: i64) -
             else {
                 continue;
             };
-            let id = format!(
-                "project:{}:{}:{}:{}",
-                project.id, node.session_id, node.id, deadline
-            );
-            let alert = Alert {
-                id,
-                project_id: project.id.clone(),
-                session_id: node.session_id,
-                title: format!("{} · {}", node.kind.label(), project.title),
-                message: if node.kind == Kind::Sale {
-                    let store = if discovery::geekjack::product_link(&node.url) {
-                        "Geek Jack"
-                    } else {
-                        "官方商店"
-                    };
-                    format!(
-                        "{store} · {} {} UTC{}",
-                        node.when.day, node.when.time, node.when.offset
-                    )
-                } else {
-                    node.title
-                },
-                at: stamp,
-                node_id: node.id,
-                deadline,
-                read: false,
-            };
+            let alert=alert_for(project,node,deadline,stamp);
             db.execute(
                 "INSERT OR IGNORE INTO project_alerts VALUES(?1,?2,?3)",
                 params![alert.id, stamp, encode(&alert)?],
@@ -1276,6 +1304,8 @@ fn desktop_rows(db: &Connection) -> Result<Vec<Alert>> {
 pub async fn alert_loop(app: &App) {
     let mut next_scan = 0;
     loop {
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Core).await;
         if now() >= next_scan {
             next_scan = now() + 60;
             if let Err(reason) = app
@@ -1435,6 +1465,8 @@ fn unchecked_streams(db: &Connection) -> Result<Vec<Activity>> {
 pub async fn watch_streams(app: &App, client: &reqwest::Client, on_change: &(impl Fn() + Sync)) {
     use crate::extras::YoutubeWatch;
     loop {
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Core).await;
         let items = app
             .db()
             .and_then(|db| unchecked_streams(&db))
@@ -1527,7 +1559,10 @@ pub async fn project_edit(app: State<'_, Arc<App>>, action: Edit) -> Result<()> 
             .post(route, serde_json::to_value(action).map_err(err)?)
             .await;
     }
-    apply(&mut *app.db()?, action)
+    apply(&mut *app.db()?, action)?;
+    #[cfg(mobile)]
+    crate::notification_plan::changed();
+    Ok(())
 }
 #[tauri::command]
 pub async fn project_refresh(app: State<'_, Arc<App>>) -> Result<()> {
@@ -1764,6 +1799,31 @@ mod tests {
         assert_eq!(projects(&db).unwrap().len(), 2);
     }
 
+    #[test]
+    fn phone_schedules_only_opted_in_sessions_and_matches_delivered_id() {
+        let mut db=Connection::open_in_memory().unwrap();
+        schema(&db).unwrap();
+        record_article(&db,&sample(1)).unwrap();
+        let candidate=review_list(&db).unwrap().pop().unwrap();
+        let draft=candidate.draft.clone();
+        let deadline=draft.sessions[1].when.timestamp().unwrap();
+        accept(&mut db,candidate,draft);
+        let current=projects(&db).unwrap().pop().unwrap();
+        let mut rule=Follow{project_id:current.id.clone(),session_id:current.sessions[1].id.clone(),
+            kinds:vec![Kind::Start],muted_sale_stores:vec![],desktop:false};
+        apply(&mut db,Edit::Follow{follow:rule.clone(),enabled:true}).unwrap();
+        assert!(future_reminders(&db,deadline-1801).unwrap().is_empty());
+        rule.desktop=true;
+        apply(&mut db,Edit::Follow{follow:rule.clone(),enabled:true}).unwrap();
+        let future=future_reminders(&db,deadline-1801).unwrap();
+        assert_eq!(future.len(),1);
+        assert_eq!(future[0].at,deadline-1800);
+        assert!(future_reminders(&db,deadline-1800).unwrap().is_empty());
+        tick(&db,&[current],std::slice::from_ref(&rule),deadline-1800).unwrap();
+        assert_eq!(alert_rows(&db).unwrap()[0].id,future[0].key);
+        apply(&mut db,Edit::Follow{follow:rule,enabled:false}).unwrap();
+        assert!(future_reminders(&db,deadline-1801).unwrap().is_empty());
+    }
     #[test]
     fn changed_sources_pause_their_nodes_and_rescheduled_reminders_do_not_duplicate() {
         let mut db = Connection::open_in_memory().unwrap();

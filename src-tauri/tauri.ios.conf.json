@@ -13,7 +13,8 @@
   "bundle": {
     "targets": "all",
     "iOS": {
-      "minimumSystemVersion": "16.0"
+      "minimumSystemVersion": "16.0",
+      "bundleVersion": "10000"
     }
   }
 }

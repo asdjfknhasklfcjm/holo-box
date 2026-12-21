@@ -36,7 +36,9 @@ pid=$!
 cleanup() {
   code=$?
   if [ "$code" != 0 ]; then
-    tail -45 "$work/emulator.log"
+    tail -14 "$work/emulator.log"
+    timeout 8 adb shell dumpsys activity activities | grep -Ei '(resumedActivity|topResumed|mFocusedApp)' | tail -10 || true
+    timeout 6 adb logcat -d | grep -Ei '(com.holobox.mobile|chromium|tauri|Wry|WebView|runtime exception|fatal exception)' | cut -c1-400 | tail -65 || true
     timeout 5 adb logcat -d -b crash | tail -40 || true
   fi
   timeout 6 adb emu kill || true
@@ -55,10 +57,29 @@ adb shell wm size 1080x2240
 adb shell wm density 420
 adb install --no-streaming "$work/check.apk"
 id=com.holobox.mobile
+adb logcat -c
+adb shell dumpsys webviewupdate | head -18 || true
 adb shell am start -W -n "$id/.MainActivity"
-sleep 14
-adb shell pidof "$id"
+# A live native process may still be displaying an empty web view.
+cat >"$work/content.py" <<'PY'
+import collections,struct,sys
+data=sys.stdin.buffer.read()
+w,h,fmt=struct.unpack_from("<III",data)
+assert fmt in (1,2) and w==1080 and h==2240,(fmt,w,h)
+rgb=memoryview(data)[-w*h*4:]
+pixels=collections.Counter(bytes(rgb[i:i+3]) for i in range(w*4*120,w*4*(h-140),4*43))
+ink=sum(n for c,n in pixels.items() if max(c)-min(c)>34)
+print("Unique colors",len(pixels),"accent pixels",ink)
+sys.exit(0 if len(pixels)>125 and ink>100 else 1)
+PY
+for _ in $(seq 1 15);do
+  sleep 4
+  adb shell pidof "$id"
+  if adb exec-out screencap | python3 "$work/content.py";then break;fi
+done
+sleep 3
 adb exec-out screencap -p >"$out/Android-start.png"
+adb exec-out screencap | python3 "$work/content.py"
 # Exercise sheet navigation and Back in a running Android WebView.
 adb shell input tap 964 2070
 sleep 2

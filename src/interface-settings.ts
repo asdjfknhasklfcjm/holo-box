@@ -1,7 +1,7 @@
 // Only app settings travel with a backup. Never restore browsing history,
 // recommendation caches, media paths or unfinished drafts via WebKit.
 const keys = [
-  "hb-language", "hb-density", "hb-member-palette", "hb-motion", "hb-nav",
+  "hb-language", "hb-mobile-load", "hb-density", "hb-member-palette", "hb-motion", "hb-nav",
   "hb-palette-rotation", "hb-player", "hb-reading", "hb-recent", "hb-start",
   "hb-time", "hb-welcome", "holo-replay-layout", "holo-theme", "holo-video-layout",
 ];

@@ -5,7 +5,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import type {MouseEvent, ReactElement} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {openUrl} from "./i18n/external";
-import { isMobile, isWindows, showFile } from "./device";
+import { isMobile, isWindows, showFile, usePhoneScope } from "./device";
 import {ArrowUpRight, Check, ChevronDown, Download, FolderOpen, Hash, Heart, Images, Layers, RefreshCw, Shuffle, X} from "lucide-react";
 import type {Snapshot,Member} from "./types";
 import {updateBookmark, viewerItems} from "./art-selection";
@@ -98,6 +98,7 @@ function ArtGrid({children}:{children:ReactElement[]}) {
 }
 
 export function Gallery({data,saved=false,browse,initialMember}:{initialMember?:string;data:Snapshot;saved?:boolean;browse?:()=>void}){
+  usePhoneScope("art");
   const [feed,setFeed]=useState<Feed>();
   const [failure,setFailure]=useState("");
   const slot=saved?"saved-art":"fav-art";

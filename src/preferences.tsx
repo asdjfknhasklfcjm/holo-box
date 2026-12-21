@@ -6,7 +6,7 @@ import {tr} from "./i18n/language";
 import { applyPalette, PalettePicker } from "./palette-picker";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { device, isMobile, isWindows } from "./device";
+import { device, isMobile, isWindows, sendPhoneUsage } from "./device";
 import {revealItemInDir} from "@tauri-apps/plugin-opener";
 import { Bell, ChevronRight, Database, Download, LifeBuoy, Palette, Radio, Search, Settings2 } from "lucide-react";
 import {ConfirmDelete, DownloadSettingsPanel, RuleSettings, useWorkbench} from "./workbench";
@@ -128,6 +128,7 @@ export function Preferences({data,initial,change,sources,browse,guide,focusMembe
         <section className="panel"><LanguagePicker/></section>
         <section className="panel"><h2>{isMobile()?tr("启动"):tr("启动与窗口")}</h2>
           <ChoiceRow title={tr("启动时打开")} name="hb-start" defaultValue="all" values={[["all","活动总览"],["last","上次页面"],["favorites","我推"],["fan","二创"],["live","直播"],["projects","企划"],["materials","素材待办"],["calendar","日历"]]}/>
+          {isMobile()&&<ChoiceRow title={tr("省流量模式")} note={tr("按需更新画册、二创、周边和游戏资料。直播与消息继续同步。自动模式跟随系统的计费网络标记。")} name="hb-mobile-load" defaultValue="auto" apply={sendPhoneUsage} values={[["auto","自动"],["always","始终开启"],["off","关闭"]]}/>}
           {!isMobile()&&<>
           <label className="option-row"><span>{isWindows()?tr("登录 Windows 时启动 Holo Box"):tr("登录 Mac 时启动 Holo Box")}<small>{isWindows()?tr("下次登录后生效。"):tr("下次登录后生效，独立采集服务单独运行。")}</small></span><input type="checkbox" disabled={!options} checked={!!options?.login} onChange={e=>void update("login",e.target.checked)}/></label>
           <label className="option-row"><span>{tr("关闭窗口时")}<small>{isWindows()?tr("退出后不再发送通知。下载进行时会保留在系统托盘。"):tr("退出桌面端后不再发送系统横幅。下载运行中会留在菜单栏。")}</small></span>

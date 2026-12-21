@@ -8,9 +8,14 @@ on:
         type: choice
         required: true
         default: all
-        options: [all, windows, android, ios]
+        options: [all, windows, android, ios, android-check]
+      android_run:
+        description: Existing build number (workflow run ID) for android-check only
+        required: false
+        type: string
 permissions:
   contents: read
+  actions: read
 env:
   CI: 'true'
   CARGO_INCREMENTAL: '0'
@@ -19,6 +24,7 @@ env:
   HOMEBREW_NO_INSTALL_CLEANUP: '1'
 jobs:
   package:
+    if: inputs.platform != 'android-check'
     strategy:
       fail-fast: false
       matrix:
@@ -86,7 +92,7 @@ jobs:
   # and intermediate Rust builds. This still tests the exact release APK.
   android-check:
     needs: package
-    if: always() && !cancelled() && (inputs.platform == 'all' || inputs.platform == 'android')
+    if: always() && !cancelled() && (inputs.platform == 'all' || inputs.platform == 'android' || inputs.platform == 'android-check')
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -96,6 +102,8 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: android-native
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.platform == 'android-check' && inputs.android_run || github.run_id }}
           path: output/native/
       - name: Android emulator smoke test
         shell: bash

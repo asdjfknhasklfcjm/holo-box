@@ -72,7 +72,8 @@ pub fn init(gui: tauri::AppHandle) {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all="camelCase")]
 #[repr(u8)]
 pub enum StartupProblem {
     Recovery,
@@ -80,6 +81,7 @@ pub enum StartupProblem {
     Database,
 }
 
+#[cfg(target_os="macos")]
 pub fn startup_error(kind: StartupProblem, reason: &str) -> ! {
     #[cfg(target_os = "macos")]
     unsafe {

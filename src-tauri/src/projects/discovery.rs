@@ -1566,6 +1566,8 @@ async fn check_handle(app: &App, client: &reqwest::Client) -> Result<()> {
 }
 pub async fn supplemental_loop(app: &App, client: &reqwest::Client) {
     loop {
+        #[cfg(mobile)]
+        app.budget.wait(crate::phone_usage::Task::Shop).await;
         if let Err(e) = check_handle(app, client).await {
             eprintln!("企划公告同步暂不可用 · {e}");
         }
