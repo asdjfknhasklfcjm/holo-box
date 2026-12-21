@@ -1,7 +1,14 @@
 node_modules/
 dist/
 src-tauri/target/
-src-tauri/gen/schemas/
+/src-tauri/gen/
+/src-tauri/portable/target/
+/src-tauri/portable/android/.gradle/
+/src-tauri/portable/android/build/
+/src-tauri/portable/ios/.build/
+/src-tauri/portable/ios/.swiftpm/
+/.playwright-cli/
+/.install.*/
 .DS_Store
 
 /Holo Box.app/
@@ -14,11 +21,24 @@ src-tauri/gen/schemas/
 .env
 .env.*
 *.sqlite3*
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.xcarchive/
+*.xcresult/
+*.ipa
+*.apk
+*.aab
 *.jks
 *.keystore
 *.mobileprovision
+*.provisionprofile
+*.pfx
 *.p12
 *.p8
 *.pem
-/src-tauri/gen/android/keystore.properties
-/src-tauri/gen/android/local.properties
+*.pass
+**/keystore.properties
+**/local.properties
+/collector.json
+/collector-cache.json

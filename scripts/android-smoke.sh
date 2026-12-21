@@ -99,6 +99,9 @@ sys.exit(0 if len(pixels)>125 and ink>100 else 1)
 PY
 dump_view() {
   local file="$1"
+  # UiAutomationBridge can report "null root node" with exit status zero
+  # during a cold start. Never reuse the XML from a previous window.
+  adb shell rm -f /sdcard/hb.xml || return 1
   timeout 15 adb shell uiautomator dump /sdcard/hb.xml >/dev/null || return 1
   adb exec-out cat /sdcard/hb.xml >"$file" || return 1
   # On overloaded emulators only the Pixel Launcher system modal can
@@ -132,7 +135,7 @@ adb exec-out screencap -p >"$out/Android-start.png"
 # using accessibility labels rather than assuming that every screenshot is good.
 assert_view() {
   local expr="$1"
-  for attempt in 1 2 3 4 5; do
+  for attempt in 1 2 3 4 5 6 7; do
     if dump_view "$work/view.xml" &&
        grep -Eqi "$expr" "$work/view.xml"; then return; fi
     sleep 1
@@ -173,10 +176,10 @@ for node in ET.parse(sys.argv[1]).iter("node"):
         continue
     l,t,r,b=coords
     if 0 <= l < r <= 1080 and 0 <= t < b <= 2240:
-        choices.append(((r-l)*(b-t),(l+r)//2,(t+b)//2))
+        choices.append((node.get("clickable")!="true",-(r-l)*(b-t),(l+r)//2,(t+b)//2))
 if not choices:
     sys.exit("Required control was not visible: "+sys.argv[2])
-_,x,y=min(choices)
+_,_,x,y=min(choices)
 print(x,y)
 PY
 )
@@ -220,14 +223,15 @@ PY
   adb shell am force-stop "$id"
   adb shell am start -W -n "$id/.MainActivity"
   sleep 5
-  assert_view 'もっと見る'
+  assert_view '(text|content-desc)="オフライン"'
+  assert_view '(text|content-desc)="もっと見る"'
   adb exec-out screencap -p >"$out/Android-offline.png"
-  tap_label もっと見る
-  assert_view カレンダー
+  adb shell input tap 964 2070
+  assert_view '(text|content-desc)="カレンダー"'
   tap_label カレンダー
-  assert_view 翌月
+  assert_view '(text|content-desc)="翌月"'
   tap_label 翌月
-  assert_view 前月
+  assert_view '(text|content-desc)="前月"'
   adb exec-out screencap -p >"$out/Android-calendar.png"
   adb shell svc data enable
   adb shell svc wifi enable

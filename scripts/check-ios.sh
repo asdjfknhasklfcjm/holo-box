@@ -72,6 +72,10 @@ xcodebuild -quiet test -project HoloTest.xcodeproj -scheme PhoneFlow -destinatio
   -parallel-testing-enabled NO -derivedDataPath "$PWD/Derived" -resultBundlePath Report.xcresult || result=$?
 if [ "$result" != 0 ]; then
   xcrun simctl io "$udid" screenshot "$out/iPhone-failure.png"
+  xcrun xcresulttool get test-results summary --path Report.xcresult | python3 -c '
+import json,sys
+for test in json.load(sys.stdin).get("testFailures", []):
+    print(test.get("failureText","")[:160])'
 fi
 xcrun xcresulttool export attachments --path Report.xcresult --output-path Attachments
 python3 - "$out" <<'PY'
@@ -80,7 +84,7 @@ from pathlib import Path
 folder = Path("Attachments")
 for test in json.loads((folder/"manifest.json").read_text()):
     for shot in test.get("attachments", []):
-        name = re.match(r"iPhone-(menu|calendar|settings|wide|members|return|missing)",shot.get("suggestedHumanReadableName", ""))
+        name = re.match(r"iPhone-(home|menu|calendar|settings|wide|members|return|missing)",shot.get("suggestedHumanReadableName", ""))
         if name:
             original = folder / Path(shot["exportedFileName"]).name
             if original.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n':

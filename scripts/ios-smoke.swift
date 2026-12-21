@@ -19,9 +19,13 @@ final class PhoneNavigationTests: XCTestCase {
             add(image)
         }
         func button(_ name: String) throws -> XCUIElement {
-            let target = app.buttons.matching(NSPredicate(format: "label == %@",name)).firstMatch
+            // A WebKit button with aria-haspopup can be exposed as a
+            // menu or popup button rather than XCUIElementTypeButton.
+            let target = app.descendants(matching: .any).matching(
+                NSPredicate(format: "label == %@ OR identifier == %@", name, name)
+            ).firstMatch
             guard target.waitForExistence(timeout: 18) else {
-                shot("missing")
+                shot("missing-" + name.replacingOccurrences(of: " ", with: "-"))
                 throw NSError(domain: "SmokeCheck", code: 1, userInfo: [NSLocalizedDescriptionKey:"Missing control " + name])
             }
             return target
@@ -33,6 +37,7 @@ final class PhoneNavigationTests: XCTestCase {
         }
         app.launch()
         try press("Explore all activities")
+        shot("home")
         try press("More")
         _ = try button("Calendar")
         shot("menu")
