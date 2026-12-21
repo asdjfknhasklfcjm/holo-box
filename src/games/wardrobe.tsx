@@ -369,8 +369,8 @@ export function Formation({ p, focus }: { p: GameProps; focus?: { event: string;
         <div className="g-bar hd-period">
           <div className="g-stack">
             <em>
-              {period ? tr(period.phase) + (focusCard ? " · " + character(focusCard) + tr("篇") : "") : tr("自由编队")}
-              {period?.current ? tr("　至 ") + local(new Date(period.current.end).toISOString()) : ""}
+              {period ? tr(period.phase) + (focusCard ? " · " + tr("{0}篇",character(focusCard)) : "") : tr("自由编队")}
+              {period?.current ? "　" + tr("持续至 {0}",local(new Date(period.current.end).toISOString())) : ""}
             </em>
             <h2>{period?.e.title ? tr(period.e.title) : tr("从持有衣装试配")}</h2>
           </div>

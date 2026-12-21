@@ -8,19 +8,44 @@ struct InlineVideoArgs: Decodable {
     let token: String
     let rect: [Double]?
     let html: String?
+    let shorts: Bool?
 }
 
 /// A separate, unprivileged view for the official iframe API. It never gets
 /// Tauri's message handlers, permissions, files, app state, or feed text.
-final class InlinePlayer: NSObject, WKNavigationDelegate {
+final class InlinePlayer: NSObject, WKNavigationDelegate, UIGestureRecognizerDelegate {
     private var token: String?
     private var surface: WKWebView?
+    private weak var outer: WKWebView?
+
+    // The WKWebView owns playback and receives its own touches. Observe only
+    // complete one-finger vertical swipes. Never intercept a tap or scrubbing.
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        true
+    }
+
+    @objc private func swiped(_ gesture: UIPanGestureRecognizer) {
+        guard gesture.state == .ended, gesture.view === surface, let token = token else { return }
+        let offset = gesture.translation(in: surface)
+        let velocity = gesture.velocity(in: surface)
+        guard abs(offset.y) > 62, abs(offset.y) > 2 * abs(offset.x),
+              abs(velocity.y) > 55 || abs(offset.y) > 115 else { return }
+        let step = offset.y < 0 ? 1 : -1
+        // Parameters are supplied by the app, never by the remote iframe.
+        outer?.callAsyncJavaScript(
+            "window.dispatchEvent(new CustomEvent('hb-inline-swipe',{detail:{token,step}}));",
+            arguments: ["token": token, "step": step], in: nil, in: .page,
+            completionHandler: nil
+        )
+    }
 
     private func remove() {
         surface?.stopLoading()
         surface?.removeFromSuperview()
         surface?.navigationDelegate = nil
         surface = nil
+        outer = nil
         token = nil
     }
 
@@ -43,6 +68,17 @@ final class InlinePlayer: NSObject, WKNavigationDelegate {
             child.isOpaque = false
             child.backgroundColor = .black
             child.scrollView.backgroundColor = .black
+            if request.shorts == true {
+                let pan = UIPanGestureRecognizer(target: self, action: #selector(swiped(_:)))
+                pan.minimumNumberOfTouches = 1
+                pan.maximumNumberOfTouches = 1
+                pan.cancelsTouchesInView = false
+                pan.delaysTouchesBegan = false
+                pan.delaysTouchesEnded = false
+                pan.delegate = self
+                child.addGestureRecognizer(pan)
+                outer = root
+            }
             root.addSubview(child)
             surface = child
             token = request.token

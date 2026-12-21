@@ -132,6 +132,9 @@
 .handset .workbench-top .hb-select {width:100%}
 .handset .marker-note textarea {border-radius:12px}
 .handset .marker-note small {width:100%}
+.handset .marker-editor .marker-note label {display:flex;align-items:center;gap:7px;width:100%;min-height:44px;overflow-wrap:anywhere}
+.handset .marker-editor .marker-note label input {margin:0;width:21px}
+.handset .marker-editor .workbench-actions button {flex:1;justify-content:center}
 .handset :is(.result-grid,.rule-list,.rule-grid){grid-template-columns:minmax(0,1fr)}
 .handset .file-path,.handset .export-pop {overflow-wrap:anywhere;max-width:100%}
 .handset .download-group summary {display:grid;gap:4px;overflow-wrap:anywhere}
@@ -205,8 +208,23 @@
 .handset .prefs .source-name {min-width:min(100%,130px)}
 .handset .prefs .language-picker select {font-size:16px}
 .handset .prefs-index button,.handset .prefs-tabs button {min-height:44px}
-.handset .settings-stack,.handset .prefs .panel>* {min-width:0}
-.handset .prefs .member-hero {flex-wrap:wrap}
+.handset .settings-stack {min-width:0;grid-template-columns:minmax(0,1fr)}
+.handset .prefs .panel>* {min-width:0}
+.handset .detail-pop .member-hero {display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
+.handset .detail-pop .member-hero>button {grid-column:1/-1;justify-content:center;border-radius:14px}
+.handset .member-hero small {overflow-wrap:anywhere}
+.handset .member-projects summary {line-height:44px}
+.handset .member-info button {min-height:40px;min-width:44px}
+.handset .member-info .official-links button {font-size:13px}
+.handset .member-info {row-gap:0}
+.handset .rotation-switch {min-height:44px}
+.handset .toggle {width:46px;height:26px;padding:3px}
+.handset .toggle span {height:20px;width:20px}
+.handset .toggle.on span {transform:translateX(20px)}
+.handset button.toggle {height:44px;border-block:9px solid transparent;background-clip:padding-box;border-radius:25px / 31px}
+.handset .source-row {flex-wrap:wrap;min-height:54px}
+.handset .source-row .muted {overflow-wrap:anywhere}
+.handset .prefs .source-row>.muted:empty {display:none}
 .handset dialog:not(.art-viewer,.hand-sheet,.portable-player) {
   max-height:calc(var(--block) - var(--safe-top) - var(--safe-bottom) - 18px);
   max-width:calc(100vw - var(--safe-left) - var(--safe-right) - 16px);
@@ -253,4 +271,102 @@
  .handset .art-viewer .art-caption {order:0;flex:1}
  .handset .art-viewer .art-zoom-controls {grid-area:2/2;flex-direction:column;align-self:center;max-height:100%;min-height:0;overflow:auto}
  .handset .art-viewer .art-zoom-controls button {padding:5px}
+}
+
+/* Keep frequent actions large without enlarging the artwork or a compact label. */
+.handset .fan-area :is(.fan-info,.fan-pill,.secondary,.subtle),
+.handset .fan-sheet :is(.fan-inline,.fan-pill,.secondary),
+.handset .news-issue .paper-source,
+.handset .fan-actions button {min-width:44px;min-height:44px}
+.handset .fan-area .fan-mark {width:44px;height:44px;border-radius:14px;right:7px;top:7px}
+.handset .fan-tile .fan-kind {top:12px}
+.handset .fan-area .fan-mark svg,.handset .fan-sheet .fan-inline svg {width:18px;height:18px}
+.handset .fan-search {min-height:46px;padding-block:0}
+.handset .news-issue .paper-source {justify-content:center}
+.handset :is(.fan-sheet,.g-box,.g-dialog) summary {min-height:44px;align-content:center}
+.handset .project-hero-actions {flex-wrap:wrap}
+.handset .project-hero-actions button,.handset .project-hero .project-follow.compact button.secondary {min-height:44px}
+.handset .project-carousel-controls {max-width:100%;border-radius:24px;overflow:auto}
+.handset .project-carousel-controls button {flex:none;height:44px;width:44px}
+.handset .project-carousel-controls .project-dot {flex:0 1 42px;min-width:24px}
+.handset .games .g-rail button,
+.handset :is(.games,.g-dialog) :is(.g-filters,.g-strip,.g-inline) button {
+  min-width:44px;min-height:44px;justify-content:center
+}
+.handset .g-rank-name button {min-width:40px;min-height:44px}
+.handset .g-rank-name button+button {margin-left:0}
+.handset .g-rank-name .rank-print {margin:auto}
+.handset .g-filters button {padding-inline:9px}
+.handset .games,.handset .g-dialog {font-size:14px}
+.handset .games .g-rail {padding-bottom:10px;gap:6px}
+.handset .games .g-rail button {padding-inline:8px;border-radius:12px}
+.handset .games .g-selects {gap:7px}
+.handset .games .g-selects select {flex-basis:125px}
+.handset .games .g-bar {row-gap:6px}
+.handset .games .g-bar>.g-filters:only-child,.handset .games>.g-filters {flex:1 1 auto}
+@media (max-width:599px) {
+  .handset .games .g-rail {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(58px,21%)}
+  .handset .games .g-rail button {padding-inline:4px;gap:5px;font-size:12.5px;line-height:1.25}
+  .handset .games .g-rail button svg {flex:none}
+  .handset .games .g-rail button:not([aria-pressed=true]) {background:var(--panel)}
+  .handset .games .g-rail button.g-bell {grid-area:1/3/3/4;margin:0;align-self:stretch;flex-direction:column;font-size:11.5px}
+  .handset .games .g-rail .g-bell svg {width:20px;height:20px;color:var(--accent)}
+  .handset .games .g-filters button {flex:auto;line-height:1.25}
+  .handset .games .g-filters {flex-wrap:wrap}
+  .handset .games .g-bar .search-field {flex:1 1 172px;max-width:none}
+  .handset .games .g-selects .g-filters {flex:1 1 100%}
+}
+
+.handset .calendar-upload input[type=file] {width:100%;height:100%;opacity:0;overflow:hidden}
+.handset .g-card-filters .g-selects {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:18px}
+.handset .g-card-filters .g-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.handset .g-card-filters footer button {min-height:48px;justify-content:center;min-width:0}
+.handset .games .g-card-query {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px}
+.handset .games .g-card-query .search-field {width:100%;gap:4px;min-width:0;padding-inline:8px}
+.handset .g-card-query .search-field button {min-width:32px;min-height:40px;padding:0}
+.handset .games .g-card-query .g-filters {gap:2px}
+.handset .g-card-query .g-filters button {padding-inline:7px}
+.handset .g-card-summary .g-inline {gap:5px}
+.handset .g-card-summary .g-inline button {border-radius:14px;min-width:44px}
+.handset .fan-area .fan-cats .platform-tabs button {white-space:normal;overflow-wrap:anywhere;line-height:1.3;min-width:44px;padding-inline:5px}
+.handset .fan-area .fan-tools .fan-actions button[aria-label] {height:44px;width:44px;gap:0;padding:0;border-radius:14px;font-size:0}
+.handset .fan-area .fan-tools .fan-actions button[aria-label] svg {width:18px;height:18px}
+.handset .fan-tools .fan-search {flex:1;min-width:0;max-width:none;padding-inline:8px}
+.handset .fan-tools .fan-search svg {width:15px;height:15px}
+@media(max-width:599px){
+  .handset .games {gap:10px}
+  .handset .games .g-ocg-sections>.g-filters:first-child {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  .handset .games .g-ocg-sections>.g-filters:first-child button {padding-inline:2px;font-size:12px}
+  .handset .games .g-ocg-sections>.g-filters:last-child {gap:2px}
+  .handset .games .g-ocg-sections {gap:4px}
+  .handset .games .g-ocg-sections>.g-filters:last-child button {font-size:12px}
+}
+@media(max-width:359px){
+  .handset .games .g-ocg-sections>.g-filters:first-child button {font-size:11px}
+  .handset .games .g-card-query .g-filters button {padding-inline:4px;font-size:11.5px}
+  .handset .fan-tools .fan-search {gap:5px}
+  .handset .fan-tools .fan-search svg {display:none}
+}
+.handset .fan-tools [data-filters] {position:relative;color:var(--accent);background:var(--accent-soft)}
+.handset .fan-tools [data-filters]::after {content:attr(data-filters);position:absolute;right:-4px;top:-5px;line-height:18px;min-width:18px;font-size:10px;font-weight:760;border-radius:50%;background:var(--action,#6745ca);color:white}
+.handset .fan-filter-sheet .fan-filter {padding:13px 0 0;border:0;border-top:1px solid var(--line);box-shadow:none;border-radius:0}
+.handset .fan-filter-sheet .hand-sheet-body>.fan-actions {display:flex;justify-content:space-between;gap:8px}
+.handset .fan-filter-sheet .fan-filter>.fan-actions:first-child {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:9px}
+.handset .fan-filter-sheet .fan-filter select {width:100%;max-width:100%;min-width:0}
+.handset .fan-filter-sheet .fan-filter label {display:flex;align-items:center;gap:7px;min-height:44px;line-height:1.35;overflow-wrap:anywhere}
+.handset .fan-filter-sheet .fan-filter .fan-actions>input {flex:1}
+.handset .fan-filter-sheet .fan-filter .fan-actions>input,
+.handset .fan-filter-sheet .hand-sheet-body>.fan-actions select {color:var(--text);min-height:44px;min-width:0;border:1px solid var(--line);border-radius:12px;background-color:var(--panel);padding-inline-start:11px}
+.handset .fan-filter-sheet .hand-sheet-body>.fan-actions select {flex:1}
+.handset .fan-filter-sheet .fan-pill button {min-height:40px}
+.handset .fan-filter-sheet .fan-pill button[aria-label] {min-width:44px}
+.handset .fan-count .fan-actions {row-gap:3px}
+.handset .fan-area .fan-count {margin:8px 0}
+
+
+/* Keep confirmation reachable when WKWebView pans to the current field. */
+.handset.typing .calendar-sheet .hand-sheet-body {scroll-padding-bottom:74px}
+.handset.typing .calendar-sheet .calendar-form-actions {
+  position:sticky;bottom:0;z-index:2;background:var(--panel);
+  border-top:1px solid var(--line);padding:6px 0;flex-wrap:wrap;
 }

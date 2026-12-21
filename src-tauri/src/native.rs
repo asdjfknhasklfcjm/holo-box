@@ -276,7 +276,7 @@ pub async fn pick_workbench_path(gui: tauri::AppHandle, kind: String) -> Result<
         if kind != "csv" {
             return Err("无效的文件选择操作".into());
         }
-        let dir = crate::platform::exports(&gui)?;
+        let dir = crate::platform::handoff(&gui)?;
         let file = dir.join(format!(
             "Holo Box - {}.csv",
             chrono::Local::now().format("%Y%m%d-%H%M%S-%3f")

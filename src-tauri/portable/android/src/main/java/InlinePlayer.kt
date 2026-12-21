@@ -3,7 +3,10 @@ package com.holobox.portable
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
+import android.view.MotionEvent
 import android.view.ViewGroup
+import org.json.JSONObject
+import kotlin.math.abs
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -40,6 +43,38 @@ internal class InlinePlayer(private val host: Activity, private val root: WebVie
         invoke.resolve(JSObject().apply { put("ms", ms) })
     }
 
+    // A sibling WebView receives the touches, so the React parent cannot
+    // observe the swipe. This passive listener always returns false to leave
+    // native controls and horizontal seeking completely untouched.
+    private fun enableSwipes(child: WebView, session: String) {
+        val density = child.resources.displayMetrics.density
+        var x0 = 0f
+        var y0 = 0f
+        var down: Long? = null
+        child.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    x0 = e.x
+                    y0 = e.y
+                    down = e.eventTime
+                }
+                MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> down = null
+                MotionEvent.ACTION_UP -> {
+                    val t = down
+                    down = null
+                    val dy = e.y - y0
+                    if (t != null && e.eventTime - t < 900 && token == session &&
+                        surface === child && abs(dy) > 62 * density && abs(dy) > 2 * abs(e.x - x0)) {
+                        val step = if (dy < 0) 1 else -1
+                        val detail = JSONObject().put("token",session).put("step",step)
+                        root.evaluateJavascript("window.dispatchEvent(new CustomEvent('hb-inline-swipe',{detail:$detail}));",null)
+                    }
+                }
+            }
+            false
+        }
+    }
+
     fun dispatch(invoke: Invoke) {
         val data = invoke.getArgs()
         val action = data.getString("op")
@@ -59,6 +94,7 @@ internal class InlinePlayer(private val host: Activity, private val root: WebVie
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 javaScriptCanOpenWindowsAutomatically = false
             }
+            if (data.optBoolean("shorts")) enableSwipes(child, session)
             child.webChromeClient = WebChromeClient()
             child.webViewClient = object: WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {

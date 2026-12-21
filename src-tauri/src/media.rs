@@ -153,7 +153,30 @@ fn rows<T: serde::de::DeserializeOwned>(db: &Connection, sql: &str) -> Result<Ve
     let rows = stmt.query_map([], |row| row.get::<_, String>(0)).map_err(error)?;
     rows.map(|raw| serde_json::from_str(&raw.map_err(error)?).map_err(error)).collect()
 }
-fn jobs(db: &Connection) -> Result<Vec<DownloadJob>> { rows(db, "SELECT data FROM download_jobs ORDER BY rowid DESC") }
+// A mobile application container path can change after an OS restore/update.
+// Only the basename of our own image may move with it, never a user file.
+#[cfg(any(mobile,test))]
+fn rebase_cover(job: &mut DownloadJob, exports:&Path) {
+    if job.asset != Asset::Cover || job.grouped || job.folder == exports { return }
+    job.path = job.path.as_deref().and_then(|path| {
+        if path.parent() != Some(&job.folder) {return None}
+        Some(exports.join(path.file_name()?))
+    });
+    job.folder = exports.to_owned();
+}
+fn jobs(db: &Connection) -> Result<Vec<DownloadJob>> {
+    let jobs: Vec<DownloadJob> = rows(db, "SELECT data FROM download_jobs ORDER BY rowid DESC")?;
+    #[cfg(mobile)]
+    let jobs = {
+        let mut jobs = jobs;
+        if !jobs.is_empty() {
+            let exports=folder_default()?;
+            for job in &mut jobs { rebase_cover(job,&exports); }
+        }
+        jobs
+    };
+    Ok(jobs)
+}
 fn save_job(db: &Connection, job: &DownloadJob) -> Result<()> {
     db.execute("INSERT INTO download_jobs VALUES (?1,?2) ON CONFLICT(id) DO UPDATE SET data=excluded.data",
         params![job.id, serde_json::to_string(job).map_err(error)?]).map_err(error)?;
@@ -336,7 +359,13 @@ pub async fn download_space(app: State<'_, Arc<App>>) -> Result<serde_json::Valu
 
 // Only one worker owns a transfer. Claim and cancel under the same database lock.
 fn take_next(db: &Connection, cancel: &AtomicBool) -> Result<Option<DownloadJob>> {
-    let Some(mut job) = jobs(db)?.into_iter().rev().find(|j| j.state == Phase::Pending) else { return Ok(None) };
+    let row: Option<String> = db.query_row(
+        "SELECT data FROM download_jobs WHERE json_extract(data,'$.state')='pending' ORDER BY rowid LIMIT 1",
+        [], |r| r.get(0)).optional().map_err(error)?;
+    let Some(data) = row else {return Ok(None)};
+    let mut job: DownloadJob = serde_json::from_str(&data).map_err(error)?;
+    #[cfg(mobile)]
+    rebase_cover(&mut job, &folder_default()?);
     cancel.store(false, Ordering::Release);
     job.state = Phase::Downloading;
     save_job(db, &job)?;
@@ -426,13 +455,18 @@ pub async fn run_downloads(handle: tauri::AppHandle, app: Arc<App>) {
     }
     let client = match crate::http_client() { Ok(client) => client, Err(_) => return };
     loop {
-        let candidate = app.db().and_then(|db| take_next(&db, &app.cancel_video)).ok().flatten();
-        let Some(mut job) = candidate else {
-            tokio::select! {
-                _ = app.download_wake.notified() => {},
-                _ = tokio::time::sleep(std::time::Duration::from_secs(3)) => {},
+        // One worker, and both enqueue and retry call notify_one after
+        // committing. A permit survives the interval between query and await.
+        let mut job = match app.db().and_then(|db| take_next(&db, &app.cancel_video)) {
+            Ok(Some(job)) => job,
+            Ok(None) => { app.download_wake.notified().await; continue; }
+            Err(_) => {
+                tokio::select! {
+                    _ = app.download_wake.notified() => {},
+                    _ = tokio::time::sleep(std::time::Duration::from_secs(5)) => {},
+                }
+                continue;
             }
-            continue;
         };
         let _ = handle.emit("download-changed", ());
         let recovered = if job.error.as_deref().is_some_and(|error| error.starts_with(SAVE_ERROR)) {
@@ -797,6 +831,14 @@ mod tests {
     }
 
     #[test]
+    fn art_export_keeps_a_safe_filename_with_long_unicode_names() {
+        let name=art_stem(&"🌟あ!".repeat(99));
+        assert!(!name.is_empty() && name.len()<=230);
+        assert_eq!(art_stem("../..///"),"Holo Box");
+        assert_eq!(art_stem("..a/b:1"),"ab1");
+    }
+
+    #[test]
     fn paired_downloads_share_a_folder_and_completion_preserves_existing_local_associations() {
         let root = std::env::temp_dir().join(format!("holo-paired-download-{}", std::process::id()));
         std::fs::create_dir(&root).unwrap();
@@ -813,6 +855,21 @@ mod tests {
         assert_eq!(paired[0].folder, paired[1].folder);
         assert_eq!(paired[0].folder.parent(), Some(root.as_path()));
         assert!(paired[0].folder.is_dir());
+
+        let mut cover = paired.iter().find(|job| job.asset == Asset::Cover).unwrap().clone();
+        let fresh=root.join("current/Exports");
+        let old=root.join("previous/Exports");
+        let pair_folder=cover.folder.clone();
+        rebase_cover(&mut cover,&fresh);
+        assert_eq!(cover.folder,pair_folder);
+        cover.grouped=false;
+        cover.folder=old.clone();
+        cover.path=Some(old.join("cover.avif"));
+        rebase_cover(&mut cover,&fresh);
+        assert_eq!(cover.path,Some(fresh.join("cover.avif")));
+        cover.path=Some(root.join("outside.png"));
+        rebase_cover(&mut cover,&old);
+        assert!(cover.path.is_none());
 
         activity.title = "变更后的标题".into();
         enqueue_jobs(&db, activity.clone(), &media, 1, DownloadMode::Both, &root).unwrap();
@@ -866,22 +923,41 @@ pub async fn open_material_player(
 }
 
 /// Reuse the selected download root and exclusive move semantics on external volumes.
+fn art_stem(stem: &str) -> String {
+    // Leave space for suffix and extension with a 255-byte component limit.
+    let mut clean=String::new();
+    for c in stem.chars().filter(|c|!c.is_control() && !r#"\/:*?"<>|"#.contains(*c)).take(90) {
+        if clean.len()+c.len_utf8()>230 {break}
+        clean.push(c);
+    }
+    let clean=clean.trim_matches([' ','.']);
+    if clean.is_empty() {"Holo Box".into()} else {clean.to_owned()}
+}
+
 pub(crate) fn save_artwork(db:&Connection,stem:&str,bytes:&[u8])->Result<PathBuf>{
-    let settings:DownloadSettings=config(db,"download_settings")?;
-    let root=if let Some(p)=settings.folder{require_folder(&p)?}else{
-        let folder=folder_default()?;
-        std::fs::create_dir_all(&folder).map_err(error)?;require_folder(&folder)?
+    #[cfg(mobile)]
+    let folder = {
+        let _=db;
+        crate::platform::handoff(crate::native::handle()?)?
     };
-    let folder=root.join(crate::locale::current().pick(["画册","畫冊","Gallery","画集"]));
-    std::fs::create_dir_all(&folder).map_err(error)?;
-    let folder=require_folder(&folder)?;
+    #[cfg(not(mobile))]
+    let folder = {
+        let settings:DownloadSettings=config(db,"download_settings")?;
+        let root=if let Some(p)=settings.folder{require_folder(&p)?}else{
+            let folder=folder_default()?;
+            std::fs::create_dir_all(&folder).map_err(error)?;require_folder(&folder)?
+        };
+        let folder=root.join(crate::locale::current().pick(["画册","畫冊","Gallery","画集"]));
+        std::fs::create_dir_all(&folder).map_err(error)?;
+        require_folder(&folder)?
+    };
     let ext=image_format(bytes).ok_or("未收到可保存的图片")?;
-    let clean:String=stem.chars().filter(|c|!c.is_control() && !"/\\:*?\"<>|".contains(*c)).take(90).collect();
+    let clean=art_stem(stem);
     let temporary=folder.join(format!(".holo-art-{}-{}.part",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(error)?.as_nanos()));
     let mut file=std::fs::File::create_new(&temporary).map_err(error)?;
     let result=std::io::Write::write_all(&mut file,bytes).and_then(|_|file.sync_all()).map_err(error);
     drop(file);
-    let placed=result.and_then(|_|place(&temporary,&folder.join(format!("{}.{ext}",clean.trim_start_matches('.')))));
+    let placed=result.and_then(|_|place(&temporary,&folder.join(format!("{clean}.{ext}"))));
     if placed.is_err(){let _=std::fs::remove_file(&temporary);}
     placed
 }

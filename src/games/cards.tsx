@@ -5,8 +5,10 @@ import Weekly from "./weekly";
 import type { Shop } from "./meta";
 import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { ArrowUpRight, Bookmark, ChevronLeft, ChevronRight, Minus, Plus, ZoomIn } from "lucide-react";
+import { ArrowUpRight, Bookmark, ChevronLeft, ChevronRight, Minus, Plus, SlidersHorizontal, ZoomIn } from "lucide-react";
 import { usePage } from "../browse";
+import { HandSheet } from "../handset";
+import { useHandset } from "../device";
 import { Dialog, Filters, Finder, Schedule } from "./index";
 import type { GameProps } from "./state";
 export type Lang = "jp" | "en";
@@ -327,6 +329,8 @@ function Library({ album, p, lang }: { album: Album; p: GameProps; lang: Lang })
     [filter, scope] = usePage("ocg-items", "全部"),
     [page, next] = usePage("ocg-page:" + lang, 0);
   const [current, select] = useState<Card>();
+  const phone = useHandset();
+  const [showingFilters, showFilters] = useState(false);
   const [member, choose] = usePage("ocg-owner:" + lang, "");
   const index = useMemo(
     () =>
@@ -395,44 +399,13 @@ function Library({ album, p, lang }: { album: Album; p: GameProps; lang: Lang })
   const size = mode === "查卡" ? 30 : 24,
     total = Math.max(1, Math.ceil(rows.length / size)),
     num = Math.min(total - 1, page);
-  const pager = (
-    <div className="g-inline">
-      <button className="secondary" aria-label={tr("上一页")} disabled={!num} onClick={() => next(num - 1)}>
-        <ChevronLeft size={14} />
-      </button>
-      <small>
-        {num + 1} / {total}
-      </small>
-      <button
-        className="secondary"
-        aria-label={tr("下一页")}
-        disabled={num === total - 1}
-        onClick={() => next(num + 1)}
-      >
-        <ChevronRight size={14} />
-      </button>
-    </div>
-  );
-  return (
-    <>
-      <div className="g-bar">
-        <Filters
-          value={mode}
-          items={["查卡", "图鉴"]}
-          set={(v) => {
-            change(v);
-            next(0);
-          }}
-        />
-        <Finder
-          q={q}
-          set={(v) => {
-            query(v);
-            next(0);
-          }}
-          hint={tr("卡号、名称、效果、画师…")}
-        />
-      </div>
+  const narrowed = [pack,kind,member,filter !== "全部"].filter(Boolean).length;
+  const totalCopies = all.reduce((n,c) => n + c.n, 0);
+  const progress = <>
+    {mode === "查卡" ? tr("按卡号") : tr("按印次")} {tr("· 已集")} {have}/{all.length}　{tr("缺")} {all.length - have}　{tr("实卡")}{" "}
+    {totalCopies} {unit("张　当前",totalCopies)} {rows.length} {unit("项",rows.length)}
+  </>;
+  const options = (
       <div className="g-inline g-selects">
         <select
           aria-label={tr("收录商品")}
@@ -484,11 +457,76 @@ function Library({ album, p, lang }: { album: Album; p: GameProps; lang: Lang })
           }}
         />
       </div>
-      <div className="g-bar">
-        <small>
-          {mode === "查卡" ? tr("按卡号") : tr("按印次")} {tr("· 已集")} {have}/{all.length}　{tr("缺")} {all.length - have}　{tr("实卡")}{" "}
-          {all.reduce((n, c) => n + c.n, 0)} {tr("张　当前")} {rows.length} {unit("项",rows.length)}
-        </small>
+  );
+  function goTo(target:number) {
+    next(target);
+    // After paging at the bottom, start at the new results. Keep the
+    // current position if the reader is already at the top.
+    const main = document.querySelector("main");
+    const bar = main?.querySelector(".g-card-summary");
+    if (main && bar && bar.getBoundingClientRect().top < main.getBoundingClientRect().top)
+      bar.scrollIntoView({block:"start",behavior:"instant"});
+  }
+  const pager = (
+    <div className="g-inline">
+      <button className="secondary" aria-label={tr("上一页")} disabled={!num} onClick={() => goTo(num - 1)}>
+        <ChevronLeft size={14} />
+      </button>
+      <small>
+        {num + 1} / {total}
+      </small>
+      <button
+        className="secondary"
+        aria-label={tr("下一页")}
+        disabled={num === total - 1}
+        onClick={() => goTo(num + 1)}
+      >
+        <ChevronRight size={14} />
+      </button>
+    </div>
+  );
+  return (
+    <>
+      <div className="g-bar g-card-query">
+        <Filters
+          value={mode}
+          items={["查卡", "图鉴"]}
+          set={(v) => {
+            change(v);
+            next(0);
+          }}
+        />
+        <Finder
+          q={q}
+          set={(v) => {
+            query(v);
+            next(0);
+          }}
+          hint={phone ? tr("搜卡牌") : tr("卡号、名称、效果、画师…")}
+        />
+        {phone && <button className="touch-icon" aria-haspopup="dialog" aria-label={tr("筛选卡牌")}
+          data-filters={narrowed || undefined} onClick={() => showFilters(true)}>
+          <SlidersHorizontal size={18} />
+        </button>}
+      </div>
+      {phone ? showingFilters && (
+        <HandSheet
+          title={tr("筛选卡牌")}
+          close={() => showFilters(false)}
+          className="g-card-filters"
+          footer={<>
+            <button className="secondary" disabled={!narrowed} onClick={() => {
+              pick(""); type(""); choose(""); scope("全部"); next(0);
+            }}>{tr("清除筛选")}</button>
+            <button className="primary" onClick={() => showFilters(false)}>{tr("查看 {0} 项", rows.length)}</button>
+          </>}
+        >
+          {options}
+          <small>{progress}</small>
+        </HandSheet>
+      ) : options}
+      <div className="g-bar g-card-summary">
+        <small aria-live="polite">{phone ? tr("共 {0} 项",rows.length) : progress}</small>
         {pager}
       </div>
       <div className={mode === "查卡" ? "g-stack" : "g-grid g-album"}>
@@ -566,7 +604,7 @@ export default function Cards({ p, select }: { p: GameProps; select: (t: { proje
   }, [lang]);
   return (
     <>
-      <div className="g-bar">
+      <div className="g-bar g-ocg-sections">
         <Filters items={["中文卡库", "新品预告", "民间赛事", "每周推荐"]} value={section} set={choose} />
         <Filters
           items={["日版", "英文版"]}

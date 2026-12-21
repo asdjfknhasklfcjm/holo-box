@@ -20,6 +20,15 @@
 }
 .handset.typing .app {--dock:0px}
 .handset.typing .hand-dock {display:none}
+.handset.typing .app {position:relative;top:var(--viewport-top,0px)}
+.handset.typing dialog.hand-sheet {bottom:var(--viewport-bottom,0px)}
+.handset.typing dialog.hand-sheet>section {padding-bottom:4px}
+.handset.typing dialog:not(.hand-sheet,.art-viewer,.portable-player) {
+  top:calc(var(--safe-top) + var(--viewport-top,0px) + 8px);
+  bottom:calc(var(--safe-bottom) + var(--viewport-bottom,0px) + 8px);
+}
+.handset .hand-sheet-body {scroll-padding-block:12px 25px}
+.handset.typing :is(input,textarea) {scroll-margin-block:12px 22px}
 .handset .app > main {grid-area:1/1;min-height:0;min-width:0;scrollbar-gutter:auto;overscroll-behavior-y:contain;scroll-padding-block:12px 22px}
 .handset .main-content {padding:13px var(--gutter) 30px;max-width:1000px;min-width:0}
 .handset .page-header {margin:0 0 15px;align-items:center;gap:8px}
@@ -55,6 +64,18 @@
 .handset .search-field svg,.handset .workbench-actions button svg,.handset .media-tabs button svg {flex:none}
 .handset :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea), .handset .search-field input {font-size:16px!important;max-width:100%;min-width:0}
 .handset :is(select,.search-field,.select-control select,input[type=text],input[type=search],.secondary,.primary,.subtle,.filterbar button) {min-height:44px}
+/* iOS sizes native menu controls to the system line height, ignoring min-height. */
+.handset select:not([multiple]) {
+  appearance:none; -webkit-appearance:none; min-height:44px;max-width:100%;
+  padding:7px 29px 7px 11px; text-overflow:ellipsis;
+  background-image:linear-gradient(45deg, transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 15px) center,calc(100% - 10px) center;
+  background-size:5px 5px;
+  background-repeat:no-repeat
+}
+.handset .select-control select:not([multiple]),.handset .art-select select:not([multiple]) {background-image:none;padding-inline:10px 26px}
+.handset .search-field input,.handset .fan-area .fan-search input[type=search] {min-height:42px}
+.handset .batch-tail {min-height:46px}
 .handset :is(button,summary,label) {touch-action:manipulation}
 .handset button:active:not(:disabled),.handset summary:active {opacity:.73}
 .handset button:disabled {opacity:.55}
@@ -93,7 +114,7 @@
 .hand-filter-sheet .preset button {min-height:42px}
 .handset :is(.platform-tabs,.prefs-tabs) {overflow:auto;overscroll-behavior-inline:contain;max-width:100%;scrollbar-width:none;flex-wrap:nowrap;scroll-padding-inline:8px}
 .handset :is(.platform-tabs,.prefs-tabs)::-webkit-scrollbar {display:none}
-.handset :is(.platform-tabs,.prefs-tabs) button {min-height:40px;flex:none;white-space:nowrap}
+.handset :is(.platform-tabs,.prefs-tabs) button {min-height:44px;min-width:44px;flex:none;white-space:nowrap}
 .handset .filterbar {flex-wrap:wrap;gap:9px;margin:0 0 12px}
 .handset .filterbar .search-field {flex:1 1 180px}
 .handset .media-tabs {margin-bottom:12px;--tab-gap:2px;padding:4px 4px 0}

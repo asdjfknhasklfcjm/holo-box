@@ -71,7 +71,7 @@ fn payload(identifier: &str, token: &str, op: Operation) -> Result<Value> {
                 .replace("__START__", &seconds.to_string())
                 .replace("__PLAY__", if autoplay { "1" } else { "0" })
                 .replace("__ID__", &video);
-            json!({"op":"open","token":token,"rect":valid_rect(rect)?,"html":html})
+            json!({"op":"open","token":token,"rect":valid_rect(rect)?,"html":html,"shorts":autoplay})
         }
     })
 }

@@ -69,11 +69,11 @@ function Session({request,close}:{request:Request;close:()=>void}){
   const title=activity?.title??clip?.title??"";
   const publisher=activity?publisherOf(activity):clip?.publisher;
   const link=media?.link??"https://www.youtube.com/shorts/"+encodeURIComponent(id);
-  const slide=(delta:number)=>{
+  const slide=useCallback((delta:number)=>{
     if(!playlist||playlist.length<2)return;
     session.current++; say("");block(false);
     select(i=>(i+playlist.length+delta)%playlist.length);
-  };
+  },[playlist]);
   useLayoutEffect(()=>{
     const dialog=ref.current!;
     dialog.showModal();
@@ -140,7 +140,7 @@ function Session({request,close}:{request:Request;close:()=>void}){
       {blocked?<div className="player-unavailable"><p>{tr("这里暂时无法播放，可重试或在原站打开。")}</p>
         <button onClick={()=>{refresh(v=>v+1);block(false)}}><RefreshCcw size={15}/>{tr("重试")}</button></div>:
        local?<LocalVideo read={read} failed={failed} file={file} path={media?.local?.path} offset={media?.local?.offsetMs??0} start={media?.startMs??null}/>:
-       <RemoteVideo read={read} failed={failed} source={source} part={part} seconds={seconds} autoplay={!!playlist}/>}
+       <RemoteVideo read={read} failed={failed} source={source} part={part} seconds={seconds} autoplay={!!playlist} onSwipe={slide}/>}
     </div>
     <div className="portable-info">
       <div className="portable-controls">

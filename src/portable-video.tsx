@@ -6,7 +6,7 @@ import { locale, tr } from "./i18n/language";
 export type Source = {platform:"youtube" | "bilibili" | "biliRoom"; id:string};
 export type ReadPosition = RefObject<(() => Promise<number | null>) | null>;
 type Base = {read:ReadPosition; failed:()=>void};
-type Props = Base & {id:string; seconds:number; autoplay:boolean};
+type Props = Base & {id:string; seconds:number; autoplay:boolean; onSwipe?:(step:1|-1)=>void};
 type Box = [number,number,number,number];
 const valid = (ms:number) => Number.isFinite(ms) && ms>=0 && ms<=604800000 ? Math.round(ms) : null;
 
@@ -21,7 +21,7 @@ function surfaceBounds(element:HTMLElement):Box|null {
   return [left/innerWidth,top/innerHeight,w/innerWidth,h/innerHeight];
 }
 
-function MobileYouTube({id,seconds,autoplay,read,failed}:Props) {
+function MobileYouTube({id,seconds,autoplay,read,failed,onSwipe}:Props) {
   const host=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     const element=host.current!;
@@ -43,6 +43,11 @@ function MobileYouTube({id,seconds,autoplay,read,failed}:Props) {
         }
       }).catch(()=>{if(active)failed()});
     }
+    const onNativeSwipe=(e:Event)=>{
+      const detail=(e as CustomEvent).detail;
+      if(active && ready && detail?.token===token && (detail.step===1 || detail.step===-1)) onSwipe?.(detail.step);
+    };
+    if(autoplay)window.addEventListener("hb-inline-swipe",onNativeSwipe);
     const queue=()=>{cancelAnimationFrame(nextFrame);nextFrame=requestAnimationFrame(layout)};
     const observer=new ResizeObserver(queue);
     observer.observe(element);
@@ -60,12 +65,13 @@ function MobileYouTube({id,seconds,autoplay,read,failed}:Props) {
       read.current=null;
       cancelAnimationFrame(nextFrame);
       observer.disconnect();
+      window.removeEventListener("hb-inline-swipe",onNativeSwipe);
       window.removeEventListener("resize",queue);
       window.visualViewport?.removeEventListener("resize",queue);
       // A late close carries the old token, so it cannot tear down a newer Short.
       void transition.finally(()=>call({action:"close"}).catch(()=>{}));
     };
-  },[id,seconds,autoplay,read,failed]);
+  },[id,seconds,autoplay,read,failed,onSwipe]);
   return <div ref={host} className="native-video" role="group" aria-label={tr("YouTube 播放器")}/>;
 }
 
@@ -109,7 +115,7 @@ function WindowsYouTube({id,seconds,autoplay,read,failed}:Props){
     referrerPolicy="strict-origin-when-cross-origin" allowFullScreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen"/>;
 }
 
-export function RemoteVideo({source,part,...props}:{source:Source;part:number;seconds:number;autoplay:boolean}&Base){
+export function RemoteVideo({source,part,...props}:{source:Source;part:number;seconds:number;autoplay:boolean;onSwipe?:(step:1|-1)=>void}&Base){
   const id=encodeURIComponent(source.id);
   if(source.platform==="youtube")return isMobile()?<MobileYouTube id={id} {...props}/>:<WindowsYouTube id={id} {...props}/>;
   const url=source.platform==="biliRoom"?"https://www.bilibili.com/blackboard/live/live-activity-player.html?cid="+id:

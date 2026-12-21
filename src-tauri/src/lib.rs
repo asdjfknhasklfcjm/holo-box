@@ -65,7 +65,7 @@ impl App {
         // Only our private app directories. A CLI data directory may be a
         // user-selected folder shared with unrelated programs.
         #[cfg(unix)]
-        if matches!(data_dir.file_name().and_then(|s|s.to_str()),Some("com.holobox.desktop"|"com.holobox.collector")) && !data_dir.is_symlink() {
+        if matches!(data_dir.file_name().and_then(|s|s.to_str()),Some("com.holobox.desktop"|"com.holobox.collector"|"com.holobox.mobile")) && !data_dir.is_symlink() {
             use std::os::unix::fs::PermissionsExt;
             std::fs::set_permissions(&data_dir,std::fs::Permissions::from_mode(0o700))?;
             for name in ["holo-box.sqlite3","holo-box.sqlite3-wal","holo-box.sqlite3-shm","collector-cache.json","collector.json"] {

@@ -27,6 +27,9 @@ if ! test -w /dev/kvm; then
 fi
 sdkmanager --install emulator "$target" </dev/null >"$work/sdk.log" || { tail -c 700 "$work/sdk.log";exit 1; }
 printf 'no\n' | avdmanager create avd --force --name HoloSmoke --package "$target" --device pixel_5
+# Do not let a growing default Pixel userdata disk crowd the test runner.
+sed -i 's/^disk.dataPartition.size *=.*/disk.dataPartition.size=3072M/' "$ANDROID_AVD_HOME/HoloSmoke.avd/config.ini"
+df -h "$ANDROID_AVD_HOME"
 export ANDROID_SERIAL=emulator-5580
 emulator -avd HoloSmoke -port 5580 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory 2048 -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
 pid=$!
@@ -57,13 +60,14 @@ sleep 14
 adb shell pidof "$id"
 adb exec-out screencap -p >"$out/Android-start.png"
 # Exercise sheet navigation and Back in a running Android WebView.
-adb shell input tap 964 2018
+adb shell input tap 964 2070
 sleep 2
 adb exec-out screencap -p >"$out/Android-navigation.png"
 adb shell input keyevent 4
 sleep 2
 adb exec-out screencap -p >"$out/Android-back.png"
 adb shell pidof "$id"
+adb shell dumpsys activity activities | grep -Ei '(mResumedActivity|topResumedActivity|ResumedActivity:)' | grep -F "$id"
 adb shell dumpsys package "$id" | grep -E "version(Code|Name)=" | head -3
 adb logcat -d -b crash >"$work/crash"
 if grep -F "$id" "$work/crash"; then echo "Application crashed"; exit 1; fi

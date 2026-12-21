@@ -36,24 +36,43 @@ export async function initDevice() {
   root.dataset.device = os;
   let tallest = innerHeight;
   let lastWidth = innerWidth;
+  let queued = 0;
+  function visibleInsets(){
+    const vv=window.visualViewport;
+    // WKWebView may pan the visual viewport instead of resizing the layout
+    // viewport. Do not tie a modal to the old bottom behind the keyboard.
+    if (!vv || Math.abs(vv.scale-1)>.015) return;
+    const top=Math.max(0,Math.round(vv.offsetTop));
+    const bottom=Math.max(0,Math.round(innerHeight-vv.height)-top);
+    root.style.setProperty("--viewport-top",top+"px");
+    root.style.setProperty("--viewport-bottom",bottom+"px");
+  }
   function resize() {
     root.classList.toggle("handset", isHandset());
     if (Math.abs(innerWidth-lastWidth)>56) { tallest=innerHeight;lastWidth=innerWidth; }
     const vv=window.visualViewport;
-    if (vv && vv.scale!==1) return;
+    if (vv && Math.abs(vv.scale-1)>.015) return;
     const height = Math.round(vv?.height ?? innerHeight);
     tallest=Math.max(tallest,innerHeight,height);
     const editing = document.activeElement?.matches("input,textarea,[contenteditable=true]") ?? false;
     const keyboard=isHandset() && editing && tallest-height>110;
     root.classList.toggle("typing",keyboard);
     root.style.setProperty("--usable-height",height+"px");
-    root.style.setProperty("--viewport-top",Math.round(vv?.offsetTop??0)+"px");
-    if (keyboard) requestAnimationFrame(()=>document.activeElement?.scrollIntoView({block:"nearest",inline:"nearest"}));
+    visibleInsets();
+    cancelAnimationFrame(queued);
+    if (keyboard) queued=requestAnimationFrame(()=>{
+      const active=document.activeElement;
+      if (!active?.matches("input,textarea,[contenteditable=true]")) return;
+      const box=active.getBoundingClientRect(), top=vv?.offsetTop||0;
+      if (box.top<top+20 || box.bottom>top+height-32)
+        active.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
+    });
   }
   resize();
   compact.addEventListener("change",resize);
   window.addEventListener("resize",resize);
   window.visualViewport?.addEventListener("resize",resize);
+  window.visualViewport?.addEventListener("scroll",visibleInsets);
   document.addEventListener("focusout",()=>requestAnimationFrame(resize));
   document.addEventListener("focusin",resize);
 }

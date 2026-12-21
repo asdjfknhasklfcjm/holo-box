@@ -236,7 +236,7 @@ pub async fn download_art(app: State<'_, Arc<App>>, id: String, page: usize) -> 
         w.author,
         w.id.replace(':', "_"),
         page + 1,
-        if original { "" } else { "_预览" }
+        if original { "" } else { crate::locale::current().pick(["_预览","_預覽","_preview","_プレビュー"]) }
     );
     let path = crate::media::save_artwork(&*app.db()?, &stem, &bytes)?;
     Ok(SavedImage { path, original })

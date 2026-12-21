@@ -1184,6 +1184,22 @@ function App({overview}: {overview:boolean}) {
       }, 1600);
     };
     const wentOffline = () => {clearTimeout(reconnectTimer);setOffline(true);};
+    // A suspended WebView can miss network transitions and sync events.
+    // Reload from local storage on return. Coalesce real network retries.
+    let suspendedAt=0;
+    const onVisibility=()=>{
+      if(document.hidden){
+        suspendedAt=Date.now();
+        return;
+      }
+      if(!suspendedAt)return;
+      const away=Date.now()-suspendedAt;
+      suspendedAt=0;
+      update();
+      if(!navigator.onLine)wentOffline();
+      else if(away>=120_000)wentOnline();
+    };
+    if(isMobile())document.addEventListener("visibilitychange",onVisibility);
     window.addEventListener("offline", wentOffline);
     window.addEventListener("online", wentOnline);
     return () => {
@@ -1193,6 +1209,7 @@ function App({overview}: {overview:boolean}) {
       window.removeEventListener("offline", wentOffline);
       clearTimeout(reconnectTimer);
       window.removeEventListener("online", wentOnline);
+      document.removeEventListener("visibilitychange",onVisibility);
     };
   }, [reload, run]);
   const retryRead=()=>void reload().catch(e=>setReloadError(errorText(e)));

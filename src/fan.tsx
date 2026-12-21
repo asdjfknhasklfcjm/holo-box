@@ -1,4 +1,6 @@
 import {errorText} from "./i18n/errors.ts";
+import { HandSheet } from "./handset";
+import { useHandset } from "./device";
 import { unit, tr, locale } from "./i18n/language";
 import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { invoke } from "@tauri-apps/api/core";
@@ -184,8 +186,11 @@ export function FanPage({ data, bookmarks, open, saved = false, target }: Props)
   const followingFilter = usePage<Filter>("fan:follow-filter", defaults);
   const storedFilter = usePage<Filter>("fan:stored", defaults);
   const [filter, setFilter] = saved ? storedFilter : tab === "following" ? followingFilter : discoveryFilter;
-  const [setting, configure] = useState<SettingsTab | null>(null),
-    [expanded, expand] = usePage("fan:filters", false);
+  const [setting, configure] = useState<SettingsTab | null>(null);
+  const phone = useHandset();
+  const inlineFilters = usePage("fan:filters", false);
+  const sheetFilters = useState(false);
+  const [expanded, expand] = phone ? sheetFilters : inlineFilters;
   const [focus, inspect] = useState<Work | null>(null),
     [selected, pin] = usePage<Activity | null>("fan:stream", null);
   const [term, type] = usePage("fan:stream-query", "");
@@ -1601,6 +1606,33 @@ export function FanPage({ data, bookmarks, open, saved = false, target }: Props)
     setFilter(defaults);
     extend(36);
   }
+  const recommendation = (
+    <div className="fan-actions">
+                <select
+                  aria-label={tr("推荐范围")}
+                  value={filter.scope}
+                  onChange={(e) => updateFilter({ scope: e.target.value })}
+                >
+                  {["均衡", "只看我推", "全箱探索", "新作者"].map((k) => (
+                    <option key={k} value={k}>{tr(k)}</option>
+                  ))}
+                </select>
+                {random && (
+                  <button
+                    aria-pressed={filter.cn}
+                    className={"secondary" + (filter.cn ? " fan-on" : "")}
+                    onClick={() => updateFilter({ cn: !filter.cn })}
+                  >
+                    <Languages size={14} />
+                    {tr("中文优先")}
+                  </button>
+                )}
+              </div>
+  );
+  const narrowed = [
+    filter.member, filter.site, filter.author, filter.language, filter.format, filter.topic, filter.since,
+    filter.origin,filter.dub,filter.unread,filter.scope !== defaults.scope,random && !filter.cn,
+  ].filter(Boolean).length;
   const bar = (
     <div className="fan-bar fan-tools">
       <label className="fan-search">
@@ -1620,14 +1652,14 @@ export function FanPage({ data, bookmarks, open, saved = false, target }: Props)
       </label>
       <div className="fan-actions">
         {activeTab !== "streams" && (
-          <button className={"secondary" + (expanded ? " fan-on" : "")} onClick={() => expand(!expanded)}>
+          <button className={"secondary" + (expanded ? " fan-on" : "")} aria-label={tr("筛选")} aria-expanded={expanded} data-filters={phone && narrowed || undefined} aria-haspopup={phone?"dialog":undefined} onClick={() => expand(!expanded)}>
             <SlidersHorizontal size={14} />
             {tr("筛选")}
           </button>
         )}
         {!saved && (
           <>
-            <button className="secondary" onClick={() => configure("追踪")}>
+            <button className="secondary" aria-label={tr("管理追踪")} onClick={() => configure("追踪")}>
               <Bell size={15} />
               {tr("管理追踪")}
             </button>
@@ -1880,29 +1912,15 @@ export function FanPage({ data, bookmarks, open, saved = false, target }: Props)
                 change={switchKind}
                 items={kindTabs}
               />
-              <div className="fan-actions">
-                <select
-                  aria-label={tr("推荐范围")}
-                  value={filter.scope}
-                  onChange={(e) => updateFilter({ scope: e.target.value })}
-                >
-                  {["均衡", "只看我推", "全箱探索", "新作者"].map((k) => (
-                    <option key={k} value={k}>{tr(k)}</option>
-                  ))}
-                </select>
-                {random && (
-                  <button
-                    aria-pressed={filter.cn}
-                    className={"secondary" + (filter.cn ? " fan-on" : "")}
-                    onClick={() => updateFilter({ cn: !filter.cn })}
-                  >
-                    <Languages size={14} />
-                    {tr("中文优先")}
-                  </button>
-                )}
-              </div>
+              {!phone && recommendation}
             </div>
-            {filtering}
+            {phone && filtering ? (
+              <HandSheet title={tr("筛选")} className="fan-filter-sheet" close={()=>expand(false)}
+                footer={<button className="primary" onClick={()=>expand(false)}>{tr("查看 {0} 项",candidates.length)}</button>}>
+                {recommendation}
+                {filtering}
+              </HandSheet>
+            ) : filtering}
             {tab === "following" && !saved && (
               <div className="fan-bar">
                 <div className="fan-actions">

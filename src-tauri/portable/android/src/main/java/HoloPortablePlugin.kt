@@ -196,6 +196,7 @@ class HoloPortablePlugin(private val host: Activity) : Plugin(host) {
                 "png" -> "image/png"
                 "jpg", "jpeg" -> "image/jpeg"
                 "webp" -> "image/webp"
+                "avif" -> "image/avif"
                 "gif" -> "image/gif"
                 else -> "application/octet-stream"
             }

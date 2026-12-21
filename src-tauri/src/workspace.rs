@@ -626,7 +626,7 @@ pub fn export_materials(
 ) -> Result<()> {
     use std::io::Write;
     #[cfg(mobile)]
-    if path.parent()!=Some(crate::platform::exports(crate::native::handle()?)?.as_path()) || path.extension().is_none_or(|ext|ext!="csv"){
+    if path.parent()!=Some(crate::platform::handoff(crate::native::handle()?)?.as_path()) || path.extension().is_none_or(|ext|ext!="csv"){
         return Err("无效的文件名".into());
     }
     let db = app.db()?;

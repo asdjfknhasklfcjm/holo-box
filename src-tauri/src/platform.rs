@@ -102,6 +102,24 @@ pub fn exports(gui: &tauri::AppHandle) -> Result<PathBuf> {
     dir.canonicalize().map_err(crate::workspace::error)
 }
 
+// Shared copies are temporary. Cover jobs stay reusable directly in Exports.
+#[cfg(mobile)]
+pub fn handoff(gui: &tauri::AppHandle) -> Result<PathBuf> {
+    let dir=exports(gui)?.join("Share");
+    std::fs::create_dir_all(&dir).map_err(crate::workspace::error)?;
+    if dir.is_symlink() || dir.canonicalize().map_err(crate::workspace::error)? != dir {
+        return Err("无效的文件名".into());
+    }
+    Ok(dir)
+}
+
+#[cfg(any(mobile, test))]
+fn finish_share(root:&Path,path:&Path) {
+    if path.parent() == Some(root.join("Share").as_path()) && authorized_file(root,path).is_ok() {
+        let _=std::fs::remove_file(path);
+    }
+}
+
 #[cfg(any(mobile, test))]
 fn authorized_file(root: &Path, path: &Path) -> Result<PathBuf> {
     let actual = path.canonicalize().map_err(crate::workspace::error)?;
@@ -109,7 +127,7 @@ fn authorized_file(root: &Path, path: &Path) -> Result<PathBuf> {
     if !actual.starts_with(root)
         || !actual.is_file()
         || path.is_symlink()
-        || !matches!(ext, Some("jpg" | "jpeg" | "webp" | "png" | "gif" | "csv"))
+        || !matches!(ext, Some("jpg" | "jpeg" | "webp" | "png" | "gif" | "avif" | "csv"))
     {
         return Err("无效的文件名".into());
     }
@@ -120,10 +138,15 @@ fn authorized_file(root: &Path, path: &Path) -> Result<PathBuf> {
 pub async fn export_file(gui: tauri::AppHandle, path: String) -> Result<bool> {
     #[cfg(mobile)]
     {
-        let safe = authorized_file(&exports(&gui)?, Path::new(&path))?;
-        let res =
-            tauri_plugin_holo_portable::call(&gui, "exportFile", json!({"path":safe})).await?;
-        Ok(res["ok"].as_bool().unwrap_or(false))
+        let root = exports(&gui)?;
+        let safe = authorized_file(&root, Path::new(&path))?;
+        let outcome =
+            tauri_plugin_holo_portable::call(&gui, "exportFile", json!({"path":safe})).await;
+        // The picker finished copying or was dismissed. The user's actual
+        // destination is never given to Rust.
+        finish_share(&root,&safe);
+        let res=outcome.map_err(|_|"文件导出失败，请重试或更换保存位置")?;
+        res["ok"].as_bool().ok_or_else(||"文件导出失败，请重试或更换保存位置".into())
     }
     #[cfg(not(mobile))]
     {
@@ -222,14 +245,25 @@ mod tests {
         for name in [
             "Exports/ok.png",
             "Exports/list.csv",
+            "Exports/art.avif",
             "Exports/data.sqlite3",
             "data.jpg",
         ] {
             std::fs::write(root.join(name), b"test").unwrap();
         }
         assert!(authorized_file(&dir, &dir.join("ok.png")).is_ok());
+        assert_eq!(crate::media::image_format(b"1234ftypavif"),Some("avif"));
+        assert!(authorized_file(&dir, &dir.join("art.avif")).is_ok());
         assert!(authorized_file(&dir, &dir.join("list.csv")).is_ok());
         assert!(authorized_file(&dir, &dir.join("data.sqlite3")).is_err());
+        std::fs::create_dir_all(dir.join("Share")).unwrap();
+        let share=dir.join("Share/list.csv");
+        let cover=dir.join("ok.png");
+        let other=root.join("data.jpg");
+        std::fs::write(&share,b"ok").unwrap();
+        for file in [&share,&cover,&other] {finish_share(&dir,file)}
+        assert!(!share.exists());
+        assert!(cover.is_file() && other.is_file());
         assert!(authorized_file(&dir, &dir.join("../data.jpg")).is_err());
         #[cfg(unix)]
         {
