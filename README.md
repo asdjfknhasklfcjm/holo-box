@@ -25,3 +25,27 @@
 当前仓库用于私有分发。请按发行说明区分可安装包、签名前构建和模拟器包。请勿上传个人数据库、订阅配置、下载、个人签名或设备上的缓存。第三方角色、名称、图像和内容归原权利人所有。使用前请遵守原站条款与创作者的授权范围。
 
 This is an unofficial fan project. It is not affiliated with, endorsed by, or operated by COVER Corporation.
+
+## 繁體中文
+
+在歡迎頁選擇語言，或到「設定 → 通用 → 語言」。手機上先點「更多」。進入「成員」點愛心加入我推，書籤會收藏單篇內容，星號會追蹤企劃或場次。「二創 → 本週小報」會回顧最近 7 天已收錄且仍符合條件的作品。
+
+每部裝置各自保存資料。更新前在「設定 → 資料與隱私」備份，影片原檔請分開保存。首次開啟需連線，系統通知需取得授權。手機在背景暫停時，只有已交由系統排程的提醒能繼續運作。
+
+[安裝檔與限制](RELEASE.md) · [隱私說明](PRIVACY.md)
+
+## English
+
+Choose a language on the welcome screen or in **Settings → General → Language**. On a phone, tap **More** first. In **Members**, tap a heart to follow an oshi. A bookmark saves an item. A star follows an event or a single session. **Fan works → Weekly digest** looks back at eligible works published in the last seven days.
+
+Your library stays on each device. Make a backup under **Settings → Data & privacy** before upgrading. Keep the original media separately. Connect to the internet on first launch. Allow notifications for system alerts. While your phone suspends the app, only reminders already scheduled with the system can fire.
+
+The Windows installer is unsigned. The Mac app uses a local signature and has not been notarized. Install the signed APK on Android. The device ZIP for iOS still needs Apple signing and a provisioning profile. Check the [release notes](RELEASE.md) and the [privacy notice](PRIVACY.md) before installing.
+
+## 日本語
+
+初回の画面か「設定 → 一般 → 言語」で表示言語を選べます。スマートフォンでは先に「もっと見る」をタップしてください。「メンバー」のハートで推しを登録し、ブックマークで個別の投稿を保存できます。星は企画や公演ごとのフォローに使います。「二次創作 → 今週の新聞」には、過去 7 日間に公開され、現在も条件を満たす収録済みの作品が掲載されます。
+
+データは端末ごとに保存されます。更新前に「設定 → データとプライバシー」でバックアップを作成し、元の動画は別に保管してください。初回はネット接続が必要です。システム通知を使うには端末の許可が必要です。アプリの動作が休止中でも、端末に登録済みのリマインダーは届きます。
+
+Windows 版のインストーラーは未署名です。Mac 版はローカル署名のみで、公証は受けていません。Android では署名済みの APK を使用してください。iPhone の実機用 ZIP には Apple の署名とプロビジョニングプロファイルが必要です。[リリースノート](RELEASE.md)と[プライバシーについて](PRIVACY.md)もご確認ください。

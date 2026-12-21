@@ -11,7 +11,7 @@ pages16=false
 case "${HB_TEST_EMULATOR:-standard}" in
   large-pages) api=36; pages16=true ;;
   large-pages-35) api=35; pages16=true ;;
-  large-pages-37) api=37.0; pages16=true ;;
+  large-pages-37) api=37.2; pages16=true ;;
   standard|renderer) api=35 ;;
   *) echo "Unknown emulator configuration"; exit 2 ;;
 esac
@@ -62,7 +62,9 @@ df -h "$ANDROID_AVD_HOME"
 export ANDROID_SERIAL=emulator-5580
 mem=4096
 if $pages16 && [ "$(awk '/^MemTotal:/{print $2}' /proc/meminfo)" -ge 6500000 ]; then mem=5120; fi
-emulator -avd HoloSmoke -port 5580 -no-window -gpu software -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory "$mem" -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
+# Use GLES on the CPU-only test VM. Vulkan in recent experimental
+# large-page images can leave stale tiles or stop SurfaceFlinger.
+emulator -avd HoloSmoke -port 5580 -no-window -gpu software -feature -Vulkan -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory "$mem" -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
 pid=$!
 cleanup() {
   code=$?
@@ -135,9 +137,9 @@ dump_view() {
   adb shell rm -f /sdcard/hb.xml || return 1
   timeout 15 adb shell uiautomator dump /sdcard/hb.xml >/dev/null || return 1
   adb exec-out cat /sdcard/hb.xml >"$file" || return 1
-  # On overloaded emulators only the Pixel Launcher system modal can
-  # be acknowledged. A Holo Box error must still fail the run.
-  if grep -Fq 'Pixel Launcher isn' "$file" && grep -Fq 'android:id/aerr_wait' "$file"; then
+  # Wait only for the two system processes that can block a cold
+  # emulator. A Holo Box ANR or error must still fail the run.
+  if grep -Eq '(text|content-desc)="(Pixel Launcher|System UI) isn' "$file" && grep -Fq 'android:id/aerr_wait' "$file"; then
     local xy
     xy=$(python3 - "$file" <<'PY'
 import sys,re,xml.etree.ElementTree as ET
@@ -146,7 +148,7 @@ left,top,right,bottom=map(int,re.findall(r'\d+',btn.get("bounds")))
 print((left+right)//2,(top+bottom)//2)
 PY
 )
-    echo "Waiting for the emulator's Pixel Launcher"
+    echo "Waiting for an Android system process on the emulator"
     adb shell input tap $xy
     return 1
   fi
@@ -258,7 +260,7 @@ PY
   assert_view '(text|content-desc)="オフライン"'
   assert_view '(text|content-desc)="もっと見る"'
   adb exec-out screencap -p >"$out/Android-offline.png"
-  adb shell input tap 964 2070
+  tap_label もっと見る
   assert_view '(text|content-desc)="カレンダー"'
   tap_label カレンダー
   assert_view '(text|content-desc)="翌月"'
