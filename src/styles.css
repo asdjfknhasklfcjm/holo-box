@@ -234,6 +234,9 @@ button:is(.content-bookmark,.art-bookmark)[aria-pressed=false]:hover {
 .empty p, .startup p { color: var(--muted); font-size: 13px }
 .startup { min-height: 100vh }
 .startup img { width: 80px }
+.boot-card progress { width: 118px; height: 6px; margin: 6px 0; accent-color: var(--accent) }
+.boot-card .boot-retry { display: grid; place-items: center; color: var(--accent); font-size:24px; background: var(--accent-soft); width:46px; height:46px; border-radius:50%; text-decoration:none; visibility:hidden; animation: boot-retry 0s 15s forwards }
+@keyframes boot-retry { to { visibility: visible } }
 .launch-help p {max-inline-size:34em;line-height:1.75;text-wrap:pretty}
 .launch-help .primary {min-height:44px;margin-top:8px}
 .member-actions { display: flex; align-items: center; gap: 8px; margin-left: auto }

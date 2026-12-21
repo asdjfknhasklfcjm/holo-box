@@ -1,7 +1,7 @@
 import {errorText} from "./i18n/errors.ts";
 import { publisherOf, uiLabels, tr, locale } from "./i18n/language";
 import {bootLanguage, LanguagePicker, useLanguage} from "./i18n/picker";
-import {localizedSnapshot} from "./i18n/language";
+import {activateLanguage, initialLanguage, localizedSnapshot} from "./i18n/language";
 import { ActivitySheet } from "./post-detail";
 import { MotionBookmark } from "./motion-bookmark";
 import { MemberHeart } from "./member-heart";
@@ -1343,7 +1343,19 @@ function LaunchHelp({issue}:{issue:LaunchIssue}) {
 
 async function start() {
   const root = createRoot(document.getElementById("root")!);
+  // Leave a useful first frame in place until the native bridge and
+  // recovery checks respond. Do not mount an uninitialized data store.
+  const stage = document.querySelector<HTMLProgressElement>("#boot-stage");
+  const retry = document.querySelector<HTMLAnchorElement>(".boot-retry");
+  if (stage) stage.value=2;
+  if (retry) {
+    try {activateLanguage(initialLanguage(localStorage.getItem("hb-language"),navigator.language,!!localStorage.getItem("hb-welcome")))}
+    catch {activateLanguage(initialLanguage(null,navigator.language,false))}
+    retry.setAttribute("aria-label",tr("重新载入"));
+    retry.onclick=(e)=>{e.preventDefault();location.reload()};
+  }
   await initDevice();
+  if (stage) stage.value=3;
   let interrupted = false;
   if (isTauri()) {
     const issue=await invoke<LaunchIssue|null>("startup_check",{retry:false}).catch(()=>"database" as const);
@@ -1354,6 +1366,7 @@ async function start() {
       return;
     }
     try {
+      if (stage) stage.value=4;
       const pending = await invoke<{stamp:string;prefs:Record<string,string>}|null>("personal_data",{action:"pending-interface"});
       if (pending?.stamp && pending.prefs) {
         restoreInterface(localStorage, pending.prefs);
@@ -1363,6 +1376,7 @@ async function start() {
   }
   try { appearance(); await bootLanguage(); }
   catch { console.warn("Using the default appearance and language"); }
+  if (stage) stage.value=5;
   const mount = () => root.render(<StrictMode><AppBoundary /></StrictMode>);
   if (interrupted) {
     root.render(<section className="startup" role="alert">

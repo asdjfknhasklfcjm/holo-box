@@ -6,7 +6,14 @@
     <title>Holo Box</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="startup boot-card" role="status">
+        <img src="/src-tauri/icons/icon.png" width="80" height="80" alt="">
+        <h1>Holo Box</h1>
+        <progress id="boot-stage" max="5" value="1" aria-label="Holo Box"></progress>
+        <a href="./index.html" class="boot-retry" aria-label="Reload">↻</a>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
