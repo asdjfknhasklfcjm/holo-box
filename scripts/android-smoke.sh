@@ -152,6 +152,24 @@ if len(sys.argv)>1:
         spans=(contrast(36,114,424,270),)
         print(sys.argv[1],"heading contrast",*spans)
     if min(spans)<110: sys.exit("Missing painted text: "+sys.argv[1])
+    if sys.argv[1] in ("home","offline"):
+        # Check actual paint on the fixed-size emulator. A stale WebView
+        # tile can leave the menu but lose the cover to its right. No live
+        # streams, a slow image and an empty feed are all valid states.
+        run=longest=0
+        for y in range(1320,1890,4):
+            def pixel(x):
+                i=(y*w+x)*4
+                return rgb[i:i+3]
+            bg=pixel(6)
+            if (all(pixel(x)==bg for x in range(242,1000,8))
+                    and sum(pixel(x)!=bg for x in range(64,202,6))>=17):
+                run+=4
+                longest=max(longest,run)
+            else:
+                run=0
+        print("Longest unpainted band beside a foreground element",longest)
+        if longest>=108: sys.exit("Missing painted live cover: "+sys.argv[1])
 # Settings screens have almost no colored pixels. Their localized
 # heading and distinct shades are the signal, not the home accent.
 expect_accent = len(sys.argv)==1 or sys.argv[1]=="home"

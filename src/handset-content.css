@@ -19,6 +19,12 @@
 .handset .live-grid::-webkit-scrollbar {display:none}
 .handset .live-grid > .video-tile {flex:0 0 min(86%,327px);scroll-snap-align:start}
 .handset .live-grid > .video-tile:only-child {flex-basis:min(100%,420px)}
+/* A one-item rail has nothing to scroll. On Android keep its cover and
+   floating menu together when the first sync changes the feed's height.
+   The WebView can otherwise leave a band unpainted beside the menu. */
+.handset[data-device=android] .live-grid:has(> .video-tile:only-child) {
+  overflow:visible;scroll-snap-type:none;will-change:transform
+}
 .handset .live-card {display:flex;flex-direction:column;border-radius:17px}
 .handset .live-card > *:not(.live-label) {width:100%}
 .handset .live-label {top:auto;bottom:10px;left:10px;font-size:12px}
