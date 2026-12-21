@@ -34,7 +34,7 @@ printf 'no\n' | avdmanager create avd --force --name HoloSmoke --package "$targe
 sed -i 's/^disk.dataPartition.size *=.*/disk.dataPartition.size=3072M/' "$ANDROID_AVD_HOME/HoloSmoke.avd/config.ini"
 df -h "$ANDROID_AVD_HOME"
 export ANDROID_SERIAL=emulator-5580
-emulator -avd HoloSmoke -port 5580 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory 2048 -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
+emulator -avd HoloSmoke -port 5580 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory 3072 -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
 pid=$!
 cleanup() {
   code=$?
@@ -62,8 +62,13 @@ pages="$(adb shell getconf PAGE_SIZE | tr -d '\r')"
 echo "Emulator page size: $pages bytes"
 if [ "${HB_TEST_EMULATOR:-standard}" = large-pages ]; then test "$pages" = 16384; fi
 adb shell input keyevent 82
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
 adb shell wm size 1080x2240
 adb shell wm density 420
+# Cold boot and density changes can keep Pixel Launcher busy.
+sleep 10
 adb install --no-streaming "$work/check.apk"
 id=com.holobox.mobile
 adb logcat -c
@@ -76,6 +81,7 @@ adb logcat --pid="$phone_pid" >"$work/app.log" 2>&1 &
 cat >"$work/content.py" <<'PY'
 import collections,struct,sys
 data=sys.stdin.buffer.read()
+if len(data)<1080*2240*4+12: sys.exit(1)
 w,h,fmt=struct.unpack_from("<III",data)
 assert fmt in (1,2) and w==1080 and h==2240,(fmt,w,h)
 rgb=memoryview(data)[-w*h*4:]
@@ -84,12 +90,33 @@ ink=sum(n for c,n in pixels.items() if max(c)-min(c)>34)
 print("Unique colors",len(pixels),"accent pixels",ink)
 sys.exit(0 if len(pixels)>125 and ink>100 else 1)
 PY
+dump_view() {
+  local file="$1"
+  timeout 15 adb shell uiautomator dump /sdcard/hb.xml >/dev/null || return 1
+  adb exec-out cat /sdcard/hb.xml >"$file" || return 1
+  # On overloaded emulators only the Pixel Launcher system modal can
+  # be acknowledged. A Holo Box error must still fail the run.
+  if grep -Fq 'Pixel Launcher isn' "$file" && grep -Fq 'android:id/aerr_wait' "$file"; then
+    local xy
+    xy=$(python3 - "$file" <<'PY'
+import sys,re,xml.etree.ElementTree as ET
+btn=next(n for n in ET.parse(sys.argv[1]).iter("node") if n.get("resource-id")=="android:id/aerr_wait")
+left,top,right,bottom=map(int,re.findall(r'\d+',btn.get("bounds")))
+print((left+right)//2,(top+bottom)//2)
+PY
+)
+    echo "Waiting for the emulator's Pixel Launcher"
+    adb shell input tap $xy
+    return 1
+  fi
+  grep -Fq 'package="com.holobox.mobile"' "$file"
+}
 for _ in $(seq 1 8);do
   sleep 4
   adb shell pidof "$id"
   if adb exec-out screencap | python3 "$work/content.py";then
     # A logo or the recovery view alone is not a loaded main window.
-    if adb shell uiautomator dump /sdcard/hb.xml >/dev/null && adb exec-out cat /sdcard/hb.xml >"$work/visible.xml" && grep -Eqi '(More|更多|その他|Video|Shorts|Live|视频|影片)' "$work/visible.xml"; then break; fi
+    if dump_view "$work/visible.xml" && grep -Eqi '(More|更多|その他|Video|Shorts|Live|视频|影片)' "$work/visible.xml"; then break; fi
   fi
 done
 sleep 3
@@ -99,8 +126,7 @@ adb exec-out screencap -p >"$out/Android-start.png"
 assert_view() {
   local expr="$1"
   for attempt in 1 2 3; do
-    if timeout 12 adb shell uiautomator dump /sdcard/hb.xml >/dev/null &&
-       adb exec-out cat /sdcard/hb.xml >"$work/view.xml" &&
+    if dump_view "$work/view.xml" &&
        grep -Eqi "$expr" "$work/view.xml"; then return; fi
     sleep 1
   done
