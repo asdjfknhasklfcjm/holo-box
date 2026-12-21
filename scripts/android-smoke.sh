@@ -39,7 +39,7 @@ cleanup() {
     tail -14 "$work/emulator.log"
     timeout 8 adb shell dumpsys activity activities | grep -Ei '(resumedActivity|topResumed|mFocusedApp)' | tail -10 || true
     if test -s "$work/app.log"; then
-      grep -Ei 'CSP|[ EWF] (Wry|WebView|tauri|chromium)|fatal|error|message.|exception|CONSOLE|holobox|page|scheme|policy|invoke|denied' "$work/app.log" | cut -c1-380 | head -65 || true
+      grep -Ei 'HoloBoxLaunch|CSP|[ EWF] (Wry|WebView|tauri|chromium)|fatal|error|message.|exception|CONSOLE|holobox|page|scheme|policy|invoke|denied' "$work/app.log" | cut -c1-380 | head -65 || true
       tail -20 "$work/app.log" | cut -c1-320
     fi
     timeout 5 adb logcat -d -b crash | tail -40 || true
@@ -81,7 +81,10 @@ PY
 for _ in $(seq 1 8);do
   sleep 4
   adb shell pidof "$id"
-  if adb exec-out screencap | python3 "$work/content.py";then break;fi
+  if adb exec-out screencap | python3 "$work/content.py";then
+    # A logo or the recovery view alone is not a loaded main window.
+    if adb shell uiautomator dump /sdcard/hb.xml >/dev/null && adb exec-out cat /sdcard/hb.xml >"$work/visible.xml" && grep -Eqi '(More|更多|その他|Video|Shorts|Live|视频|影片)' "$work/visible.xml"; then break; fi
+  fi
 done
 sleep 3
 adb exec-out screencap -p >"$out/Android-start.png"

@@ -113,6 +113,28 @@ class HoloPortablePlugin(private val host: Activity) : Plugin(host) {
         host.runOnUiThread {
             inlinePlayer?.release()
             inlinePlayer=InlinePlayer(host, webView)
+            // Report a stalled startup once. Only fixed counters are returned.
+            // No title, error message, body text, storage value or URL is logged.
+            webView.postDelayed({
+                if (webView.isAttachedToWindow && !host.isFinishing && !host.isDestroyed) {
+                    webView.evaluateJavascript("""
+                        (function(){
+                            if (document.querySelector("main,.launch-help,.startup:not(.boot-card)")) return 0;
+                            var progress=document.getElementById("boot-stage");
+                            return (progress?progress.value:0)
+                                + 10*Number(!!window.__TAURI_INTERNALS__)
+                                + 100*Number(!!window.ipc)
+                                + 1000*Number(!!window.isSecureContext)
+                                + 10000*Number(document.readyState==="complete")
+                                + 100000*Number(!!window.__hbEntry)
+                                + 1000000*Number(!!window.__hbEntryError);
+                        })()
+                    """.trimIndent()) { code ->
+                        val state=code?.toIntOrNull()
+                        if (state != 0) android.util.Log.w("HoloBoxLaunch","Startup stage " + (state ?: -1))
+                    }
+                }
+            }, 16000)
             receive(host.intent)
             val content = host.findViewById<View>(android.R.id.content)
             ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->

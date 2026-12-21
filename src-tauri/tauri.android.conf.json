@@ -6,6 +6,7 @@
       {
         "label": "main",
         "title": "Holo Box",
+        "useHttpsScheme": true,
         "backgroundColor": "#171421"
       }
     ]

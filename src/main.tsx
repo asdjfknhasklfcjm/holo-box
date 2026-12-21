@@ -1,3 +1,4 @@
+import "./boot-state";
 import {errorText} from "./i18n/errors.ts";
 import { publisherOf, uiLabels, tr, locale } from "./i18n/language";
 import {bootLanguage, LanguagePicker, useLanguage} from "./i18n/picker";
