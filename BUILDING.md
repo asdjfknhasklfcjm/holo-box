@@ -27,9 +27,16 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D w
 
 移动端工程从 Tauri 模板生成，配置写在 `src-tauri/tauri.*.conf.json`、`scripts/prepare-mobile.py` 及 `src-tauri/portable`。升级模板后应在干净副本重新生成。不把本地的打包密钥、账号、个人路径或签名配置放进此仓库。
 
+## 在自己的 iPhone 上试用
+
+1. 安装完整 Xcode、命令行工具及所需 iOS 平台。在本机 Xcode 登录开发账号，确认可使用的团队。模拟器可以先用已生成的模拟器版本。请参照 [Apple 设备调试说明](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device)。
+2. 需要签名的设备版应从对应发布标签生成。完成上面的依赖准备，在 Mac 运行 `bash scripts/package-mobile.sh ios` 生成本地工程。脚本默认不使用证书。运行前检查生成目录没有未备份的原生定制。
+3. 打开 `src-tauri/gen/apple` 中生成的工程，在 iOS 应用目标的 Signing & Capabilities 中选择团队和自动签名，确保该团队拥有应用标识。改标识会产生独立的安装身份和本地数据目录。注册设备后可选自己的 iPhone 进行调试。测试分发或上架时要另行准备应用记录、签名、版本及构建编号，并确认最终归档包含隐私清单。参照 [Tauri iOS 签名说明](https://v2.tauri.app/distribute/sign/ios/)。
+4. 设备版压缩包用于检查归档内容。仅更改扩展名无法安装。请勿在代码、工单或聊天里保存账号口令、私钥和描述文件。
+
 ## 验证和交付
 
-- Actions 的 Native packaging 仅支持手动运行。可指定 all、windows、ios、android 或复检既有 Android 安装包。复检填写当前仓库构建记录的数字 run ID。CI 只能读取源码和构建产物。Android 模拟器测试签名为每次生成的临时密钥，不能用于安装升级。
+- Actions 的 Native packaging 仅支持手动运行。可选择 `all`、`windows`、`ios` 或 `android`。单独复检可选 `windows-check`、`ios-check` 或 `android-check`，填写当前仓库受信任构建记录的数字 run ID。Windows 和 iOS 还要在 `installer_hash` 中填入对应安装器或模拟器压缩包的小写 SHA-256。Android 可选择 4 KB 或 16 KB 内存页的模拟器。CI 只能读取源码和构建产物。Android 模拟器测试签名为每次生成的临时密钥，不能用于安装升级。
 - 请使用 [Android 官方签名流程](https://developer.android.com/studio/publish/app-signing)保留稳定的签名身份。发布前核对 APK 签名证书、应用标识、版本号与校验值。iOS 设备归档请参考 [Apple 分发流程](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases)。
 - 请对交付文件重新计算 SHA-256。模拟器截图与测试用的个人资料不随安装包发布。GitHub 自动生成的源码压缩包不包含编译后的媒体组件、模型或签名。
 - 向第三方分发前核对媒体组件与素材许可和所需源代码。详见 [媒体组件说明](src-tauri/resources/media-tools/NOTICE.txt)、[yt-dlp 许可证](https://github.com/yt-dlp/yt-dlp#license) 和 [FFmpeg 分发说明](https://ffmpeg.org/legal.html)。

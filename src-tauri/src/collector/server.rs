@@ -164,12 +164,14 @@ pub(crate) fn success<T>(result: Result<T, String>) -> Output<T> {
 async fn status(State(service): State<Service>) -> Output<Value> {
     let db = service.app.db().map_err(rejected)?;
     let sources = store::sources(&db).map_err(rejected)?;
-    Ok(Json(
-        json!({ "apiVersion": VERSION, "time": now(), "features": ["workbench", "inbox", "projects", "art", "lost", "fan", "games", "banners", "translationTargets", "fanWeek"],
+    let status = json!({ "apiVersion": VERSION, "time": now(), "features": ["workbench", "inbox", "projects", "art", "lost", "fan", "games", "banners", "translationTargets", "fanWeek"],
             "enabledSources": sources.iter().filter(|source| source.enabled).count(),
             "syncing": service.app.busy.load(std::sync::atomic::Ordering::Relaxed)
-        }),
-    ))
+        });
+    // This optional hint must never make the health check fail.
+    #[cfg(target_os = "macos")]
+    let status = crate::idle_cache::with_activity_hint(status, &db);
+    Ok(Json(status))
 }
 
 async fn materials(State(service): State<Service>) -> Output<crate::workspace::MaterialList> {
@@ -484,5 +486,68 @@ async fn fan_api_is_isolated_and_retries_after_disconnection() {
     let _ = task.await;
     drop(client);
     drop(app);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[cfg(all(test, target_os = "macos"))]
+#[tokio::test]
+async fn suspended_window_updates_local_cache_without_overwriting_restores() {
+    use crate::idle_cache::{stale, Idle};
+    use std::sync::atomic::Ordering;
+
+    let at = now();
+    let dir = std::env::temp_dir().join(format!("hb-idle-{}-{at}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let listen = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listen.local_addr().unwrap());
+    let token = "a".repeat(64);
+    std::fs::write(dir.join("token"), &token).unwrap();
+    let conf = json!({"url":url,"tokenFile":dir.join("token")});
+    std::fs::write(dir.join("collector.json"), conf.to_string()).unwrap();
+    let app = Arc::new(App::open(dir.join("server"), None).unwrap());
+    let client = App::open(dir.join("client"), Client::load(&dir).unwrap()).unwrap();
+    let router = api_router(Service {
+        app: app.clone(),
+        token: token.into(),
+    });
+    let task = tokio::spawn(async move { axum::serve(listen, router).await.unwrap() });
+    let mut idle = Idle::default();
+    client.last_foreground.store(at, Ordering::Release);
+    assert!(!idle.tick(&client, at + 60).await.unwrap());
+    assert!(stale(&client, at - 1));
+    assert!(idle.tick(&client, at + 120).await.unwrap());
+    assert!(!idle.tick(&client, at + 180).await.unwrap());
+
+    let post = json!({"id":"x:1","memberIds":[],"platform":"x","kind":"post","title":"one",
+        "publisher":"user","role":"fan","summary":"a","publishedAt":at,"receivedAt":at,
+        "url":"https://x.com/one/status/1"});
+    app.db()
+        .unwrap()
+        .execute(
+            "INSERT INTO activities VALUES('x:1',?1,?1,?2)",
+            rusqlite::params![at, post.to_string()],
+        )
+        .unwrap();
+    {
+        let _restore = client.snapshot_sync.lock().await;
+        assert!(!idle.tick(&client, at + 240).await.unwrap());
+    }
+    assert!(idle.tick(&client, at + 300).await.unwrap());
+    assert!(!idle.tick(&client, at + 360).await.unwrap());
+    app.db()
+        .unwrap()
+        .execute(
+            "INSERT INTO live_events VALUES('youtube:1',?1,'live')",
+            [at],
+        )
+        .unwrap();
+    assert!(idle.tick(&client, at + 420).await.unwrap());
+    assert!(idle.tick(&client, at + 2220).await.unwrap());
+    task.abort();
+    let _ = task.await;
+    assert!(idle.tick(&client, at + 2280).await.is_err());
+    let fallback = crate::offline_snapshot(&client, client.collector.as_ref().unwrap()).unwrap();
+    assert_eq!(fallback.activities[0].id, "x:1");
+    drop((client, app));
     std::fs::remove_dir_all(dir).unwrap();
 }

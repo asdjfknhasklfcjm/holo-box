@@ -14,6 +14,8 @@ mod model;
 mod native;
 mod locale;
 mod offline;
+#[cfg(target_os="macos")]
+mod idle_cache;
 mod projects;
 mod provider;
 mod yahoo_realtime;
@@ -55,6 +57,8 @@ struct App {
     workspace_sync: tokio::sync::Mutex<()>,
     inbox_sync: tokio::sync::Mutex<()>,
     snapshot_sync: tokio::sync::Mutex<()>,
+    #[cfg(target_os="macos")]
+    last_foreground: std::sync::atomic::AtomicI64,
     download_wake: Notify,
     cancel_video: AtomicBool,
     #[cfg(mobile)]
@@ -96,6 +100,8 @@ impl App {
             workspace_sync: tokio::sync::Mutex::new(()),
             inbox_sync: tokio::sync::Mutex::new(()),
             snapshot_sync: tokio::sync::Mutex::new(()),
+            #[cfg(target_os="macos")]
+            last_foreground: std::sync::atomic::AtomicI64::new(0),
             download_wake: Notify::new(),
             cancel_video: AtomicBool::new(false),
             #[cfg(mobile)]
@@ -146,6 +152,8 @@ fn offline_snapshot(app:&App, service:&collector::Client) -> Result<Snapshot,Str
 
 #[tauri::command]
 async fn snapshot(app: State<'_, Arc<App>>) -> Result<Snapshot, String> {
+    #[cfg(target_os="macos")]
+    app.last_foreground.store(now(), Ordering::Release);
     let Some(service) = &app.collector else {
         let mut snapshot = local_snapshot(&app)?;
         snapshot.calendar_lives = calendar::followed(&*app.db()?, &snapshot.activities)?;
@@ -911,6 +919,10 @@ fn start_local(app: &tauri::AppHandle) -> Result<(), (native::StartupProblem, St
     }
     #[cfg(mobile)]
     tauri::async_runtime::spawn(notification_plan::run(state.clone()));
+    #[cfg(target_os="macos")]
+    if state.collector.as_ref().is_some_and(|c| c.address()=="http://127.0.0.1:17683") {
+        tauri::async_runtime::spawn(idle_cache::run(state.clone()));
+    }
     tauri::async_runtime::spawn(workspace::send_alerts(state.clone()));
     tauri::async_runtime::spawn(workspace::notification_clicks(app.clone()));
     tauri::async_runtime::spawn(media::run_downloads(app.clone(), state.clone()));
@@ -1107,8 +1119,14 @@ fn install_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
         // focus changes, notifications in a visible window and syncs do not.
         let hidden = AtomicBool::new(false);
         window.on_window_event(move |event| match event {
-            tauri::WindowEvent::Focused(true) if hidden.swap(false, Ordering::Relaxed) => {
-                let _ = main.emit("main-reopened", ());
+            tauri::WindowEvent::Focused(true) => {
+                if hidden.swap(false, Ordering::Relaxed) {
+                    let _ = main.emit("main-reopened", ());
+                }
+                #[cfg(target_os="macos")]
+                if idle_cache::stale(&main.state::<Arc<App>>(), now()) {
+                    let _ = main.emit("sync-changed", ());
+                }
             }
             tauri::WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
