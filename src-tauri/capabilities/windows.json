@@ -1,0 +1,13 @@
+{
+  "identifier": "windows-notification-actions",
+  "platforms": [
+    "windows"
+  ],
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "notification:allow-register-listener",
+    "notification:allow-remove-listener"
+  ]
+}

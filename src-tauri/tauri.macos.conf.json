@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "macOS": {
+      "minimumSystemVersion": "12.0",
+      "signingIdentity": "-"
+    },
+    "resources": {
+      "resources/media-tools/yt-dlp": "media-tools/yt-dlp",
+      "resources/media-tools/ffmpeg": "media-tools/ffmpeg",
+      "resources/media-tools/ffprobe": "media-tools/ffprobe",
+      "resources/media-tools/deno": "media-tools/deno",
+      "resources/media-tools/NOTICE.txt": "media-tools/NOTICE.txt"
+    }
+  },
+  "build": {
+    "beforeBuildCommand": "python3 scripts/prepare-media-tools.py && pnpm build"
+  }
+}

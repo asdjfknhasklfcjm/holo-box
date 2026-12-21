@@ -1,0 +1,96 @@
+name: Native packaging
+# No schedules, push triggers, credentials, publishing, or tag creation.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Select a native target
+        type: choice
+        required: true
+        default: all
+        options: [all, windows, android, ios]
+permissions:
+  contents: read
+env:
+  CI: 'true'
+  CARGO_INCREMENTAL: '0'
+  CARGO_BUILD_JOBS: '3'
+  HOMEBREW_NO_AUTO_UPDATE: '1'
+  HOMEBREW_NO_INSTALL_CLEANUP: '1'
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            platform: windows
+          - os: ubuntu-24.04
+            platform: android
+          - os: macos-26
+            platform: ios
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 70
+    name: ${{ matrix.platform }}
+    steps:
+      - name: Confirm manual selection
+        id: selection
+        shell: bash
+        run: echo "active=${{ inputs.platform == 'all' || inputs.platform == matrix.platform }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: steps.selection.outputs.active == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        if: steps.selection.outputs.active == 'true'
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Load the locked project
+        if: steps.selection.outputs.active == 'true'
+        shell: bash
+        run: |
+          set -eu
+          npm install --global pnpm@11.25.0
+          pnpm install --frozen-lockfile
+          rustc -V
+          rustup show active-toolchain
+          pnpm exec tauri -V
+      - name: Build Windows and exercise the packaged program
+        if: steps.selection.outputs.active == 'true' && matrix.platform == 'windows'
+        shell: pwsh
+        run: ./scripts/package-windows.ps1
+      - name: Build Android APK and Android App Bundle
+        if: steps.selection.outputs.active == 'true' && matrix.platform == 'android'
+        shell: bash
+        run: |
+          set -eu
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          export NDK_HOME="$ANDROID_NDK_HOME"
+          bash scripts/package-mobile.sh android
+      - name: Build iOS device and simulator
+        if: steps.selection.outputs.active == 'true' && matrix.platform == 'ios'
+        shell: bash
+        env:
+          CI_SMOKE: '1'
+        run: |
+          set -eu
+          xcodebuild -version
+          brew install xcodegen libimobiledevice ios-deploy
+          bash scripts/package-mobile.sh ios
+      - name: Native project information on failure
+        if: failure()
+        shell: bash
+        run: |
+          find src-tauri/gen -maxdepth 6 \( -name '*.plist' -o -name '*.kts' -o -name project.yml -o -name '*.apk' -o -name '*.app' \) | head -80
+          df -h .
+      - name: Keep only requested build products
+        if: always() && steps.selection.outputs.active == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ matrix.platform }}-native
+          path: output/native/
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 5

@@ -1,0 +1,53 @@
+[package]
+name = "holo-box"
+version = "1.0.0"
+edition = "2021"
+default-run = "holo-box"
+
+[lib]
+name = "holo_box_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
+chrono = { version = "0.4.46", features = ["serde"] }
+feed-rs = "2"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+regex = "1"
+libc = "0.2"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+scraper = "0.29"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+subtle = "2"
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tokio = { version = "1", features = ["fs", "process", "io-util", "sync", "time", "macros", "net", "rt-multi-thread"] }
+url = "2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSEvent", "NSResponder", "NSView", "NSWindow", "NSWorkspace", "block2", "objc2-core-foundation"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSGeometry", "NSNotification", "NSObject", "NSString", "NSURL", "NSURLRequest", "objc2-core-foundation"] }
+objc2-web-kit = { version = "0.3", default-features = false, features = ["WKFrameInfo", "WKNavigationAction", "WKNavigationDelegate", "WKScriptMessage", "WKScriptMessageHandler", "WKUserContentController", "WKWebView", "WKWebViewConfiguration", "block2", "objc2-app-kit"] }
+
+[target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-dialog = "2"
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem", "Win32_Foundation"] }
+
+windows = { version = "0.62", features = ["UI_Notifications"] }
+tauri-plugin-notification = "2"
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+tauri-plugin-holo-portable = { path = "portable" }

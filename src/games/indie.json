@@ -1,0 +1,2414 @@
+[
+ {
+  "id": "5040220",
+  "title": "HoloCozy",
+  "alias": [
+   "HoloCozy"
+  ],
+  "dev": "Ninth Games",
+  "systems": [
+   "windows",
+   "mac"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5040220/6f566ab680febc370baa10d83ec31b27899757ef/header.jpg?t=1794538014",
+  "url": "https://store.steampowered.com/app/5040220/",
+  "desc": "HoloCozy 是一款温馨治愈的放置型桌面陪伴游戏，让你与 hololive 成员在舒适的房间里共度悠闲时光。聆听音乐与环境音，在工作、学习或休息时让喜爱的角色陪伴在旁，并按照自己的节奏见证她们成长。",
+  "original": "HoloCozy 是一款温馨治愈的放置型桌面陪伴游戏，让你与 hololive 成员在舒适的房间里共度悠闲时光。聆听音乐与环境音，在工作、学习或休息时让喜爱的角色陪伴在旁，并按照自己的节奏见证她们成长。",
+  "day": "2026-11-13",
+  "date": "2026 年 11 月 12 日",
+  "upcoming": false,
+  "genres": [
+   "休闲",
+   "角色扮演",
+   "模拟"
+  ],
+  "dlc": [
+   5050350,
+   5151220
+  ],
+  "demos": [
+   5050350
+  ],
+  "reviews": {
+   "total": 60,
+   "good": 59,
+   "stamp": 1797843791
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5040220/3b032021655c35007bceebef29ea80d07ae991b9/ss_3b032021655c35007bceebef29ea80d07ae991b9.600x338.jpg?t=1794538014",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5040220/de79ad7acc34df3e889abbc72203e31042889910/ss_de79ad7acc34df3e889abbc72203e31042889910.600x338.jpg?t=1794538014",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5040220/3f578c1addc83140018f7e70d5cb4013abe04fc4/ss_3f578c1addc83140018f7e70d5cb4013abe04fc4.600x338.jpg?t=1794538014",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5040220/d1c94ab43bb938537c8ef463c6c746ab19a81fcc/ss_d1c94ab43bb938537c8ef463c6c746ab19a81fcc.600x338.jpg?t=1794538014"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "4808150",
+  "title": "ReGLOSS: CROSS",
+  "alias": [
+   "ReGLOSS CROSS",
+   "ReGLOSS: CROSS"
+  ],
+  "dev": "yado",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4808150/dcee34d0527558a9929868c1a5ad8ff666703a15/header.jpg?t=1792032878",
+  "url": "https://store.steampowered.com/app/4808150/",
+  "desc": "一款2D益智游戏，你将操控ReGLOSS的成员们！帮助他们在迟到后安全会面！",
+  "original": "A 2D puzzle game where you control the members of ReGLOSS! Help them meet up safely after running late!",
+  "day": "2026-10-15",
+  "date": "2026 年 10 月 14 日",
+  "upcoming": false,
+  "genres": [
+   "休闲",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 11,
+   "good": 10,
+   "stamp": 1797843818
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4808150/ba52213f9a415666914b26ca2b6f82415cdc5813/ss_ba52213f9a415666914b26ca2b6f82415cdc5813.600x338.jpg?t=1792032878",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4808150/b856c29f29812bb38d4edf432a739324cb913794/ss_b856c29f29812bb38d4edf432a739324cb913794.600x338.jpg?t=1792032878",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4808150/b2e4b3f3c607f7c9b89c93ec28656946cb931a04/ss_b2e4b3f3c607f7c9b89c93ec28656946cb931a04.600x338.jpg?t=1792032878",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4808150/1cfca6b2c90f92a7729f3dfc3740b56367b374bf/ss_1cfca6b2c90f92a7729f3dfc3740b56367b374bf.600x338.jpg?t=1792032878"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4486180",
+  "title": "Ollie Ninja Slash",
+  "alias": [
+   "Ollie Ninja Slash"
+  ],
+  "dev": "7 Moon Studio",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4486180/a0c0f06fbe0b55538a5621f51e751b7e307f40c2/header.jpg?t=1789699783",
+  "url": "https://store.steampowered.com/app/4486180/",
+  "desc": "忍者奥利跳跃并砍断障碍物，寻找凯拉！这是一款难度极高的平台游戏，会极限地考验你的技能——不断跳跃、砍击，最终在每级终点获得奖励。好好玩吧，不然就生气了！",
+  "original": "Ninja Ollie jumps and slashes through obstacles to look for Kaela! A difficult platformer game that will test your skill to the limit, jump and slash and reach the scroll at the end of each level. Get good, or get angry!",
+  "day": "2026-09-18",
+  "date": "2026 年 9 月 17 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "休闲",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 3,
+   "good": 1,
+   "stamp": 1797854409
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4486180/b3614df8d4dbe441bfd20c0ca26303cf9965b168/ss_b3614df8d4dbe441bfd20c0ca26303cf9965b168.600x338.jpg?t=1789699783",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4486180/a8ad569e11f1af125f1ba809a4cb25682d0c62a2/ss_a8ad569e11f1af125f1ba809a4cb25682d0c62a2.600x338.jpg?t=1789699783",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4486180/54fd6fefbefcdac4b6c51d805b52c054a96aaab8/ss_54fd6fefbefcdac4b6c51d805b52c054a96aaab8.600x338.jpg?t=1789699783",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4486180/4cca021f85544742bbd7a104244b1d4fc4b467bd/ss_4cca021f85544742bbd7a104244b1d4fc4b467bd.600x338.jpg?t=1789699783"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "5052250",
+  "title": "Suba Pogo",
+  "alias": [
+   "Suba Pogo"
+  ],
+  "dev": "DanggeunOi",
+  "systems": [
+   "windows",
+   "mac"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5052250/309367f9b07663706268179d1c366dbc040b82e6/header.jpg?t=1789354461",
+  "url": "https://store.steampowered.com/app/5052250/",
+  "desc": "操纵大空昴，用弹跳杆越过障碍，赶往紧急呼叫的现场。落点与反弹角度是攀登的关键。",
+  "original": "An emergency call echoed through the peaceful Hololive!! Subaru from the Oozora Police Department picks up the phone and rushes out on an urgent dispatch...!!!",
+  "day": "2026-09-14",
+  "date": "2026 年 9 月 13 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "休闲",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 6,
+   "good": 6,
+   "stamp": 1797854414
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5052250/370349e5f39e1d61775800dfa4a35dc4cdf0f080/ss_370349e5f39e1d61775800dfa4a35dc4cdf0f080.600x338.jpg?t=1789354461",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5052250/579098e875eb5cf95ea46666d4107c4b1942947f/ss_579098e875eb5cf95ea46666d4107c4b1942947f.600x338.jpg?t=1789354461",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5052250/d30766f944ffe2797b879ab19aded73ab48a5822/ss_d30766f944ffe2797b879ab19aded73ab48a5822.600x338.jpg?t=1789354461",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5052250/c83d9e1316aa67592646ae69472eb951accf68c4/ss_c83d9e1316aa67592646ae69472eb951accf68c4.600x338.jpg?t=1789354461"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4563070",
+  "title": "デコって！ホロライブ シールバトル",
+  "alias": [
+   "デコって！ホロライブ シールバトル",
+   "デコって！ホロライブシールバトル"
+  ],
+  "dev": "Preapp Partners",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4563070/3739baf370bf83e3dc17adc2d4867ffcc3b83fba/header.jpg?t=1788403829",
+  "url": "https://store.steampowered.com/app/4563070/",
+  "desc": "《Hololive贴纸大乱斗》是一款用贴纸自由DIY Hololive的成员来进行PVP自动对战的大乱斗游戏！",
+  "original": "《Hololive贴纸大乱斗》是一款用贴纸自由DIY Hololive的成员来进行PVP自动对战的大乱斗游戏！",
+  "day": "2026-09-03",
+  "date": "2026 年 9 月 2 日",
+  "upcoming": false,
+  "genres": [
+   "休闲",
+   "独立",
+   "策略"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 9,
+   "good": 7,
+   "stamp": 1797843785
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4563070/e5c36f8e4834f3c55964191c40506a6c235c9997/ss_e5c36f8e4834f3c55964191c40506a6c235c9997.600x338.jpg?t=1788403829",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4563070/05a83d104d2f35df1b903fe7637fb78918c7e942/ss_05a83d104d2f35df1b903fe7637fb78918c7e942.600x338.jpg?t=1788403829",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4563070/4cc6478caf7b5bbc07c6e89fa679d4803d25a45b/ss_4cc6478caf7b5bbc07c6e89fa679d4803d25a45b.600x338.jpg?t=1788403829",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4563070/d0b37b87b95d56c01e8c48210a2a5415865dea04/ss_d0b37b87b95d56c01e8c48210a2a5415865dea04.600x338.jpg?t=1788403829"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "3984450",
+  "title": "HoloStrike! · ホロすと！",
+  "alias": [
+   " ",
+   "ホロすと！"
+  ],
+  "dev": "ごらんのすぽんさー",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3984450/3183ae50d1e3ae8b8c15c037538ede8613b5f537/header.jpg?t=1793698703",
+  "url": "https://store.steampowered.com/app/3984450/",
+  "desc": "“Holo-Strike!”是一款用于破坏舞台、采用回合制模式的在线合作PvP游戏，由hololive的虚拟主播参与制作。选择你最喜欢的角色，在激烈的3对3在线对战中争取胜利吧！",
+  "original": "”ホロすと！ - Holo-Strike! -” is a stage-destruction, turn-based online co-op PvP game featuring VTubers from hololive. Choose your favorite character and aim for victory in intense 3v3 online network battles!",
+  "day": "",
+  "date": "即将推出",
+  "upcoming": true,
+  "genres": [
+   "休闲",
+   "独立",
+   "模拟",
+   "策略"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797854438
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3984450/d05b2b36c706355ba7a69f5e3c7f429242a47a95/ss_d05b2b36c706355ba7a69f5e3c7f429242a47a95.600x338.jpg?t=1793698703",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3984450/d49a68b509fe303365353990ab1d6e13e817cfc1/ss_d49a68b509fe303365353990ab1d6e13e817cfc1.600x338.jpg?t=1793698703",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3984450/8c423dd6daeed7d9a2dc180672485c13ece74b13/ss_8c423dd6daeed7d9a2dc180672485c13ece74b13.600x338.jpg?t=1793698703",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3984450/ff300d45b4010cf388bc87307842d5a1f86e2f1d/ss_ff300d45b4010cf388bc87307842d5a1f86e2f1d.600x338.jpg?t=1793698703"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4252960",
+  "title": "HoloTrials: Case Covered",
+  "alias": [
+   "HoloTrials Case Covered",
+   "HoloTrials: Case Covered"
+  ],
+  "dev": "VTAC Games",
+  "systems": [
+   "windows",
+   "mac"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4252960/5e9a0f2d4bf22d2f85dc043722e64e9b5df2ed41/header.jpg?t=1789008714",
+  "url": "https://store.steampowered.com/app/4252960/",
+  "desc": "墙上贴着嘲讽学生会主席的涂鸦，而你的好友很可能是主要嫌疑人！以HoloTrials：Case Covered中的学生侦探身份参与游戏，调查校园里的事件，与对手对抗，从而证明她的清白。",
+  "original": "A graffiti mocking the Student Council President appears on the walls, and your best friend is the prime suspect! Play as a student detective in HoloTrials: Case Covered. Investigate the high school campus, face off against your rivals, and clear her name in this legal mystery.",
+  "day": "2026-09-10",
+  "date": "2026 年 9 月 9 日",
+  "upcoming": false,
+  "genres": [
+   "冒险",
+   "独立",
+   "免费开玩"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797854472
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4252960/1d2b4a75e093ae527dab6c5d25a8943343ee7424/ss_1d2b4a75e093ae527dab6c5d25a8943343ee7424.600x338.jpg?t=1789008714",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4252960/eeec045594093b0f80c9dd9932189996cd193313/ss_eeec045594093b0f80c9dd9932189996cd193313.600x338.jpg?t=1789008714",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4252960/ae1028b979334780060abbfd87588428a3c02887/ss_ae1028b979334780060abbfd87588428a3c02887.600x338.jpg?t=1789008714",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4252960/08346a054e09c2dd0881cc2a96a307c221406172/ss_08346a054e09c2dd0881cc2a96a307c221406172.600x338.jpg?t=1789008714"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4449390",
+  "title": "HoRoyal 〜Hololive Battle Royal〜",
+  "alias": [
+   "HoRoyal Hololive Battle Royal",
+   "HoRoyal 〜Hololive Battle Royal〜"
+  ],
+  "dev": "wai",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4449390/771d7b1b58f6fc45d9de43231a5e625b6fc193ce/header.jpg?t=1781692934",
+  "url": "https://store.steampowered.com/app/4449390/",
+  "desc": "一款基于Hololive!的自制动作游戏！放下思考，享受欢乐的体验吧！强大的语音片段为你的精彩对战增添动力！感受与合作直播相同的沉浸体验！",
+  "original": "A fan-made action game based on Hololive! Turn your brain off and enjoy some silly fun! Powerful voice clips cheer your exhilarating battles!! Experience the same sense of immersion as a collab livestream!",
+  "day": "2026-05-21",
+  "date": "2026 年 5 月 20 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "免费开玩"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797854379
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4449390/e730462bf0ad115d17051d2b3225af1c3ca2499d/ss_e730462bf0ad115d17051d2b3225af1c3ca2499d.600x338.jpg?t=1781692934",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4449390/0b92815d8321255bd841304c33a46080f201cb47/ss_0b92815d8321255bd841304c33a46080f201cb47.600x338.jpg?t=1781692934",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4449390/30a716fc46b247ca7412906dac54da7eb93f7bdf/ss_30a716fc46b247ca7412906dac54da7eb93f7bdf.600x338.jpg?t=1781692934",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4449390/aa1fc082515f856e0ae58a85b53946836dd4bf8a/ss_aa1fc082515f856e0ae58a85b53946836dd4bf8a.600x338.jpg?t=1781692934"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4434670",
+  "title": "Chattini Jetpack Project: A Hololive Fan Game",
+  "alias": [
+   "Chattini Jetpack Project A Hololive Fan Game",
+   "Chattini Jetpack Project: A Hololive Fan Game"
+  ],
+  "dev": "chokomancarr",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4434670/d094641b51c91d6a014ea77a45ad2d6de462b5d2/header.jpg?t=1797329915",
+  "url": "https://store.steampowered.com/app/4434670/",
+  "desc": "一款专为工厂（与喷气背包）爱好者设计的Hololive粉丝游戏！建造、探索、生存，然后给查蒂尼一些喷气背包吧！",
+  "original": "A hololive fan-game for factory (and jetpack) enthusiasts! Build, explore, survive, and grant the Chattini some jetpacks!",
+  "day": "",
+  "date": "2027 年",
+  "upcoming": true,
+  "genres": [
+   "独立",
+   "模拟"
+  ],
+  "dlc": [],
+  "demos": [
+   4643140
+  ],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797843802
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4434670/2b2c803117f7259a732c673760ccf980e0cfd13b/ss_2b2c803117f7259a732c673760ccf980e0cfd13b.600x338.jpg?t=1797329915",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4434670/7473e4270fb277c47b4e50ec1fe1669854c97510/ss_7473e4270fb277c47b4e50ec1fe1669854c97510.600x338.jpg?t=1797329915",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4434670/0fa6ca940ab17943b51bd488cd5a10f4d91af089/ss_0fa6ca940ab17943b51bd488cd5a10f4d91af089.600x338.jpg?t=1797329915",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4434670/f38bbeb22f5ec8c00d9dc5aba4eb4c648f87f092/ss_f38bbeb22f5ec8c00d9dc5aba4eb4c648f87f092.600x338.jpg?t=1797329915"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4511570",
+  "title": "HOLO-KINGDOM",
+  "alias": [
+   "HOLO-KINGDOM",
+   "HOLOKINGDOM"
+  ],
+  "dev": "SNDL",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4511570/21225df003b3d0379f62bf4e584f28c487c08b55/header.jpg?t=1776134885",
+  "url": "https://store.steampowered.com/app/4511570/",
+  "desc": "这是一款3D动作游戏，你将操作Hololive成员，与敌人战斗并挑战各个关卡。观察敌人的攻击方式，灵活运用格挡与闪避，克服重重挑战。本游戏需要使用键盘与鼠标进行操作。",
+  "original": "这是一款3D动作游戏，你将操作Hololive成员，与敌人战斗并挑战各个关卡。观察敌人的攻击方式，灵活运用格挡与闪避，克服重重挑战。本游戏需要使用键盘与鼠标进行操作。",
+  "day": "",
+  "date": "2026 年",
+  "upcoming": true,
+  "genres": [
+   "动作",
+   "冒险",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [
+   4552540
+  ],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797843750
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4511570/e03816a87886a43b491427b86e753db82e804efc/ss_e03816a87886a43b491427b86e753db82e804efc.600x338.jpg?t=1776134885",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4511570/e4c6002139ec0dac9e1a39a63dc33adeb82be9b5/ss_e4c6002139ec0dac9e1a39a63dc33adeb82be9b5.600x338.jpg?t=1776134885",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4511570/155145e7b7c94281d74c1df5dedcdd7844c1fe83/ss_155145e7b7c94281d74c1df5dedcdd7844c1fe83.600x338.jpg?t=1776134885",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4511570/4ffd5d90593df18c509df293f896e19bc1075ef0/ss_4ffd5d90593df18c509df293f896e19bc1075ef0.600x338.jpg?t=1776134885"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "4390570",
+  "title": "HoloExpo20XX",
+  "alias": [
+   "HoloExpo20XX"
+  ],
+  "dev": "NanimoNaiWorks",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4390570/6013e9d2930537b7603523246c568092cf9c1e9e/header.jpg?t=1783233630",
+  "url": "https://store.steampowered.com/app/4390570/",
+  "desc": "感觉就像身处HOLOLIVE超级博览会现场！探索四个展览馆，通过发现异常现象来推动前进——如果遇到奇怪的情况就返回，如果一切看起来正常就继续前行。玩完这个游戏后，你会更享受HOLOLIVE超级博览会。",
+  "original": "Feel like you're at HOLOLIVE SUPER EXPO! Explore four exhibition halls and move forward by spotting anomalies—turn back if you find something strange, or stay on course if everything looks normal. This game will help you enjoy HOLOLIVE SUPER EXPO even more after you play.",
+  "day": "2026-05-12",
+  "date": "2026 年 5 月 11 日",
+  "upcoming": false,
+  "genres": [
+   "冒险",
+   "休闲",
+   "独立",
+   "免费开玩"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797854435
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4390570/9ea6145832522a4b2932743d895f4654e1cf9bce/ss_9ea6145832522a4b2932743d895f4654e1cf9bce.600x338.jpg?t=1783233630",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4390570/cfd9269a436be305ca4984a375c6f11604ca19cf/ss_cfd9269a436be305ca4984a375c6f11604ca19cf.600x338.jpg?t=1783233630",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4390570/1121b824ec0b82c14b91ba89cf4401bacf80d91e/ss_1121b824ec0b82c14b91ba89cf4401bacf80d91e.600x338.jpg?t=1783233630",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4390570/51cbf3f60b1b8833b806a834209c89b6bad386da/ss_51cbf3f60b1b8833b806a834209c89b6bad386da.600x338.jpg?t=1783233630"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4536040",
+  "title": "Holo Hockey",
+  "alias": [
+   "Holo Hockey"
+  ],
+  "dev": "Yabusaka Games",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4536040/92094a40fc94fdf06abe220a2b0cc8ce7785666a/header.jpg?t=1778727080",
+  "url": "https://store.steampowered.com/app/4536040/",
+  "desc": "“Holo Hockey”是一款沉浸式VR冰球游戏，你可以与Holoive旗下的8位知名角色展开对战。得益于VR技术，你能够以一臂之距面对你的“对手”，感受每一个高速的冰球碰撞与令人激动的瞬间，仿佛真的身处其中！",
+  "original": "&quot;Holo Hockey&quot; is an immersive VR hockey game where you can engage in battles with 8 iconic members of Hololive. The overwhelming sense of presence—thanks to VR, you’ll be facing your &quot;oshi&quot; at arm's length, feeling every high-speed puck and heart-pounding moment as if you were truly there!",
+  "day": "2026-05-14",
+  "date": "2026 年 5 月 13 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "休闲",
+   "独立",
+   "体育"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 7,
+   "good": 6,
+   "stamp": 1797843788
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4536040/bdea909ca4f78a2eb2983ad1426f9be90831c9c5/ss_bdea909ca4f78a2eb2983ad1426f9be90831c9c5.600x338.jpg?t=1778727080",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4536040/79b6cd794b288dd3fa3a1dca652aaf11044c013d/ss_79b6cd794b288dd3fa3a1dca652aaf11044c013d.600x338.jpg?t=1778727080",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4536040/d4bfa9bdb981c40e71f2eb50a9005e837423dcd9/ss_d4bfa9bdb981c40e71f2eb50a9005e837423dcd9.600x338.jpg?t=1778727080",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4536040/c52458515b8b4dc01ead56e71ebf9fbfb0aa22ec/ss_c52458515b8b4dc01ead56e71ebf9fbfb0aa22ec.600x338.jpg?t=1778727080"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4403340",
+  "title": "んなたんのピクセルプリンセス",
+  "alias": [
+   "Nnatans Pixel Princess",
+   "んなたんのピクセルプリンセス"
+  ],
+  "dev": "MOBoratory",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4403340/80a706baaa13bb5949f03ac03809063107f655d9/header.jpg?t=1779936637",
+  "url": "https://store.steampowered.com/app/4403340/",
+  "desc": "一款以Hololive第四代成员Himeori Luna为角色的像素谜题游戏来了！这位公主发现了“绘画”的乐趣，开始尝试解决像素谜题。最终她能否获得满足感呢？",
+  "original": "A pixel puzzle game featuring Hololive 4th generation member, Himemori Luna, is here! The Princess has discovered the joy of “drawing” and takes on pixel puzzles! Will she be able to feel satisfied in the end!?",
+  "day": "2026-05-28",
+  "date": "2026 年 5 月 27 日",
+  "upcoming": false,
+  "genres": [
+   "休闲",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 38,
+   "good": 36,
+   "stamp": 1797843816
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4403340/ac51109331f7c991eda3338cfe594663d8562701/ss_ac51109331f7c991eda3338cfe594663d8562701.600x338.jpg?t=1779936637",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4403340/3e9fc12c1bf1f56cc36e39fc69dcdb86ea89436a/ss_3e9fc12c1bf1f56cc36e39fc69dcdb86ea89436a.600x338.jpg?t=1779936637",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4403340/0a74ddaee8569246130db77a26428db0ad8657ab/ss_0a74ddaee8569246130db77a26428db0ad8657ab.600x338.jpg?t=1779936637",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4403340/0d34267de55095fd3ba96d101f970848c76fda90/ss_0d34267de55095fd3ba96d101f970848c76fda90.600x338.jpg?t=1779936637"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4434680",
+  "title": "Welcome to Elite Cafe",
+  "alias": [
+   "Welcome to Elite Cafe",
+   "えりぃとかふぇへようこそ"
+  ],
+  "dev": "さめGames",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4434680/24da8d0bf84135292f0c4457ede358f22ca74230/header.jpg?t=1779073220",
+  "url": "https://store.steampowered.com/app/4434680/",
+  "desc": "心跳加速的咖啡店经营游戏！ 接客、烹饪、研发新菜单 — Elite Cafe 今天也忙个不停！ 还能制作原创曲奇和饮品。 换上服装，你的本命就能当店长？",
+  "original": "心跳加速的咖啡店经营游戏！ 接客、烹饪、研发新菜单 — Elite Cafe 今天也忙个不停！ 还能制作原创曲奇和饮品。 换上服装，你的本命就能当店长？",
+  "day": "2026-05-18",
+  "date": "2026 年 5 月 17 日",
+  "upcoming": false,
+  "genres": [
+   "休闲",
+   "独立",
+   "模拟"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 14,
+   "good": 14,
+   "stamp": 1797854470
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4434680/cf40c17def23d434ac41e5fe649496320f4c1db7/ss_cf40c17def23d434ac41e5fe649496320f4c1db7.600x338.jpg?t=1779073220",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4434680/a1b6867cdba7d946f04b8de6bac99841098c0d8d/ss_a1b6867cdba7d946f04b8de6bac99841098c0d8d.600x338.jpg?t=1779073220",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4434680/43aa903448ec62e92391975d9e721d97080e2f3c/ss_43aa903448ec62e92391975d9e721d97080e2f3c.600x338.jpg?t=1779073220",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4434680/8442af92633d42170e2e68189b34db1cf603e81b/ss_8442af92633d42170e2e68189b34db1cf603e81b.600x338.jpg?t=1779073220"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "4521010",
+  "title": "萌えろ!!ホロ野球",
+  "alias": [
+   "holoBase",
+   "萌えろ!!ホロ野球"
+  ],
+  "dev": "Clover Lab.,inc.",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4521010/5b5e4b281c975188918e42548aeee6986078b285/header.jpg?t=1777022774",
+  "url": "https://store.steampowered.com/app/4521010/",
+  "desc": "与HoloLive的艺人一起体验真实的棒球体验吧！！可以组建自己的团队，加入艺人、粉丝和吉祥物，然后投入紧张刺激的游戏中！",
+  "original": "Enjoy real baseball action with hololive talents!! Create your own team with talents, fans, and mascots, and dive into intense, exciting games!",
+  "day": "2026-04-17",
+  "date": "2026 年 4 月 16 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "体育"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 15,
+   "good": 11,
+   "stamp": 1797843807
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4521010/8f2ebf7bc5ada0e2b134f0ee83b1e9a5f825b728/ss_8f2ebf7bc5ada0e2b134f0ee83b1e9a5f825b728.600x338.jpg?t=1777022774",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4521010/e9035a28cb291e7bf7947f74a6ae7d8f31472d7f/ss_e9035a28cb291e7bf7947f74a6ae7d8f31472d7f.600x338.jpg?t=1777022774",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4521010/9a438afbe61d2544f246161b14ec5df985034727/ss_9a438afbe61d2544f246161b14ec5df985034727.600x338.jpg?t=1777022774",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4521010/0ef9a8b0030c18f911e389cdfce6552cae92cbc4/ss_0ef9a8b0030c18f911e389cdfce6552cae92cbc4.600x338.jpg?t=1777022774"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4184080",
+  "title": "KING of HOLO",
+  "alias": [
+   "KING of HOLO"
+  ],
+  "dev": "テイク",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4184080/5c8c5d89bdd8816961cbbed5ec3aa3da7dcced01/header.jpg?t=1776913293",
+  "url": "https://store.steampowered.com/app/4184080/",
+  "desc": "Hololive × 西洋棋 × SRPG × 卡组构筑 × Roguelike × 策略游戏！ 共有 76 位 Hololive 成员登场！ 让你的推成为国王！",
+  "original": "Hololive × 西洋棋 × SRPG × 卡组构筑 × Roguelike × 策略游戏！ 共有 76 位 Hololive 成员登场！ 让你的推成为国王！",
+  "day": "2026-04-16",
+  "date": "2026 年 4 月 15 日",
+  "upcoming": false,
+  "genres": [
+   "角色扮演",
+   "模拟",
+   "策略"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 22,
+   "good": 21,
+   "stamp": 1797843776
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4184080/8d7ff2babd3026061a53561c6679556f43f79a86/ss_8d7ff2babd3026061a53561c6679556f43f79a86.600x338.jpg?t=1776913293",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4184080/c254a57e25be232d17ec77d1d618894d6e8b5ca8/ss_c254a57e25be232d17ec77d1d618894d6e8b5ca8.600x338.jpg?t=1776913293",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4184080/fcac98cc527933a4d15c6e226d58377e12b2bfe8/ss_fcac98cc527933a4d15c6e226d58377e12b2bfe8.600x338.jpg?t=1776913293",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4184080/a78e089be9d1beb1cb7aa79aed98a31a2b8ac4a0/ss_a78e089be9d1beb1cb7aa79aed98a31a2b8ac4a0.600x338.jpg?t=1776913293"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "4195460",
+  "title": "HoloType: Treasure Zombie Island",
+  "alias": [
+   "HoloType Treasure Zombie Island",
+   "HoloType: Treasure Zombie Island",
+   "ホロタイプ お宝ゾンビの島"
+  ],
+  "dev": "BeXide Inc.",
+  "systems": [
+   "windows",
+   "mac"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4195460/89db382da5470a091d27cf70ce434745ef1851ac/header.jpg?t=1782290173",
+  "url": "https://store.steampowered.com/app/4195460/",
+  "desc": "Houshou Marine再次出航了，这次是带着打字游戏的形式！由于Crazy Ollie的恶作剧，船长的珍贵宝藏变成了“宝藏僵尸”！船长能恢复原本可爱的宝藏吗？这是一款独一无二的打字游戏，包含了Hololive最经典的台词！",
+  "original": "Houshou Marine sets sail again, this time with typing! Due to Crazy Ollie's mischief, the captain's precious treasure has transformed into &quot;Treasure Zombies&quot;! Can the captain recover her original, adorable treasure? A typing game like no other, filled with Hololive's most memorable lines!",
+  "day": "2026-02-05",
+  "date": "2026 年 2 月 4 日",
+  "upcoming": false,
+  "genres": [
+   "休闲",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 52,
+   "good": 46,
+   "stamp": 1797854383
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4195460/9c9cc2b52c63b3d1cfd967980d97200e58c9330a/ss_9c9cc2b52c63b3d1cfd967980d97200e58c9330a.600x338.jpg?t=1782290173",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4195460/396ac9481b92bc930f9e31b9202c20d53742f309/ss_396ac9481b92bc930f9e31b9202c20d53742f309.600x338.jpg?t=1782290173",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4195460/a7324a704f12aed24706a36a73185977f9a32210/ss_a7324a704f12aed24706a36a73185977f9a32210.600x338.jpg?t=1782290173",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4195460/3f4a04a483abaf3d78bfe8ae722c354c4fdac6b7/ss_3f4a04a483abaf3d78bfe8ae722c354c4fdac6b7.600x338.jpg?t=1782290173"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4184020",
+  "title": "An Automaton's Journey",
+  "alias": [
+   "An Automaton's Journey",
+   "An Automatons Journey",
+   "An Automaton’s Journey"
+  ],
+  "dev": "Xyros Games",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4184020/8886c1712486f17386087813d33e9b0d212f78ba/header.jpg?t=1780544973",
+  "url": "https://store.steampowered.com/app/4184020/",
+  "desc": "以古老的自动机角色塞西莉亚·伊默格林身份展开冒险：探索世界寻找秘密、解决谜题、深入地牢、与其他Hololive成员对抗作为强大的BOSS、协助其他成员完成支线任务，并获取强大的物品以探索之前无法到达的地点。",
+  "original": "Play as the ancient automaton Cecilia Immergreen as you explore the world for secrets, solve puzzles, delve into dungeons, fight other Hololive members as powerful bosses, help other members with side quests, and find powerful items to explore previously unavailable locations.",
+  "day": "2026-06-04",
+  "date": "2026 年 6 月 3 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "冒险",
+   "独立",
+   "角色扮演"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 70,
+   "good": 64,
+   "stamp": 1797843780
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4184020/3a38562be3ff8b504ca5f9be706baf30559e216d/ss_3a38562be3ff8b504ca5f9be706baf30559e216d.600x338.jpg?t=1780544973",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4184020/0722cbf897b24f368148a6d8a927e44ca9ea02c8/ss_0722cbf897b24f368148a6d8a927e44ca9ea02c8.600x338.jpg?t=1780544973",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4184020/8e98f7fc1301f7ba25fe63c6cbfb36249f0ce4b1/ss_8e98f7fc1301f7ba25fe63c6cbfb36249f0ce4b1.600x338.jpg?t=1780544973",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4184020/14970a046aac42333dc647a341528a1d0e6b469a/ss_14970a046aac42333dc647a341528a1d0e6b469a.600x338.jpg?t=1780544973"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4215730",
+  "title": "ホロダンジョン 博衣こよりとホロウライブ in ホンシャタワー",
+  "alias": [
+   "  in",
+   "ホロダンジョン 博衣こよりとホロウライブ in ホンシャタワー"
+  ],
+  "dev": "VELUX STUDIO",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4215730/97d1a3d66156e8bf4e4b5009d08eb027c4be1230/header.jpg?t=1785402108",
+  "url": "https://store.steampowered.com/app/4215730/",
+  "desc": "精彩的迷宫游戏“HoloDungeon”在每次挑战中都会发生变化——其中隐藏着“Hollow”这种与“Holomen”类似的存在。为了拯救被抓走的朋友，让“Live”项目取得成功，Hakui Koyori决定踏上一场未知的冒险！这是一款角色扮演游戏，无论遭遇失败，你的智慧与头脑依然能帮助你继续前进。",
+  "original": "Wonderful maze “HoloDungeon” changes form with each challenge—within it lurks Hollow, beings not unlike Holomen. To rescue her snatched friends and make special Live a success, Hakui Koyori tries an unknown adventure! Roguelike RPG where you play using wisdom and brains remain even after down.",
+  "day": "",
+  "date": "2026 年 1 月 29 日",
+  "upcoming": false,
+  "genres": [
+   "独立",
+   "角色扮演",
+   "抢先体验"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 84,
+   "good": 60,
+   "stamp": 1797854403
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4215730/72b1a145b451a24be82a3cf74e07f1d9f1d98b3c/ss_72b1a145b451a24be82a3cf74e07f1d9f1d98b3c.600x338.jpg?t=1785402108",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4215730/d5ed93dc2431c4d89e30e28a8dda12f1099ea60d/ss_d5ed93dc2431c4d89e30e28a8dda12f1099ea60d.600x338.jpg?t=1785402108",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4215730/2cb92f0c3d7a6dc3f09d7ad05641882d2e84c074/ss_2cb92f0c3d7a6dc3f09d7ad05641882d2e84c074.600x338.jpg?t=1785402108",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4215730/9400d3dcf09b9905badf64d1477e2c46ba555e4c/ss_9400d3dcf09b9905badf64d1477e2c46ba555e4c.600x338.jpg?t=1785402108"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "2054520",
+  "title": "Gawr Gura: Quest for Bread",
+  "alias": [
+   "Gawr Gura Quest for Bread",
+   "Gawr Gura: Quest for Bread"
+  ],
+  "dev": "Kenny Park",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2054520/5f183855ec8c2a47dbed42be54615c58fc1e6744/header.jpg?t=1787961592",
+  "url": "https://store.steampowered.com/app/2054520/",
+  "desc": "踏上旅程，与你的“面包”重聚吧！这款简短的3D动作平台游戏适合所有喜爱鲨鱼的人游玩。",
+  "original": "Embark on a journey to reunite with your bread in this bite-sized 3D action-platformer featuring everyone's favorite shark!",
+  "day": "2026-08-27",
+  "date": "2026 年 8 月 27 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "冒险",
+   "独立"
+  ],
+  "dlc": [
+   4743990
+  ],
+  "demos": [
+   4743990
+  ],
+  "reviews": {
+   "total": 381,
+   "good": 366,
+   "stamp": 1797843768
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2054520/3ec76362107b2cb135a9feba6397cddf3149d8a9/ss_3ec76362107b2cb135a9feba6397cddf3149d8a9.600x338.jpg?t=1787961592",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2054520/852b0ad379c3c3fe06dd409d53ae16be9a75c016/ss_852b0ad379c3c3fe06dd409d53ae16be9a75c016.600x338.jpg?t=1787961592",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2054520/2f6396bfe5684e4d68b3bd5f77a6ebded536cd90/ss_2f6396bfe5684e4d68b3bd5f77a6ebded536cd90.600x338.jpg?t=1787961592",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2054520/9c57e4c0e07fa950e2ad5b260200a28f345d4968/ss_9c57e4c0e07fa950e2ad5b260200a28f345d4968.600x338.jpg?t=1787961592"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4080610",
+  "title": "Holo魂～素材王大奖赛～",
+  "alias": [
+   "HOLODAMA Content Clash",
+   "Holo魂～素材王大奖赛～",
+   "ホロ魂 ～撮れ高王グランプリ～"
+  ],
+  "dev": "G-MODE",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4080610/fd5a2a75a2d19a267db40f36e523bd2b418867c1/header_schinese.jpg?t=1766588123",
+  "url": "https://store.steampowered.com/app/4080610/",
+  "desc": "Hololive之魂——挑战极限，获取最精彩的直播素材！ 磨砺你的“Holo魂”，震撼每一位观众！",
+  "original": "Hololive之魂——挑战极限，获取最精彩的直播素材！ 磨砺你的“Holo魂”，震撼每一位观众！",
+  "day": "2025-12-25",
+  "date": "2025 年 12 月 24 日",
+  "upcoming": false,
+  "genres": [
+   "休闲"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 6,
+   "good": 2,
+   "stamp": 1797854396
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4080610/5706cde009d767bc037465ae2fde5214044a784d/ss_5706cde009d767bc037465ae2fde5214044a784d.600x338.jpg?t=1766588123",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4080610/5a5ff342e09aa22d7858ae06cb9c4527df84ae0b/ss_5a5ff342e09aa22d7858ae06cb9c4527df84ae0b.600x338.jpg?t=1766588123",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4080610/d046d9f448a9e818a37e388bee6f98e0dee93589/ss_d046d9f448a9e818a37e388bee6f98e0dee93589.600x338.jpg?t=1766588123",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4080610/3e8b14c7221eb14dff4d3406b80de45e37fe96bf/ss_3e8b14c7221eb14dff4d3406b80de45e37fe96bf.600x338.jpg?t=1766588123"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "4053520",
+  "title": "Holo vs Robo",
+  "alias": [
+   "Holo vs Robo"
+  ],
+  "dev": "Pompmaker1",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4053520/3e2362748b23cad691f5409c886d22a3a8f170dd/header.jpg?t=1769075193",
+  "url": "https://store.steampowered.com/app/4053520/",
+  "desc": "建立强大的全息虚拟娃娃防御体系，以击败机器人军队，参与这场充满刺激感的全息虚拟主题塔防游戏吧！！",
+  "original": "Build a strong defense of hololive dolls to defeat a robot army in this exciting hololive-themed tower defense game!!",
+  "day": "2026-01-19",
+  "date": "2026 年 1 月 18 日",
+  "upcoming": false,
+  "genres": [
+   "独立",
+   "策略"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 626,
+   "good": 615,
+   "stamp": 1797854459
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4053520/60613f878203cd6d976ece00db227e66b95e606c/ss_60613f878203cd6d976ece00db227e66b95e606c.600x338.jpg?t=1769075193",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4053520/beee9b25c54fba575288e4e8a38b5d99ec17a62c/ss_beee9b25c54fba575288e4e8a38b5d99ec17a62c.600x338.jpg?t=1769075193",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4053520/34accfc8bea32d712b3e5e21909d04f2c8dc30da/ss_34accfc8bea32d712b3e5e21909d04f2c8dc30da.600x338.jpg?t=1769075193",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4053520/a6d7d1de93588a7e23c5181ca347b80d70e4d804/ss_a6d7d1de93588a7e23c5181ca347b80d70e4d804.600x338.jpg?t=1769075193"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "4003770",
+  "title": "ホロライブファンタジーバトル",
+  "alias": [
+   " ",
+   "ホロライブファンタジーバトル"
+  ],
+  "dev": "G-Blossom",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4003770/a6d6899aec90523bc04f48c34f7bd2435ab7a9df/header.jpg?t=1787633783",
+  "url": "https://store.steampowered.com/app/4003770/",
+  "desc": "-Hololive第三代会员在战斗中引发混乱-",
+  "original": "-Hololive 3rd Generation Members Unleash Chaos in Battle-",
+  "day": "2026-08-07",
+  "date": "2026 年 8 月 6 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "休闲",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 13,
+   "good": 12,
+   "stamp": 1797854490
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4003770/f2e9987c4f1eb350ef30cb0d49e070a671bc7359/ss_f2e9987c4f1eb350ef30cb0d49e070a671bc7359.600x338.jpg?t=1787633783",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4003770/e2a2e2d3ca4a24532b1ce8c285855c0a92c39029/ss_e2a2e2d3ca4a24532b1ce8c285855c0a92c39029.600x338.jpg?t=1787633783",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4003770/254392d58cf62c3fd7a1a8749ba20134f489568e/ss_254392d58cf62c3fd7a1a8749ba20134f489568e.600x338.jpg?t=1787633783",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4003770/52dc25171d5b8b4f070f2127b439dea45eb25b94/ss_52dc25171d5b8b4f070f2127b439dea45eb25b94.600x338.jpg?t=1787633783"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3923440",
+  "title": "HoloCafe",
+  "alias": [
+   "HoloCafe"
+  ],
+  "dev": "Kevinfu510",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3923440/dfee6e00e37e22a4690a4b3f194e24446b13a0a4/header.jpg?t=1763693283",
+  "url": "https://store.steampowered.com/app/3923440/",
+  "desc": "就像一个混乱的Hololive咖啡馆一样。需要接待顾客、雇佣人才、升级店铺设施，还要应对经营咖啡馆时那些不可预测的情况——同时还要维持企业的运转。你能让YAGOO避免财务破产，并打造出最棒的咖啡馆吗？",
+  "original": "A chaotic Hololive café sim. Serve customers, hire talents, upgrade your café, and juggle the unpredictable antics of running a cafe—all while keeping the business afloat. Can you save YAGOO from financial ruin and build the ultimate café?",
+  "day": "2025-11-21",
+  "date": "2025 年 11 月 20 日",
+  "upcoming": false,
+  "genres": [
+   "休闲",
+   "独立",
+   "策略"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 29,
+   "good": 29,
+   "stamp": 1797854388
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3923440/1621088616a9b20b38618e6e04fc682719066988/ss_1621088616a9b20b38618e6e04fc682719066988.600x338.jpg?t=1763693283",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3923440/a57b872859ae4214643cef2723de3279b06a129a/ss_a57b872859ae4214643cef2723de3279b06a129a.600x338.jpg?t=1763693283",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3923440/7ff48e9163e6ef7d1927cc8835961a73e2b09434/ss_7ff48e9163e6ef7d1927cc8835961a73e2b09434.600x338.jpg?t=1763693283",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3923440/3ff1076e6400d939067b5a29cfa38c738ec55279/ss_3ff1076e6400d939067b5a29cfa38c738ec55279.600x338.jpg?t=1763693283"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3937040",
+  "title": "HoloSeeker",
+  "alias": [
+   "HoloSeeker"
+  ],
+  "dev": " Imoyokan",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3937040/7ed10dfbc9b8e0c18c7f5635063c9b2857244a37/header.jpg?t=1773587776",
+  "url": "https://store.steampowered.com/app/3937040/",
+  "desc": "Hololive 成员的卡组构筑型 Roguelite RPG",
+  "original": "Hololive 成员的卡组构筑型 Roguelite RPG",
+  "day": "2025-11-10",
+  "date": "2025 年 11 月 9 日",
+  "upcoming": false,
+  "genres": [
+   "角色扮演",
+   "模拟",
+   "策略"
+  ],
+  "dlc": [
+   4353500,
+   4434110,
+   4447020,
+   4344390,
+   4344400,
+   4344410,
+   4344440,
+   4344430,
+   4434060,
+   4434070,
+   4434100,
+   4434080,
+   4344450,
+   4434090
+  ],
+  "demos": [
+   4356220
+  ],
+  "reviews": {
+   "total": 68,
+   "good": 62,
+   "stamp": 1797854386
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3937040/b8ee3adc6c62345d0550df3e22f8880f3fa43e51/ss_b8ee3adc6c62345d0550df3e22f8880f3fa43e51.600x338.jpg?t=1773587776",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3937040/eb482668e051034db80da727a41a8766fc3506a5/ss_eb482668e051034db80da727a41a8766fc3506a5.600x338.jpg?t=1773587776",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3937040/37166eff91e81e04d41803b43b570764833afa28/ss_37166eff91e81e04d41803b43b570764833afa28.600x338.jpg?t=1773587776",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3937040/db72c75f66a54319309d883451e00727b4f9f79a/ss_db72c75f66a54319309d883451e00727b4f9f79a.600x338.jpg?t=1773587776"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "3691000",
+  "title": "ホロガード",
+  "alias": [
+   " ",
+   "ホロガード"
+  ],
+  "dev": "illuCalab",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3691000/8ab9fb4c91acf7226412482ed3b63deba0cc4fd2/header.jpg?t=1767870463",
+  "url": "https://store.steampowered.com/app/3691000/",
+  "desc": "你好！很抱歉这么仓促，不过你明天可以开始吗？不用担心——可以把这些任务当作“实习培训”来对待。你之前确实学过我提前给你的资料……对吧？",
+  "original": "Hello there! Sorry for the rush, but could you start tomorrow? Don’t worry—think of the details as “on-the-job training.” You did study the materials I gave you in advance... right?",
+  "day": "2026-01-08",
+  "date": "2026 年 1 月 7 日",
+  "upcoming": false,
+  "genres": [
+   "休闲",
+   "独立",
+   "模拟"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 50,
+   "good": 48,
+   "stamp": 1797854493
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3691000/134eee357e46a3fd3f97aa7ed346fd3a0df9072d/ss_134eee357e46a3fd3f97aa7ed346fd3a0df9072d.600x338.jpg?t=1767870463",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3691000/4502aa1bd3ff2ae7dbec9e326b9733845e02a1b5/ss_4502aa1bd3ff2ae7dbec9e326b9733845e02a1b5.600x338.jpg?t=1767870463",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3691000/ab4c7d5de1eedadaab151f9c402196cf8625f859/ss_ab4c7d5de1eedadaab151f9c402196cf8625f859.600x338.jpg?t=1767870463",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3691000/460074fb528b441bf01463f0420cd3fda8d47334/ss_460074fb528b441bf01463f0420cd3fda8d47334.600x338.jpg?t=1767870463"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "2971290",
+  "title": "はねホロ！",
+  "alias": [
+   "はねホロ！"
+  ],
+  "dev": "DiceyCraft",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2971290/95b03199db9dd18f4c93c2b7f92922bd17b8caa7/header.jpg?t=1793152592",
+  "url": "https://store.steampowered.com/app/2971290/",
+  "desc": "一款跳跃式游戏，你可以操控Hololive的成员，目标是达到目标点！操作非常简单，只需不断向上攀升即可！免费版本可以免费体验完整的故事内容！",
+  "original": "A jump-action game where you control Hololive members and aim for the goal!! With simple controls, just keep climbing higher and higher! Play the entire story for free in the free version!",
+  "day": "2025-12-12",
+  "date": "2025 年 12 月 11 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "冒险",
+   "休闲",
+   "独立",
+   "免费开玩"
+  ],
+  "dlc": [
+   2978730,
+   4645460,
+   4645520
+  ],
+  "demos": [],
+  "reviews": {
+   "total": 2,
+   "good": 2,
+   "stamp": 1797843793
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2971290/cb2fcaae775cfb4e01e18b9d8b926fabdf47ed90/ss_cb2fcaae775cfb4e01e18b9d8b926fabdf47ed90.600x338.jpg?t=1793152592",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2971290/bd1c140a2d44dcbffd63fe410a9d0d9a923a49f2/ss_bd1c140a2d44dcbffd63fe410a9d0d9a923a49f2.600x338.jpg?t=1793152592",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2971290/5714fc1afec494f3406af51481947913e59b482a/ss_5714fc1afec494f3406af51481947913e59b482a.600x338.jpg?t=1793152592",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2971290/738e5b5067c18f9e0ae3a8f4d9b5a60564366eac/ss_738e5b5067c18f9e0ae3a8f4d9b5a60564366eac.600x338.jpg?t=1793152592"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3831350",
+  "title": "Kaelaverse: Pemascape",
+  "alias": [
+   "Kaelaverse: Pemascape"
+  ],
+  "dev": "KayAnimate",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3831350/7c26c23ff095e07e038e84d62c2f9f4c2736e80b/header.jpg?t=1756565579",
+  "url": "https://store.steampowered.com/app/3831350/",
+  "desc": "Hololive ID的凯拉·科瓦尔斯基失踪了！扮演她的助手团队——佩马洛人，去探索洞穴、地牢和迷宫，揭开凯拉下落的真相吧！",
+  "original": "Kaela Kovalskia of Hololive ID has gone missing! Play as her army of assistants, the Pemaloe, and set off to explore caves, dungeons, and mazes and discover the truth about Kaela's whereabouts!",
+  "day": "2025-08-30",
+  "date": "2025 年 8 月 30 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "冒险",
+   "休闲",
+   "独立",
+   "免费开玩"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797843796
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3831350/7da72abda9ad2c15666ef4cb566cdaa7565b9a89/ss_7da72abda9ad2c15666ef4cb566cdaa7565b9a89.600x338.jpg?t=1756565579",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3831350/81ffe6474a709d4e659a29902b860e6f81c0bb0c/ss_81ffe6474a709d4e659a29902b860e6f81c0bb0c.600x338.jpg?t=1756565579",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3831350/76986679deff2c257c9f0f177c9465c13015edae/ss_76986679deff2c257c9f0f177c9465c13015edae.600x338.jpg?t=1756565579",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3831350/f324b2627436b96d9c79727e173d795141b27587/ss_f324b2627436b96d9c79727e173d795141b27587.600x338.jpg?t=1756565579"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3923980",
+  "title": "Holo ADV: SakuraSingularity.exe",
+  "alias": [
+   "Holo ADV: SakuraSingularity.exe"
+  ],
+  "dev": "Lexilia Games",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3923980/bad40bea7307ce064eb03b2f5a559fab933c0fd8/header.jpg?t=1766587015",
+  "url": "https://store.steampowered.com/app/3923980/",
+  "desc": "樱巫女和她的伙伴们突然被传送到了「另一个未来的世界线」。 这是一个在与伙伴重逢的过程中，不断逼近世界「真相」的3D冒险游戏。",
+  "original": "樱巫女和她的伙伴们突然被传送到了「另一个未来的世界线」。 这是一个在与伙伴重逢的过程中，不断逼近世界「真相」的3D冒险游戏。",
+  "day": "2025-12-03",
+  "date": "2025 年 12 月 3 日",
+  "upcoming": false,
+  "genres": [
+   "冒险",
+   "休闲",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [
+   3973150
+  ],
+  "reviews": {
+   "total": 65,
+   "good": 60,
+   "stamp": 1797854445
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3923980/bdbc59af56e82a01ffcf6f0846365a9b20bfdf1b/ss_bdbc59af56e82a01ffcf6f0846365a9b20bfdf1b.600x338.jpg?t=1766587015",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3923980/fb7e03bf0827fac24423d2c0e37bff5e708871ff/ss_fb7e03bf0827fac24423d2c0e37bff5e708871ff.600x338.jpg?t=1766587015",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3923980/6b4d6efe5af8e7ae6336a5da5d1e7718971a04c2/ss_6b4d6efe5af8e7ae6336a5da5d1e7718971a04c2.600x338.jpg?t=1766587015",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3923980/289944252ea998b34dcab729ed43545f9aff1a76/ss_289944252ea998b34dcab729ed43545f9aff1a76.600x338.jpg?t=1766587015"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "3637180",
+  "title": "GuraQuest",
+  "alias": [
+   "GuraQuest"
+  ],
+  "dev": "Lee-Pic",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3637180/be91e2ff02766ac08ccef235343350d517d954c6/header.jpg?t=1755140153",
+  "url": "https://store.steampowered.com/app/3637180/",
+  "desc": "在Hololive推出的这款2D平台类粉丝游戏中扮演Gawr Gura！跳跃和冲刺通过3个精心设计的关卡，在充满活力的像素艺术环境中收集隐藏的虾。",
+  "original": "Play as Gawr Gura in this 2D-platformer Hololive Fan game! Jump and dash your way through 3 hand crafted levels and collect hidden shrimp in this vibrant, pixel-art environment.",
+  "day": "2025-08-14",
+  "date": "2025 年 8 月 13 日",
+  "upcoming": false,
+  "genres": [
+   "冒险",
+   "免费开玩"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797854462
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3637180/673a3a1f91f86d72b5b5ebf5f554d70290d3c548/ss_673a3a1f91f86d72b5b5ebf5f554d70290d3c548.600x338.jpg?t=1755140153",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3637180/b9a126432d480098172b798c3ae44f5f16845796/ss_b9a126432d480098172b798c3ae44f5f16845796.600x338.jpg?t=1755140153",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3637180/2b4b3e8c8b490998000bfb511d725991b3880730/ss_2b4b3e8c8b490998000bfb511d725991b3880730.600x338.jpg?t=1755140153",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3637180/ef6cc612d7276f81d6b781146c95828c0ab0b6bc/ss_ef6cc612d7276f81d6b781146c95828c0ab0b6bc.600x338.jpg?t=1755140153"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3904810",
+  "title": "Holo Hidden: 找出粉丝！",
+  "alias": [
+   "Holo Hidden: ファンを探せ！",
+   "Holo Hidden: 找出粉丝！"
+  ],
+  "dev": "toMoMI Games",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3904810/0c40699ea0482ba81d2323d03be1173b6b1e0f17/header_schinese.jpg?t=1758876710",
+  "url": "https://store.steampowered.com/app/3904810/",
+  "desc": "终极的 Hololive 捉迷藏冒险！ 踏入一个充满温馨混乱与多彩可爱的世界——《Holo Hidden》！在这款迷人的找物游戏里，你最喜爱的 Hololive 成员们正努力寻找他们遗失的粉丝和物品！",
+  "original": "终极的 Hololive 捉迷藏冒险！ 踏入一个充满温馨混乱与多彩可爱的世界——《Holo Hidden》！在这款迷人的找物游戏里，你最喜爱的 Hololive 成员们正努力寻找他们遗失的粉丝和物品！",
+  "day": "2025-08-29",
+  "date": "2025 年 8 月 28 日",
+  "upcoming": false,
+  "genres": [
+   "休闲"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 52,
+   "good": 52,
+   "stamp": 1797854394
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3904810/88d1f958c22eb1e9cee7ae2691906ecb38c1727f/ss_88d1f958c22eb1e9cee7ae2691906ecb38c1727f.600x338.jpg?t=1758876710",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3904810/a05c6640029b1dc9c25087e4de07584666946ca2/ss_a05c6640029b1dc9c25087e4de07584666946ca2.600x338.jpg?t=1758876710",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3904810/7195cbb4a329d2fb177e9a67b334586330e15db5/ss_7195cbb4a329d2fb177e9a67b334586330e15db5.600x338.jpg?t=1758876710",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3904810/356159d7f2c987b06d772750137d106eebc465a0/ss_356159d7f2c987b06d772750137d106eebc465a0.600x338.jpg?t=1758876710"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "3856280",
+  "title": "holoVillage: Our Cozy Days",
+  "alias": [
+   "holoVillage: Our Cozy Days",
+   "ぷちホロの村 – 剣とお店と田舎暮らし"
+  ],
+  "dev": " Roboqlo",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3856280/baf61a6bc0fb00823ac02c036c76f1c2e51e0d82/header.jpg?t=1792231521",
+  "url": "https://store.steampowered.com/app/3856280/",
+  "desc": "在这个温馨的生活模拟游戏中，你可以经营农场、养殖鱼类、开采矿石、从事手工艺活动，同时装饰你的家园。还可以进入地牢，挑战村外的BOSS，获得更多刺激体验。与Hololive的艺人一起，在打造乡村生活的同时，享受放松与惊险的瞬间。",
+  "original": "Farm, fish, mine, craft, and decorate your home in this cozy life sim. Venture into dungeons and take on bosses outside the village for some added excitement. Enjoy relaxing and thrilling moments alike with hololive talents as you shape your countryside life.",
+  "day": "",
+  "date": "2026 年 4 月 24 日",
+  "upcoming": false,
+  "genres": [
+   "冒险",
+   "独立",
+   "角色扮演",
+   "模拟"
+  ],
+  "dlc": [
+   5059200,
+   4582350
+  ],
+  "demos": [],
+  "reviews": {
+   "total": 533,
+   "good": 450,
+   "stamp": 1797843805
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3856280/eaa6c1348b48fdf0f9f22961b592b20d493fd7fc/ss_eaa6c1348b48fdf0f9f22961b592b20d493fd7fc.600x338.jpg?t=1792231521",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3856280/b8717942ac2a39caf5e6e0c035201967714fc545/ss_b8717942ac2a39caf5e6e0c035201967714fc545.600x338.jpg?t=1792231521",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3856280/4332a4d2e8b83a9b6c101e9ef9511d0d54c4d191/ss_4332a4d2e8b83a9b6c101e9ef9511d0d54c4d191.600x338.jpg?t=1792231521",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3856280/6dcabebf074e7e13e264ffee609fecc533f0993a/ss_6dcabebf074e7e13e264ffee609fecc533f0993a.600x338.jpg?t=1792231521"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3511130",
+  "title": "hololive 滚滚山",
+  "alias": [
+   "hololive 滚滚山",
+   "ホロライブごろごろマウンテン"
+  ],
+  "dev": "BeXide Inc.",
+  "systems": [
+   "windows",
+   "mac"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3511130/adcdbd37884d447fb45fdbaa0761f0ee7b521899/header.jpg?t=1782289654",
+  "url": "https://store.steampowered.com/app/3511130/",
+  "desc": "将你喜欢的偶像推向巅峰！ 只需不断推动，就能享受乐趣的简单 3D 动作游戏！",
+  "original": "将你喜欢的偶像推向巅峰！ 只需不断推动，就能享受乐趣的简单 3D 动作游戏！",
+  "day": "2025-07-24",
+  "date": "2025 年 7 月 23 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "休闲",
+   "独立"
+  ],
+  "dlc": [
+   4252110,
+   4252510
+  ],
+  "demos": [
+   3706890
+  ],
+  "reviews": {
+   "total": 37,
+   "good": 28,
+   "stamp": 1797843764
+  },
+  "switch": {
+   "url": "https://store-jp.nintendo.com/item/software/D70010000110805",
+   "name": "ホロライブごろごろマウンテンDX"
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3511130/8cfe481b2a87614be559feacb638aaf47d648448/ss_8cfe481b2a87614be559feacb638aaf47d648448.600x338.jpg?t=1782289654",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3511130/74456dc960e9971c1a7ddf4a54f1fe84ea2ca40d/ss_74456dc960e9971c1a7ddf4a54f1fe84ea2ca40d.600x338.jpg?t=1782289654",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3511130/f0a1d567354c73fb13afe4d254c4886a02859a06/ss_f0a1d567354c73fb13afe4d254c4886a02859a06.600x338.jpg?t=1782289654",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3511130/f0a1d567354c73fb13afe4d254c4886a02859a06/ss_f0a1d567354c73fb13afe4d254c4886a02859a06.600x338.jpg?t=1782289654"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "3732150",
+  "title": "沁音的 Home \"WAN!\" Derby",
+  "alias": [
+   "WAN",
+   "ころさんのホームWAN!ダービー",
+   "沁音的 Home \"WAN!\" Derby"
+  ],
+  "dev": "To You Games, Wit One",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3732150/9f51ed6917dc4e4f903e40db269094d6c514f9b5/header_schinese.jpg?t=1786511917",
+  "url": "https://store.steampowered.com/app/3732150/",
+  "desc": "沁音一直打出本垒打！ 沁音 热爱棒球，所以她邀请了所有 Hololive 游戏部一起打棒球。 但似乎每个人都想当投手。 听众负责防守，而 沁音 则尽情地击球！",
+  "original": "沁音一直打出本垒打！ 沁音 热爱棒球，所以她邀请了所有 Hololive 游戏部一起打棒球。 但似乎每个人都想当投手。 听众负责防守，而 沁音 则尽情地击球！",
+  "day": "2025-07-11",
+  "date": "2025 年 7 月 10 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "休闲",
+   "独立",
+   "体育"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 32,
+   "good": 28,
+   "stamp": 1797854448
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3732150/ba80d0be6211183dce0b68118c03eeb37a53184e/ss_ba80d0be6211183dce0b68118c03eeb37a53184e.600x338.jpg?t=1786511917",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3732150/d414429c1e0c9eef68c056d45384abe32acbe396/ss_d414429c1e0c9eef68c056d45384abe32acbe396.600x338.jpg?t=1786511917",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3732150/cb038efa95fe9b48b2310484c1fe5a92e5bdec8b/ss_cb038efa95fe9b48b2310484c1fe5a92e5bdec8b.600x338.jpg?t=1786511917",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3732150/940339d3561e9931b54f7310251360f137db1919/ss_940339d3561e9931b54f7310251360f137db1919.600x338.jpg?t=1786511917"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "3543350",
+  "title": "Holoidle",
+  "alias": [
+   "Holoidle"
+  ],
+  "dev": "Kindred Interactive",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3543350/4c42b086e951bad8d58833e76232ab3e8a26704e/header.jpg?t=1772678075",
+  "url": "https://store.steampowered.com/app/3543350/",
+  "desc": "一款令人放松的Hololive休闲游戏。解锁升级道具、收集卡片，照顾你的偶像，从而提升影响力！",
+  "original": "A relaxing Hololive idle game. Unlock upgrades, complete your card collection and take care of your idol to increase your influence!",
+  "day": "2025-06-06",
+  "date": "2025 年 6 月 5 日",
+  "upcoming": false,
+  "genres": [
+   "休闲",
+   "独立",
+   "模拟",
+   "策略"
+  ],
+  "dlc": [
+   4123680
+  ],
+  "demos": [],
+  "reviews": {
+   "total": 399,
+   "good": 334,
+   "stamp": 1797854487
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3543350/83ab73a56e2aedefe12e0755007e1d1a56b4db95/ss_83ab73a56e2aedefe12e0755007e1d1a56b4db95.600x338.jpg?t=1772678075",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3543350/5d28a5a51f223ac8ea5ab395d9c915d2303f5443/ss_5d28a5a51f223ac8ea5ab395d9c915d2303f5443.600x338.jpg?t=1772678075",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3543350/f61009c68a7087069440f5acd103bcfc25520d99/ss_f61009c68a7087069440f5acd103bcfc25520d99.600x338.jpg?t=1772678075",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3543350/148ba1553a1c69ede1d71490078cc052eb0d25f9/ss_148ba1553a1c69ede1d71490078cc052eb0d25f9.600x338.jpg?t=1772678075"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3668950",
+  "title": "スターそらイトファンタジー　～空へ届く魔法～",
+  "alias": [
+   "スターそらイトファンタジー ～空へ届く魔法～",
+   "スターそらイトファンタジー　～空へ届く魔法～"
+  ],
+  "dev": "Altoseal and Hoshikuzunoyoru",
+  "systems": [
+   "windows",
+   "mac"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3668950/717ca60d8208bd54fa62c2fcd972fd33193235f8/header.jpg?t=1789721949",
+  "url": "https://store.steampowered.com/app/3668950/",
+  "desc": "托基诺·索拉在直播过程中进入了另一个世界！与她的Hololive好友一起体验充满刺激性的Metroidvania风格的动作冒险游戏，融合了2D与3D元素。探索神秘的领域、找回散落的物品，共同见证索拉的史诗故事走向令人惊叹的结局！",
+  "original": "Tokino Sora zaps into another world mid-live! Join her Hololive friends in a thrilling Metroidvania-style action-adventure, blending 2D and 3D. Explore a mysterious realm, recover scattered items, and guide Sora’s epic tale to a dazzling finale!",
+  "day": "2025-05-30",
+  "date": "2025 年 5 月 29 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "冒险",
+   "休闲",
+   "独立"
+  ],
+  "dlc": [
+   5161300
+  ],
+  "demos": [],
+  "reviews": {
+   "total": 73,
+   "good": 65,
+   "stamp": 1797854377
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3668950/fc5370c83a3342b2501ea310318a17f91e6cc890/ss_fc5370c83a3342b2501ea310318a17f91e6cc890.600x338.jpg?t=1789721949",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3668950/cd2958fe4d7e2a0bd13b85a7bca699803dd47dd4/ss_cd2958fe4d7e2a0bd13b85a7bca699803dd47dd4.600x338.jpg?t=1789721949",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3668950/6eed31b52998a38f08fc002b1080e9e51457849b/ss_6eed31b52998a38f08fc002b1080e9e51457849b.600x338.jpg?t=1789721949",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3668950/a50e984ae5613a48d9210fb3252e3d84bcd0786a/ss_a50e984ae5613a48d9210fb3252e3d84bcd0786a.600x338.jpg?t=1789721949"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3362870",
+  "title": "SIMPWALK",
+  "alias": [
+   "SIMPWALK"
+  ],
+  "dev": "Altersky Skyraze",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3362870/header.jpg?t=1743907699",
+  "url": "https://store.steampowered.com/app/3362870/",
+  "desc": "一款非常简短的2D横版横跳收集游戏，你可以扮演可爱的HOLORO吉祥物进行游戏！",
+  "original": "A very short, 2D side-scroller collect-a-thon game that lets you play as the cute HOLORO mascots!",
+  "day": "2025-04-06",
+  "date": "2025 年 4 月 5 日",
+  "upcoming": false,
+  "genres": [
+   "冒险",
+   "休闲",
+   "独立",
+   "角色扮演",
+   "免费开玩"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797854450
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3362870/ss_405b8c64e4059a8d266cafdb636a7fd52ac2bfc8.600x338.jpg?t=1743907699",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3362870/ss_0a91796b7023cc296e0861badb58a5dc6e00ad80.600x338.jpg?t=1743907699",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3362870/ss_49e80791ba3c0857ef81c6ccf347486dec09b22c.600x338.jpg?t=1743907699",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3362870/ss_75b838b45415e67e49e026a151a4725d8fee83db.600x338.jpg?t=1743907699"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3428800",
+  "title": "Bibbidiba fan game",
+  "alias": [
+   "Bibbidiba fan game"
+  ],
+  "dev": "shadow2810",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3428800/header.jpg?t=1742611843",
+  "url": "https://store.steampowered.com/app/3428800/",
+  "desc": "《Bibbidiba》这款电子游戏是一款充满活力、节奏快速的平台游戏，其主题源自星町翠的热门歌曲《Bibbidiba》。玩家需要引导星町翠穿越各种神奇且充满挑战的关卡，最终抵达终点，了解在终点等待她的是什么。",
+  "original": "Bibbidiba fan game is a vibrant and fast-paced platformer inspired by Hoshimachi Suisei’s hit song &quot;Bibbidiba&quot;. Players must guide Hoshimachi Suisei through magical and challenging levels to reach the final destination and find out what awaits her at the end.",
+  "day": "2025-03-22",
+  "date": "2025 年 3 月 21 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "独立",
+   "免费开玩"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797854464
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3428800/ss_0a693a8f0270c66dc44ab92f37231c61b3b0186c.600x338.jpg?t=1742611843",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3428800/ss_82a3af7a5badfdea7f92504966814b38e9f60187.600x338.jpg?t=1742611843",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3428800/ss_37735517c2caf9e0616365e1ff86832a639efe49.600x338.jpg?t=1742611843",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3428800/ss_0edb1b0fc2db7b674e549eae3cc8e4cf133b2cc1.600x338.jpg?t=1742611843"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3446980",
+  "title": "holoReversi",
+  "alias": [
+   "holoReversi",
+   "ホロリバーシ"
+  ],
+  "dev": "RomanKitayama, Clover Lab.,inc., CHIMERA special agency LLC.",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3446980/5330b5fe73a3270f2730a8401c402ee9f99adb5e/header.jpg?t=1758178915",
+  "url": "https://store.steampowered.com/app/3446980/",
+  "desc": "与Hololive的成员一起体验对局式棋的新玩法！运用独特的堆叠策略与Hololive成员的专业技巧，享受策略性对战体验！参与激烈的电脑对战或线上对战，挑战你的思维极限！",
+  "original": "Experience a New Twist on Reversi with Hololive Members! Use original stacking mechanics and Hololive member skills to enjoy strategic battles! Take on intense CPU matches or online battles for the ultimate brain challenge!",
+  "day": "2025-06-26",
+  "date": "2025 年 6 月 25 日",
+  "upcoming": false,
+  "genres": [
+   "休闲",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 36,
+   "good": 29,
+   "stamp": 1797854425
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3446980/fb9211fe5521890ce0a3fda7d207cb5656ee5de8/ss_fb9211fe5521890ce0a3fda7d207cb5656ee5de8.600x338.jpg?t=1758178915",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3446980/3ef3bbdf3f5fe1e8c29382a9c10defd0a15449e4/ss_3ef3bbdf3f5fe1e8c29382a9c10defd0a15449e4.600x338.jpg?t=1758178915",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3446980/5d9040bf3b2aa766000e63eb84d8e95f3a312b7b/ss_5d9040bf3b2aa766000e63eb84d8e95f3a312b7b.600x338.jpg?t=1758178915",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3446980/b71b1aee6ea6bf5f4b37f14329700c4c266cd4ab/ss_b71b1aee6ea6bf5f4b37f14329700c4c266cd4ab.600x338.jpg?t=1758178915"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3324320",
+  "title": "MYRIAD DEATH",
+  "alias": [
+   "MYRIAD DEATH"
+  ],
+  "dev": "IGNITION M, Clover Lab.,inc.",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3324320/header.jpg?t=1764412946",
+  "url": "https://store.steampowered.com/app/3324320/",
+  "desc": "这是一款能灵活运用不同性能武器进行战斗的爽快动作射击游戏。",
+  "original": "这是一款能灵活运用不同性能武器进行战斗的爽快动作射击游戏。",
+  "day": "2025-03-25",
+  "date": "2025 年 3 月 24 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 280,
+   "good": 239,
+   "stamp": 1797843753
+  },
+  "switch": {
+   "url": "https://store-jp.nintendo.com/item/software/D70010000105690",
+   "name": "MYRIAD DEATH -ミリアッドデス-"
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3324320/ss_df7380813daf63aacb8458ade2e33ecb2013b91e.600x338.jpg?t=1764412946",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3324320/ss_7f7ff057975a50b439dc44234852a5affb800e02.600x338.jpg?t=1764412946",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3324320/c6280e0848ba3b7a4035ee94828a2f9a743b6070/ss_c6280e0848ba3b7a4035ee94828a2f9a743b6070.600x338.jpg?t=1764412946",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3324320/ss_3a1c56f2e2e78e710ba8468351fbda361e624a3a.600x338.jpg?t=1764412946"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "3453540",
+  "title": "Jurard Run",
+  "alias": [
+   "Jurard Run"
+  ],
+  "dev": "Saphertha",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3453540/header.jpg?t=1738907820",
+  "url": "https://store.steampowered.com/app/3453540/",
+  "desc": "一款适合短距离侧滑操作的射击游戏，由holostars的Jurard T Rexford参与制作！在这款简单的首领战游戏中，与腐败怪物以及另外4位holostars成员展开战斗吧！",
+  "original": "A short side-scroller shooter game featuring Jurard T Rexford of holostars! Fight against corruption beasts and 4 other holostars members in this simple boss-rush game!",
+  "day": "2025-02-07",
+  "date": "2025 年 2 月 6 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "独立",
+   "免费开玩"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797854453
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3453540/ss_e909c51a12b09915e4b9893f27b5cc175df34793.600x338.jpg?t=1738907820",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3453540/ss_d9e482f8219a270ec437947d8812acb413a13896.600x338.jpg?t=1738907820",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3453540/ss_62ee8872812b77619234db66fa0abef7eef7bb0a.600x338.jpg?t=1738907820",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3453540/ss_aa056c3c7aa44660034851daae76bc4b62ef3f4d.600x338.jpg?t=1738907820"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3389760",
+  "title": "HoloRun",
+  "alias": [
+   "HoloRun"
+  ],
+  "dev": "Pixfox",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3389760/header.jpg?t=1740279234",
+  "url": "https://store.steampowered.com/app/3389760/",
+  "desc": "HoloRun 是一款节奏紧凑、充满乐趣的游戏，专为 Hololive 粉丝设计！在这个虚拟乐园中，与其他粉丝联系、竞技，共同为你最喜爱的偶像庆祝。",
+  "original": "HoloRun 是一款节奏紧凑、充满乐趣的游戏，专为 Hololive 粉丝设计！在这个虚拟乐园中，与其他粉丝联系、竞技，共同为你最喜爱的偶像庆祝。",
+  "day": "2025-02-23",
+  "date": "2025 年 2 月 22 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "冒险",
+   "休闲",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 75,
+   "good": 43,
+   "stamp": 1797843747
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3389760/ss_548a1f8868810e5c8ee736ef194e239b88103b27.600x338.jpg?t=1740279234",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3389760/ss_74ddf8b285c20e3b9eaa5f19d1cada172bddea6c.600x338.jpg?t=1740279234",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3389760/ss_4d7c3dcf98f7e637b175177466107a136dcc3fb2.600x338.jpg?t=1740279234",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3389760/ss_bb299ffe1f293646ca6d897515051b1a42831b52.600x338.jpg?t=1740279234"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "3373960",
+  "title": "holo8",
+  "alias": [
+   "holo8",
+   "holo8 -ホロハチ-"
+  ],
+  "dev": "frog blend",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3373960/header.jpg?t=1742974116",
+  "url": "https://store.steampowered.com/app/3373960/",
+  "desc": "逃离那令人窒息的办公室。仔细观察办公室，寻找任何异常现象，以便到达正门。",
+  "original": "Escape from the looping office. Observe the office carefully and look for any anomaly to reach the main entrance.",
+  "day": "2025-02-13",
+  "date": "2025 年 2 月 12 日",
+  "upcoming": false,
+  "genres": [
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 166,
+   "good": 151,
+   "stamp": 1797854456
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3373960/ss_47491fa6bb371ef7d54f03b9041b54f035a9b337.600x338.jpg?t=1742974116",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3373960/ss_ee69220e5b1240925bf90d8497583fc92f96d5d7.600x338.jpg?t=1742974116",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3373960/ss_caa212a0510e956374d9e8a66228758bf90a856d.600x338.jpg?t=1742974116",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3373960/ss_551f7fe10a51a7eab02aa8f68efacdbdfb5bdd2b.600x338.jpg?t=1742974116"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3081840",
+  "title": "Chrono Gear: Warden of Time",
+  "alias": [
+   "Chrono Gear Warden of Time",
+   "Chrono Gear: Warden of Time"
+  ],
+  "dev": "Team Chrono Gear, GalaxyTrail",
+  "systems": [
+   "windows",
+   "linux"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3081840/b98eec081f9c4a6c1a8c89ea677a806204230711/header.jpg?t=1783198446",
+  "url": "https://store.steampowered.com/app/3081840/",
+  "desc": "回到过去，与敌人战斗以修复时间本身。这款动作类平台游戏拥有快速剑术对战以及基于时间的特殊能力。你是时间的守护者——欧罗·克罗尼——要自豪地战斗吧！",
+  "original": "Turn back the clock and fight to repair Time itself in this cinematic action platformer with fast sword combat and time-based powers. You are the Warden of Time, Ouro Kronii - be proud and fight hard!",
+  "day": "2025-09-12",
+  "date": "2025 年 9 月 11 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [
+   3696680
+  ],
+  "reviews": {
+   "total": 975,
+   "good": 963,
+   "stamp": 1797843813
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3081840/f7a339c001467a75a4ea48c9635c61e05f78b559/ss_f7a339c001467a75a4ea48c9635c61e05f78b559.600x338.jpg?t=1783198446",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3081840/cb88a40a42c7fbe49ea5708a81be71b60951018b/ss_cb88a40a42c7fbe49ea5708a81be71b60951018b.600x338.jpg?t=1783198446",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3081840/d064b1e2102bfe48a102ab655e7ec845b4c551f1/ss_d064b1e2102bfe48a102ab655e7ec845b4c551f1.600x338.jpg?t=1783198446",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3081840/16666bb9051d211e42923a0f180d1cf9bd87ed26/ss_16666bb9051d211e42923a0f180d1cf9bd87ed26.600x338.jpg?t=1783198446"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "2899450",
+  "title": "HOLOSAGA: Invasion of the HoloX",
+  "alias": [
+   "HOLOSAGA Invasion of the HoloX",
+   "HOLOSAGA: Invasion of the HoloX",
+   "HOLOSAGA: Invasion of the holoX"
+  ],
+  "dev": "Team SEONGWON",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2899450/header.jpg?t=1737907416",
+  "url": "https://store.steampowered.com/app/2899450/",
+  "desc": "摆脱了权力的束缚，拉普拉斯带领HoloX成员与军队入侵了地球！你必须收集HoloLive的成员，阻止他们。",
+  "original": "Liberated from the shackles of power, Laplace led the HoloX members and the army to invade Earth! You must gather the members of the HoloLive and stop them.",
+  "day": "2025-01-16",
+  "date": "2024 年 12 月 1 日",
+  "upcoming": false,
+  "genres": [
+   "休闲",
+   "独立",
+   "角色扮演",
+   "策略",
+   "免费开玩"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797854391
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2899450/ss_de587323c6de9cf9f6e38999a8dd495d49a74606.600x338.jpg?t=1737907416",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2899450/ss_ebd4a82b09037e2e0cc9ed48e5ec885c1c947324.600x338.jpg?t=1737907416",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2899450/ss_cf1e9d962193563607daf4279196935b1b0b41bd.600x338.jpg?t=1737907416",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2899450/ss_4b73f6822c58e1ce9144cf671cbd54e09431d65d.600x338.jpg?t=1737907416"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3275470",
+  "title": "じゃんつの -Janken Horn-",
+  "alias": [
+   " Janken Horn",
+   "じゃんつの",
+   "じゃんつの -Janken Horn-"
+  ],
+  "dev": "BG2研",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3275470/header.jpg?t=1736939092",
+  "url": "https://store.steampowered.com/app/3275470/",
+  "desc": "Janken Horn是一款“石头剪刀布”游戏。当这种简单的运气测试游戏突然变成一种策略游戏时，你就能理解了。毕竟，只需从石头、剪刀、布中选择一个即可，为什么还要费这么大劲呢？",
+  "original": "Janken Horn is a &quot;Rock Paper Scissors&quot; card game. When a simple luck testing game suddenly becomes a strategy game, you will understand. Why does it make you think so much when all you need to do is to pick one from Rock/Paper/Scissors?",
+  "day": "2025-01-14",
+  "date": "2025 年 1 月 13 日",
+  "upcoming": false,
+  "genres": [
+   "休闲",
+   "独立",
+   "策略"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 14,
+   "good": 9,
+   "stamp": 1797854480
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3275470/ss_d842944ead57d4696be6439c4a103b1341e03886.600x338.jpg?t=1736939092",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3275470/ss_59848139a4475ba85f2a74fdc64272a894885cf0.600x338.jpg?t=1736939092",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3275470/ss_1425dda8144ef2e1a7ed99bba1b7eeae989a5ec7.600x338.jpg?t=1736939092",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3275470/ss_792875ee62bff7cbe3a7a83d4e6b34fef21c9829.600x338.jpg?t=1736939092"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3081830",
+  "title": "FLARE NUINUI QUEST",
+  "alias": [
+   " ",
+   "FLARE NUINUI QUEST"
+  ],
+  "dev": "sulpx",
+  "systems": [
+   "windows",
+   "linux"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3081830/header.jpg?t=1769301913",
+  "url": "https://store.steampowered.com/app/3081830/",
+  "desc": "在这款复古动作平台游戏中扮演志良奈·弗莱尔，使用她的两把手枪，探索世界，努力拯救你的朋友！",
+  "original": "Play as Shiranui Flare in this retro action platformer, wielding her dual pistols, as you explore the world on a quest to save your friends!",
+  "day": "2024-10-24",
+  "date": "2024 年 10 月 23 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "冒险",
+   "休闲",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 252,
+   "good": 235,
+   "stamp": 1797843799
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3081830/ss_569a985aa36711d490f487a97ea25a06e2c0267d.600x338.jpg?t=1769301913",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3081830/ss_3d964f9683040f80c59f5b2d89a7894c2fe6a40f.600x338.jpg?t=1769301913",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3081830/ss_c336bb2b72c64395c3db6a02e5529fa702ab196a.600x338.jpg?t=1769301913",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3081830/ss_590c63b4695b8681dfe7ee9414a82d9f23b54f37.600x338.jpg?t=1769301913"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3143970",
+  "title": "Protostar Twilight",
+  "alias": [
+   "Protostar Twilight"
+  ],
+  "dev": "Tactical Elysium",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3143970/header.jpg?t=1729133409",
+  "url": "https://store.steampowered.com/app/3143970/",
+  "desc": "《原初星暮光》是一款由玩家自制的HoloStars EN SRPG游戏。该游戏拥有由才华横溢的团队完全创作的美术作品、引人入胜的战斗场景、原创故事、音乐以及各种道具。该游戏仅能在Windows系统上运行。",
+  "original": "Protostar twilight is a fan-made HoloStars EN SRPG. This game includes art entirely made by our extremely talented team, enticing battles, a completely original story, music, and items. This game is available to play only on Windows.",
+  "day": "2024-10-17",
+  "date": "2024 年 10 月 16 日",
+  "upcoming": false,
+  "genres": [
+   "角色扮演",
+   "策略",
+   "免费开玩"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797854407
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3143970/ss_cf57b95e59b00e1f2a8e594d85dceec8ad6acf86.600x338.jpg?t=1729133409",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3143970/ss_a0fa97f98a95702beb5f15a0f356a9c8fbd538fb.600x338.jpg?t=1729133409",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3143970/ss_1cab6fbe782d26dd0f071c0872beeba5f450c508.600x338.jpg?t=1729133409",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3143970/ss_e7435e8aa2e99c3bf03fddb7794929aaeae83bea.600x338.jpg?t=1729133409"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3143980",
+  "title": "The Adventure of Ninomae Ina'nis",
+  "alias": [
+   "The Adventure of Ninomae Ina'nis",
+   "The Adventure of Ninomae Inanis",
+   "一伊那尓栖の冒険"
+  ],
+  "dev": "Minimum Wage Media",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3143980/header.jpg?t=1769829153",
+  "url": "https://store.steampowered.com/app/3143980/",
+  "desc": "《Ninomae Ina'nis的冒险》是一款垂直射击游戏，你可以操控来自Hololive Myth的Ninomae Ina'nis以及她的伙伴AO-chan。",
+  "original": "The Adventure of Ninomae Ina'nis is a vertical shoot 'em up game where you control Ninomae Ina'nis from Hololive Myth and her companion AO-chan.",
+  "day": "2024-09-12",
+  "date": "2024 年 9 月 11 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "休闲"
+  ],
+  "dlc": [
+   4270620
+  ],
+  "demos": [],
+  "reviews": {
+   "total": 48,
+   "good": 44,
+   "stamp": 1797843770
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3143980/ss_206463ad8c7b5b0bf8c4b25eddda2514d860d1c6.600x338.jpg?t=1769829153",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3143980/ss_6c8bd2325651f4805a948798b7027528d0fd1ea2.600x338.jpg?t=1769829153",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3143980/ss_f3ef9d1ee764d1d9e3eacd3fed9fb01507eaf497.600x338.jpg?t=1769829153",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3143980/ss_4f556667c861014956dfbaa06c29c79a86edbea7.600x338.jpg?t=1769829153"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3155810",
+  "title": "ホロポップ",
+  "alias": [
+   " ",
+   "ホロポップ"
+  ],
+  "dev": "HappyHoppyHappy",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3155810/header.jpg?t=1733411057",
+  "url": "https://store.steampowered.com/app/3155810/",
+  "desc": "让我们与明星和听众一起让直播更加生动有趣吧！这是一款只需简单拍摄即可享受的Hololive粉丝游戏！虽然玩法简单，但就像弹球游戏一样，你可以以策略性、收集的方式深度参与其中。",
+  "original": "Let's liven up the broadcast together with talents and listeners! A Hololive fan game that's easy to enjoy by simply shooting and hitting! Despite its simple gameplay, it's a pinball game that you can enjoy strategically, collecting, and getting deeply involved in",
+  "day": "2024-09-05",
+  "date": "2024 年 9 月 4 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "休闲",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 27,
+   "good": 27,
+   "stamp": 1797843756
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3155810/ss_6ab19c2a5caff75213dffc850000b51eeba03c76.600x338.jpg?t=1733411057",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3155810/ss_6e69acbcb13e7399b41d3c8a6084df071e33b313.600x338.jpg?t=1733411057",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3155810/ss_f7722af2984921831baf597638d5bece949aa658.600x338.jpg?t=1733411057",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3155810/ss_e9117339c351f39b8e5e7c302ebc228ba8012f47.600x338.jpg?t=1733411057"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "3040560",
+  "title": "Elite Exorcist Miko",
+  "alias": [
+   " ",
+   "Elite Exorcist Miko",
+   "エリート陰陽師みこ"
+  ],
+  "dev": "tian nya",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3040560/6d4c9bae361990c92aafa342359b25d954904db7/header.jpg?t=1779809435",
+  "url": "https://store.steampowered.com/app/3040560/",
+  "desc": "一款以全息直播平台Sakura Miko为角色的游戏，充满枪林弹雨般的战斗场景！全息直播平台被邪恶灵体附身了！结合近身与远程战斗机制以及各种道具，与朋友一起战斗，让他们重获自由！",
+  "original": "A bullet hell shoot 'em up featuring hololive’s Sakura Miko! hololive has been possessed by evil spirits! Combine melee and ranged combat with a variety of items to fight your friends and set them free!",
+  "day": "",
+  "date": "2024 年 12 月 25 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "独立",
+   "抢先体验"
+  ],
+  "dlc": [],
+  "demos": [
+   3042130
+  ],
+  "reviews": {
+   "total": 104,
+   "good": 100,
+   "stamp": 1797843782
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3040560/ss_fec5131b88f876cc48793277d3f98152650b5000.600x338.jpg?t=1779809435",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3040560/71cde1d2c1e6457e273d7b57b9b8f40076667f8f/ss_71cde1d2c1e6457e273d7b57b9b8f40076667f8f.600x338.jpg?t=1779809435",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3040560/ss_043fc1f3984f1224de06aead45637aed97cd99b9.600x338.jpg?t=1779809435",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3040560/ss_50d81ffd39f14707971f0f34cae5a650d9a47562.600x338.jpg?t=1779809435"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "2972990",
+  "title": "hololive 宝藏山",
+  "alias": [
+   " ",
+   "hololive 宝藏山",
+   "ホロライブお宝マウンテン"
+  ],
+  "dev": "BeXide Inc.",
+  "systems": [
+   "windows",
+   "mac"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2972990/header.jpg?t=1782289167",
+  "url": "https://store.steampowered.com/app/2972990/",
+  "desc": "将玛琳船长的爱堆积起来！一款简单却令人热血沸腾的3D物理益智游戏！",
+  "original": "将玛琳船长的爱堆积起来！一款简单却令人热血沸腾的3D物理益智游戏！",
+  "day": "2024-08-01",
+  "date": "2024 年 7 月 31 日",
+  "upcoming": false,
+  "genres": [
+   "休闲"
+  ],
+  "dlc": [
+   3519010,
+   3519000,
+   3157450
+  ],
+  "demos": [
+   3636410
+  ],
+  "reviews": {
+   "total": 884,
+   "good": 860,
+   "stamp": 1797843761
+  },
+  "switch": {
+   "url": "https://store-jp.nintendo.com/item/software/D70010000097675",
+   "name": "ホロライブお宝マウンテン てんこ盛りVer"
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2972990/ss_91486ac4625e13facd0415e048996dff4d736e95.600x338.jpg?t=1782289167",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2972990/ss_22a65b1483de6d73077881e8607c1699d83cf29c.600x338.jpg?t=1782289167",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2972990/ss_5f0b42e94413c33bfd1d79845c4302c6cec5bd65.600x338.jpg?t=1782289167",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2972990/ss_cbe3e48039e158dd6244337181dd2dc0ee195954.600x338.jpg?t=1782289167"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "2679690",
+  "title": "Age of Advent",
+  "alias": [
+   "Age of Advent"
+  ],
+  "dev": "MooCow Games",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2679690/header.jpg?t=1722376159",
+  "url": "https://store.steampowered.com/app/2679690/",
+  "desc": "欢迎来到“预兆时代”！体验基于Hololive“预兆”团队成员的四款小游戏吧！与Bijou一起保护莫阿岛，与Nerissa一起制作汤品，努力避免与FUWAMOCO发生崩溃情况，同时避开Shiori的注视！",
+  "original": "Welcome to the Age of Advent! Play four minigames based on the members of hololive -Advent-! Save the Moai with Bijou, make a soup with Nerissa, try not to crash with FUWAMOCO, and avoid the gaze of Shiori!",
+  "day": "2024-07-05",
+  "date": "2023 年 11 月 30 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "休闲",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797843810
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2679690/ss_12d03c35bba96cd53308b4a7a2089e282b58a4ac.600x338.jpg?t=1722376159",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2679690/ss_1c95af96aaf4476b9c4754c99be3e9d4f64c5944.600x338.jpg?t=1722376159",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2679690/ss_20ba95a8527c71bb94bce57cef80305230210bec.600x338.jpg?t=1722376159",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2679690/ss_f4e3a4df79bd86b1c3de0e50ca57d797ba4fc684.600x338.jpg?t=1722376159"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "2996280",
+  "title": "デュエホロ (DUEHOLO)",
+  "alias": [
+   " DUEHOLO",
+   "デュエホロ",
+   "デュエホロ (DUEHOLO)"
+  ],
+  "dev": "テイク",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2996280/header.jpg?t=1721708142",
+  "url": "https://store.steampowered.com/app/2996280/",
+  "desc": "一款类似《Rogue-like》的角色扮演游戏，你可以使用Hololive成员提供的卡牌来构建自己的卡组！与Hololive角色战斗，强化卡组，最终击败大 Boss！",
+  "original": "Rogue-like card RPG where you build your deck with cards of hololive members! Fight against holomem to strengthen your deck and defeat boss holomem!",
+  "day": "2024-06-28",
+  "date": "2024 年 6 月 28 日",
+  "upcoming": false,
+  "genres": [
+   "角色扮演",
+   "策略"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 56,
+   "good": 53,
+   "stamp": 1797854477
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2996280/ss_267a4a04a4d053a6cae8b7d18b8645b3009ff019.600x338.jpg?t=1721708142",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2996280/ss_cb7041f05443276c80ac98a169b7a84f6a4db392.600x338.jpg?t=1721708142",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2996280/ss_f0d79c3e07ea71974984d464815f42be40ca702d.600x338.jpg?t=1721708142",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2996280/ss_4a57469594764e809af65f86ebf01ddf750c4b99.600x338.jpg?t=1721708142"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "2971440",
+  "title": "Miko Sniper",
+  "alias": [
+   " ",
+   "Miko Sniper",
+   "みこスナイパー"
+  ],
+  "dev": "さめGames",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2971440/header.jpg?t=1721708724",
+  "url": "https://store.steampowered.com/app/2971440/",
+  "desc": "樱巫女和35P已做好战斗准备！ Miko Sniper 是一款混乱的射击游戏，你可以射击、燃烧和爆炸你的敌人！ Miko Sniper",
+  "original": "樱巫女和35P已做好战斗准备！ Miko Sniper 是一款混乱的射击游戏，你可以射击、燃烧和爆炸你的敌人！ Miko Sniper",
+  "day": "2024-06-07",
+  "date": "2024 年 6 月 7 日",
+  "upcoming": false,
+  "genres": [
+   "策略"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 71,
+   "good": 68,
+   "stamp": 1797854467
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2971440/ss_16e56fe6952adcaae12a6038908abc2914b3c750.600x338.jpg?t=1721708724",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2971440/ss_24885afc6026e47b91f41781d3f8a429ff5ba39f.600x338.jpg?t=1721708724",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2971440/ss_8eb1414078573c97fb6499963e58c307563de316.600x338.jpg?t=1721708724",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2971440/ss_f37a92d7655e2eeee3e04010180cf3dad14c79db.600x338.jpg?t=1721708724"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "2877240",
+  "title": "Miko in Maguma",
+  "alias": [
+   "Miko in Maguma"
+  ],
+  "dev": "frog blend",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2877240/header.jpg?t=1739577581",
+  "url": "https://store.steampowered.com/app/2877240/",
+  "desc": "要操作Hololive的VTuber“Mikochi”，想要逃离“岩浆”状态！但还有“35p”和“Holomem”在试图阻止你回家！？如果出错，可能得从头开始！？这是一款垂直滚动的动作游戏，难度很高，但也挺上瘾的。",
+  "original": "Operate Hololive's VTuber &quot;Mikochi&quot; and aim to escape from magma! But there are ''35p'' and ''Holomem'' trying to prevent you from going home! ? If you make a mistake, you might have to start from the beginning!? This is a vertical scrolling action game that is very difficult but somewhat addictive.",
+  "day": "2024-04-26",
+  "date": "2024 年 4 月 26 日",
+  "upcoming": false,
+  "genres": [
+   "独立",
+   "免费开玩"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797854432
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2877240/ss_c46c46b1aef3ad19a165bc7182fa8e3f5561909d.600x338.jpg?t=1739577581",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2877240/ss_921ea2bf5b3527dc006e6af6d991e8389a68ba4b.600x338.jpg?t=1739577581",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2877240/ss_d9777cd3196e08433600e5efb8d2bd1ca3a398de.600x338.jpg?t=1739577581",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2877240/ss_dbb8bc3c7f6e29055bc15cfb115414961bcb241a.600x338.jpg?t=1739577581"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "2825180",
+  "title": "WOWOWOW KORONE BOX",
+  "alias": [
+   "WOWOWOW KORONE BOX"
+  ],
+  "dev": "tian nya",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2825180/header.jpg?t=1724990912",
+  "url": "https://store.steampowered.com/app/2825180/",
+  "desc": "一款由Hololive的Inugami Korone开发的游戏，玩家可以收集尽可能多的Korone盒子，同时面对不断涌来的敌人与首领，利用所遇到的任何武器来应对挑战！",
+  "original": "A hololive fangame featuring Inugami Korone of hololive GAMERS! Collect as many Korone Boxes as possible while contending with an endless onslaught of enemies and bosses using whatever weapons you happen to pick up!",
+  "day": "2024-04-12",
+  "date": "2024 年 4 月 12 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "免费开玩"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797854417
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2825180/ss_a8a45af447fc38f51adbe84e4845b8473bab5413.600x338.jpg?t=1724990912",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2825180/ss_26032a35b21a52857b604cd55b995788fc76c1a9.600x338.jpg?t=1724990912",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2825180/ss_ceba871e93c227ee5dfb8a54cacf705365c6a843.600x338.jpg?t=1724990912",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2825180/ss_32c4000ebf841a9846a71a94162db99c39a5b90c.600x338.jpg?t=1724990912"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "2719150",
+  "title": "Holo X Break",
+  "alias": [
+   "Holo X Break"
+  ],
+  "dev": "KayAnimate",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2719150/header.jpg?t=1721708266",
+  "url": "https://store.steampowered.com/app/2719150/",
+  "desc": "与无数个holoX的仆从一起战斗吧！使用各种装备和物品，在这场充满激情的动作对战游戏中击败hololive“holoX”的5个头目，阻止他们的计划！",
+  "original": "Fight your way through endless waves of holoX's minions! Gear up with all sorts of equipment and items in this action packed beat-em-up to reach the 5 bosses of hololive's &quot;holoX&quot;, and put a stop to their plans!",
+  "day": "2024-03-29",
+  "date": "2024 年 3 月 29 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "休闲",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797854400
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2719150/ss_d619c8a2852ff0acf5557a53104a5a6bd9af9e43.600x338.jpg?t=1721708266",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2719150/ss_087e52d429cae56c9d81b88bf46dbf007b340aad.600x338.jpg?t=1721708266",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2719150/ss_77f2ba0f6076bdb06b19d921fef6c3d5b7629716.600x338.jpg?t=1721708266",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2719150/ss_1a4686e32ecc26ba4e53dc0c11b9f8dbd21bdd32.600x338.jpg?t=1721708266"
+  ],
+  "zh": true,
+  "trailer": true
+ },
+ {
+  "id": "1742020",
+  "title": "Idol Showdown",
+  "alias": [
+   "Idol Showdown"
+  ],
+  "dev": "Besto Game Team",
+  "systems": [
+   "windows"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1742020/header.jpg?t=1782447738",
+  "url": "https://store.steampowered.com/app/1742020/",
+  "desc": "这是hololive的粉丝为hololive粉丝制作的作品。Idol Showdown是一款权威的由回滚网络技术支撑的粉丝自制hololive对战游戏。以你最喜欢的hololive明星身份参与刺激的对决，利用游戏简单易学的操作方式，一劳永逸地证明谁才是最强大的偶像。",
+  "original": "Made by hololive fans, for hololive fans. Idol Showdown is the definitive fan-made hololive fighting game experience, powered by rollback netcode. Engage in exciting duels as your favorite hololive talent and prove once and for all who the strongest idol is using the game’s easy-to-learn controls.",
+  "day": "2023-05-06",
+  "date": "2023 年 5 月 5 日",
+  "upcoming": false,
+  "genres": [
+   "动作",
+   "独立"
+  ],
+  "dlc": [],
+  "demos": [],
+  "reviews": {
+   "total": 0,
+   "good": 0,
+   "stamp": 1797843773
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1742020/ss_571fc2766457360d22e6a043b054dfa01da6e12a.600x338.jpg?t=1782447738",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1742020/57cf82d78b7fdcd07061c506acdffa07145e90cf/ss_57cf82d78b7fdcd07061c506acdffa07145e90cf.600x338.jpg?t=1782447738",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1742020/ss_2eca3c9e1857d260a766ceadf278ca44615b7cf5.600x338.jpg?t=1782447738",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1742020/ss_f6366fc00f3a3c062c04cadf9bb58828df716106.600x338.jpg?t=1782447738"
+  ],
+  "zh": false,
+  "trailer": true
+ },
+ {
+  "id": "2647230",
+  "title": "HoloParade",
+  "alias": [
+   " ",
+   "Holo Parade",
+   "HoloParade",
+   "ホロパレード"
+  ],
+  "dev": "Roboqlo",
+  "systems": [
+   "windows",
+   "mac"
+  ],
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2647230/header.jpg?t=1742723667",
+  "url": "https://store.steampowered.com/app/2647230/",
+  "desc": "收集、培养成员与粉丝角色，指挥游行队伍向前推进。在横版塔防关卡中控制召唤时机、协调各个单位的攻击节奏，挑战不同关卡。",
+  "original": "Collect your favorite characters, nurture them, and have fun just watching in this hololive fan game! It's a 2D tower defense game that offers depth for dedicated players, strategic elements, and easy enjoyment for casual players.",
+  "day": "2023-12-01",
+  "date": "2023 年 11 月 30 日",
+  "upcoming": false,
+  "genres": [
+   "独立",
+   "策略"
+  ],
+  "dlc": [
+   2866390,
+   3383950
+  ],
+  "demos": [],
+  "reviews": {
+   "total": 1131,
+   "good": 963,
+   "stamp": 1797843759
+  },
+  "online": {
+   "count": 0,
+   "stamp": 1797843149
+  },
+  "switch": {
+   "url": "https://store-jp.nintendo.com/item/software/D70010000097848",
+   "name": "ホロパレード デラックス版"
+  },
+  "screens": [
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2647230/ss_98a5836f1793cb3f52b83d2a469cb55f2def6a6f.600x338.jpg?t=1742723667",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2647230/ss_26cfa4439070d0e242b0f730031f9775bfdf75ff.600x338.jpg?t=1742723667",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2647230/ss_f7710f8d8b0a592b01c4f92424c5ecbbf7c0ab3e.600x338.jpg?t=1742723667",
+   "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2647230/ss_4f8116b51dfb4bae38c83dce4a86895559f5ff2d.600x338.jpg?t=1742723667"
+  ],
+  "zh": false,
+  "trailer": true
+ }
+]

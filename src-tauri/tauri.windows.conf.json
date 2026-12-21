@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "beforeBuildCommand": "python scripts/prepare-media-tools.py --windows && pnpm build"
+  },
+  "bundle": {
+    "resources": {
+      "resources/windows-tools/yt-dlp.exe": "media-tools/yt-dlp.exe",
+      "resources/windows-tools/ffmpeg.exe": "media-tools/ffmpeg.exe",
+      "resources/windows-tools/ffprobe.exe": "media-tools/ffprobe.exe",
+      "resources/windows-tools/deno.exe": "media-tools/deno.exe"
+    },
+    "targets": [
+      "nsis"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "English",
+          "SimpChinese",
+          "TradChinese",
+          "Japanese"
+        ],
+        "displayLanguageSelector": true
+      }
+    }
+  },
+  "app": {
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      }
+    }
+  }
+}

@@ -1,0 +1,624 @@
+[
+  {
+    "id": "",
+    "title": "Hololive 2026–2027 年末特番",
+    "category": "全箱特番",
+    "summary": "年末综艺与跨年演出在 Hololive 官方频道同一直播枠播出，观众可免费观看。",
+    "organizer": "hololive production",
+    "cover": "https://hololive.hololivepro.com/wp-content/uploads/2026/11/261120-main3.webp",
+    "featured": true,
+    "status": "scheduled",
+    "officialUrl": "https://hololive.hololivepro.com/news/20261120-02-87/",
+    "sources": [
+      "https://hololive.hololivepro.com/news/20261120-02-87/"
+    ],
+    "sessions": [
+      {
+        "id": "variety",
+        "title": "年末综艺 · ゆくホロくるホロ",
+        "when": {
+          "day": "2026-12-31",
+          "time": "",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [],
+        "streams": [
+          {
+            "title": "Hololive 官方 YouTube 直播枠",
+            "url": "https://www.youtube.com/watch?v=1hEmuJOxNTI"
+          }
+        ]
+      },
+      {
+        "id": "countdown",
+        "title": "COUNTDOWN LIVE 2026▷2027",
+        "when": {
+          "day": "2026-12-31",
+          "time": "22:30",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [],
+        "streams": [
+          {
+            "title": "Hololive 官方 YouTube 直播枠",
+            "url": "https://www.youtube.com/watch?v=1hEmuJOxNTI"
+          }
+        ]
+      }
+    ],
+    "deadlines": []
+  },
+  {
+    "id": "",
+    "title": "hololive SUPER EXPO 2027 与 8th fes.",
+    "category": "演唱会",
+    "summary": "SUPER EXPO 与四场音乐舞台联合举办。场地购票、线上观看及回放安排见官方票务页。",
+    "organizer": "hololive production",
+    "cover": "https://hololive.hololivepro.com/wp-content/uploads/2026/11/261120_main2.webp",
+    "featured": true,
+    "status": "scheduled",
+    "officialUrl": "https://hololivesuperexpo.hololivepro.com/2027/en/",
+    "sources": [
+      "https://hololive.hololivepro.com/events/hololivesuperexpo2027/",
+      "https://hololive.hololivepro.com/en/events/hololivesuperexpo2027/",
+      "https://hololive.hololivepro.com/en/news/20261120-02-26/",
+      "https://hololive.hololivepro.com/news/20261120-01-422/"
+    ],
+    "sessions": [
+      {
+        "id": "stage-1",
+        "title": "DAY 1 · hololive STAGE 1",
+        "when": {
+          "day": "2027-03-12",
+          "time": "18:30",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [
+          "白上フブキ",
+          "夏色まつり",
+          "さくらみこ",
+          "百鬼あやめ",
+          "大空スバル",
+          "姫森ルーナ",
+          "アイラニ・イオフィフティーン",
+          "桃鈴ねね",
+          "尾丸ポルカ",
+          "一伊那尓栖",
+          "アーニャ・メルフィッサ",
+          "パヴォリア・レイネ",
+          "風真いろは",
+          "古石ビジュー",
+          "フワワ・アビスガード",
+          "音乃瀬奏",
+          "一条莉々華",
+          "儒烏風亭らでん",
+          "轟はじめ",
+          "ラオーラ・パンテーラ"
+        ],
+        "streams": [],
+        "sourceUrl": "https://hololivesuperexpo.hololivepro.com/2027/en/fes/cast/?tab=stage1"
+      },
+      {
+        "id": "dreams",
+        "title": "DAY 2 · hololive Dreams STAGE",
+        "when": {
+          "day": "2027-03-13",
+          "time": "13:00",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [
+          "ときのそら",
+          "ロボ子さん",
+          "白上フブキ",
+          "夏色まつり",
+          "さくらみこ",
+          "大空スバル",
+          "AZKi",
+          "大神ミオ",
+          "不知火フレア",
+          "白銀ノエル",
+          "宝鐘マリン",
+          "角巻わため",
+          "姫森ルーナ",
+          "尾丸ポルカ",
+          "一伊那尓栖",
+          "クレイジー・オリー",
+          "IRyS",
+          "ハコス・ベールズ",
+          "鷹嶺ルイ",
+          "博衣こより",
+          "風真いろは",
+          "ベスティア・ゼータ",
+          "こぼ・かなえる",
+          "シオリ・ノヴェラ",
+          "ネリッサ・レイヴンクロフト",
+          "音乃瀬奏",
+          "儒烏風亭らでん",
+          "轟はじめ"
+        ],
+        "streams": [],
+        "sourceUrl": "https://hololivesuperexpo.hololivepro.com/2027/en/fes/cast/?tab=stage2"
+      },
+      {
+        "id": "stage-2",
+        "title": "DAY 2 · hololive STAGE 2",
+        "when": {
+          "day": "2027-03-13",
+          "time": "18:30",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [
+          "ロボ子さん",
+          "赤井はあと",
+          "癒月ちょこ",
+          "猫又おかゆ",
+          "戌神ころね",
+          "兎田ぺこら",
+          "白銀ノエル",
+          "宝鐘マリン",
+          "雪花ラミィ",
+          "獅白ぼたん",
+          "小鳥遊キアラ",
+          "クレイジー・オリー",
+          "オーロ・クロニー",
+          "ラプラス・ダークネス",
+          "博衣こより",
+          "ベスティア・ゼータ",
+          "カエラ・コヴァルスキア",
+          "こぼ・かなえる",
+          "シオリ・ノヴェラ",
+          "ジジ・ムリン",
+          "セシリア・イマーグリーン"
+        ],
+        "streams": [],
+        "sourceUrl": "https://hololivesuperexpo.hololivepro.com/2027/en/fes/cast/?tab=stage3"
+      },
+      {
+        "id": "stage-3",
+        "title": "DAY 3 · hololive STAGE 3",
+        "when": {
+          "day": "2027-03-14",
+          "time": "13:00",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [
+          "ときのそら",
+          "星街すいせい",
+          "アキ・ローゼンタール",
+          "AZKi",
+          "大神ミオ",
+          "不知火フレア",
+          "角巻わため",
+          "アユンダ・リス",
+          "ムーナ・ホシノヴァ",
+          "森カリオペ",
+          "IRyS",
+          "ハコス・ベールズ",
+          "鷹嶺ルイ",
+          "ネリッサ・レイヴンクロフト",
+          "エリザベス・ローズ・ブラッドフレイム",
+          "響咲リオナ",
+          "虎金妃笑虎",
+          "水宮枢",
+          "輪堂千速",
+          "綺々羅々ヴィヴィ"
+        ],
+        "streams": [],
+        "sourceUrl": "https://hololivesuperexpo.hololivepro.com/2027/en/fes/cast/?tab=stage4"
+      }
+    ],
+    "deadlines": [
+      {
+        "id": "ticket",
+        "kind": "ticket",
+        "title": "8th fes. 线上票销售截止",
+        "when": {
+          "day": "2027-04-14",
+          "time": "20:00",
+          "offset": "+09:00"
+        },
+        "url": "https://hololivesuperexpo.hololivepro.com/2027/en/ticket/",
+        "sourceUrl": "https://hololivesuperexpo.hololivepro.com/2027/en/ticket/"
+      },
+      {
+        "id": "archive",
+        "kind": "archive",
+        "title": "8th fes. 回放观看截止",
+        "when": {
+          "day": "2027-04-14",
+          "time": "23:59",
+          "offset": "+09:00"
+        },
+        "url": "https://hololivesuperexpo.hololivepro.com/2027/en/ticket/",
+        "sourceUrl": "https://hololivesuperexpo.hololivepro.com/2027/en/ticket/"
+      }
+    ]
+  },
+  {
+    "id": "",
+    "title": "鷹嶺ルイ 1st Live · REBELLION",
+    "category": "演唱会",
+    "summary": "首场个人演唱会，在东京 Kanadevia Hall 举办。线上可通过 SPWN 或 ZAIKO 观看。",
+    "organizer": "hololive production",
+    "cover": "https://hololive.hololivepro.com/wp-content/uploads/2026/10/261005_main.webp",
+    "featured": false,
+    "status": "scheduled",
+    "officialUrl": "https://hololive.hololivepro.com/events/rebellion/",
+    "sources": [
+      "https://hololive.hololivepro.com/events/rebellion/"
+    ],
+    "sessions": [
+      {
+        "id": "day1",
+        "title": "鷹嶺ルイ 1st Live · REBELLION",
+        "when": {
+          "day": "2026-12-16",
+          "time": "18:30",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [
+          "鷹嶺ルイ"
+        ],
+        "streams": [],
+        "sourceUrl": "https://hololive.hololivepro.com/events/rebellion/"
+      }
+    ],
+    "deadlines": [
+      {
+        "id": "ticket",
+        "kind": "ticket",
+        "title": "线上票销售截止",
+        "when": {
+          "day": "2027-01-16",
+          "time": "20:00",
+          "offset": "+09:00"
+        },
+        "url": "https://spwn.jp/events/evt_26121602-englui1stlive",
+        "sourceUrl": "https://hololive.hololivepro.com/events/rebellion/",
+        "sessionId": "day1"
+      },
+      {
+        "id": "archive",
+        "kind": "archive",
+        "title": "回放观看截止",
+        "when": {
+          "day": "2027-01-16",
+          "time": "23:59",
+          "offset": "+09:00"
+        },
+        "url": "https://spwn.jp/events/evt_26121602-englui1stlive",
+        "sourceUrl": "https://hololive.hololivepro.com/events/rebellion/",
+        "sessionId": "day1"
+      }
+    ]
+  },
+  {
+    "id": "",
+    "title": "博衣小夜璃 1st Live · Dream Spark",
+    "category": "演唱会",
+    "summary": "东京花园剧场个人演唱会，支持购买固定机位和个人特写视角。",
+    "organizer": "hololive production",
+    "cover": "https://hololive.hololivepro.com/wp-content/uploads/2026/10/261011_main.webp",
+    "featured": false,
+    "status": "scheduled",
+    "officialUrl": "https://hololive.hololivepro.com/events/dream-spark/",
+    "sources": [
+      "https://hololive.hololivepro.com/events/dream-spark/"
+    ],
+    "sessions": [
+      {
+        "id": "day1",
+        "title": "博衣小夜璃 1st Live · Dream Spark",
+        "when": {
+          "day": "2026-12-22",
+          "time": "18:30",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [
+          "博衣こより"
+        ],
+        "streams": [],
+        "sourceUrl": "https://dream-spark.hololivepro.com/"
+      }
+    ],
+    "deadlines": [
+      {
+        "id": "ticket",
+        "kind": "ticket",
+        "title": "线上票销售截止",
+        "when": {
+          "day": "2027-01-22",
+          "time": "20:00",
+          "offset": "+09:00"
+        },
+        "url": "https://spwn.jp/events/evt_26122202-engkoyori1stlive",
+        "sourceUrl": "https://hololive.hololivepro.com/events/dream-spark/",
+        "sessionId": "day1"
+      },
+      {
+        "id": "archive",
+        "kind": "archive",
+        "title": "回放观看截止",
+        "when": {
+          "day": "2027-01-22",
+          "time": "23:59",
+          "offset": "+09:00"
+        },
+        "url": "https://spwn.jp/events/evt_26122202-engkoyori1stlive",
+        "sourceUrl": "https://hololive.hololivepro.com/events/dream-spark/",
+        "sessionId": "day1"
+      }
+    ]
+  },
+  {
+    "id": "",
+    "title": "hololive RECORDS MUSIC STAGE 2027",
+    "category": "演唱会",
+    "summary": "横滨 K Arena 两日演出，每天阵容不同，线上可选单日票或两日通票。",
+    "organizer": "hololive production",
+    "cover": "https://hololive.hololivepro.com/wp-content/uploads/2026/10/261021_main.webp",
+    "featured": false,
+    "status": "scheduled",
+    "officialUrl": "https://hololive.hololivepro.com/events/musicstage2027/",
+    "sources": [
+      "https://hololive.hololivepro.com/events/musicstage2027/",
+      "https://hololive.hololivepro.com/news/20261020-02-85/"
+    ],
+    "sessions": [
+      {
+        "id": "day1",
+        "title": "DAY 1",
+        "when": {
+          "day": "2027-01-09",
+          "time": "18:30",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [
+          "AZKi",
+          "ハコス・ベールズ",
+          "さくらみこ",
+          "ReGLOSS"
+        ],
+        "streams": [],
+        "sourceUrl": "https://hololive.hololivepro.com/events/musicstage2027/"
+      },
+      {
+        "id": "day2",
+        "title": "DAY 2",
+        "when": {
+          "day": "2027-01-10",
+          "time": "18:30",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [
+          "角巻わため",
+          "こぼ・かなえる",
+          "白上フブキ",
+          "FLOW GLOW"
+        ],
+        "streams": [],
+        "sourceUrl": "https://hololive.hololivepro.com/events/musicstage2027/"
+      }
+    ],
+    "deadlines": [
+      {
+        "id": "ticket",
+        "kind": "ticket",
+        "title": "线上票销售截止",
+        "when": {
+          "day": "2027-02-10",
+          "time": "20:00",
+          "offset": "+09:00"
+        },
+        "url": "https://spwn.jp/events/evt_27010902-engholorecmusic",
+        "sourceUrl": "https://hololive.hololivepro.com/events/musicstage2027/",
+        "sessionId": ""
+      },
+      {
+        "id": "archive",
+        "kind": "archive",
+        "title": "回放观看截止",
+        "when": {
+          "day": "2027-02-10",
+          "time": "23:59",
+          "offset": "+09:00"
+        },
+        "url": "https://spwn.jp/events/evt_27010902-engholorecmusic",
+        "sourceUrl": "https://hololive.hololivepro.com/events/musicstage2027/",
+        "sessionId": ""
+      }
+    ]
+  },
+  {
+    "id": "",
+    "title": "Our New Symphony · 首尔交响音乐会",
+    "category": "演唱会",
+    "summary": "首尔汝矣岛 KBS Hall 两场管弦乐演出，由 FLASIC 改编 hololive 曲目。官方公告尚未列出具体开演时刻。",
+    "organizer": "SMG Holdings、FLASIC",
+    "cover": "https://hololive.hololivepro.com/wp-content/uploads/2026/12/261204_main2.webp",
+    "featured": false,
+    "status": "scheduled",
+    "officialUrl": "https://hololive.hololivepro.com/en/news/20261204-02-27/",
+    "sources": [
+      "https://hololive.hololivepro.com/en/news/20261204-02-27/"
+    ],
+    "sessions": [
+      {
+        "id": "day1",
+        "title": "DAY 1",
+        "when": {
+          "day": "2027-01-23",
+          "time": "",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [],
+        "streams": [],
+        "sourceUrl": "https://hololive.hololivepro.com/en/news/20261204-02-27/"
+      },
+      {
+        "id": "day2",
+        "title": "DAY 2",
+        "when": {
+          "day": "2027-01-24",
+          "time": "",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [],
+        "streams": [],
+        "sourceUrl": "https://hololive.hololivepro.com/en/news/20261204-02-27/"
+      }
+    ],
+    "deadlines": []
+  },
+  {
+    "id": "",
+    "title": "AyaFubuMi 1st Live · 百花繚乱あやふぶみ",
+    "category": "演唱会",
+    "summary": "白上吹雪、百鬼绫目与大神澪在东京有明竞技场举行两场联合演唱会。",
+    "organizer": "hololive production",
+    "cover": "https://hololive.hololivepro.com/wp-content/uploads/2026/11/261113_main.png",
+    "featured": false,
+    "status": "scheduled",
+    "officialUrl": "https://hololive.hololivepro.com/events/hyakka-ryoran-ayafubumi/",
+    "sources": [
+      "https://hololive.hololivepro.com/events/hyakka-ryoran-ayafubumi/",
+      "https://hololive.hololivepro.com/news/20261113-01-420/"
+    ],
+    "sessions": [
+      {
+        "id": "day1",
+        "title": "DAY 1",
+        "when": {
+          "day": "2027-02-13",
+          "time": "18:00",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [
+          "白上フブキ",
+          "百鬼あやめ",
+          "大神ミオ"
+        ],
+        "streams": [],
+        "sourceUrl": "https://hololive.hololivepro.com/events/hyakka-ryoran-ayafubumi/"
+      },
+      {
+        "id": "day2",
+        "title": "DAY 2",
+        "when": {
+          "day": "2027-02-14",
+          "time": "18:00",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [
+          "白上フブキ",
+          "百鬼あやめ",
+          "大神ミオ"
+        ],
+        "streams": [],
+        "sourceUrl": "https://hololive.hololivepro.com/events/hyakka-ryoran-ayafubumi/"
+      }
+    ],
+    "deadlines": [
+      {
+        "id": "ticket",
+        "kind": "ticket",
+        "title": "线上票销售截止",
+        "when": {
+          "day": "2027-03-14",
+          "time": "20:00",
+          "offset": "+09:00"
+        },
+        "url": "https://spwn.jp/events/evt_27021302-engayafubumilive",
+        "sourceUrl": "https://hololive.hololivepro.com/events/hyakka-ryoran-ayafubumi/",
+        "sessionId": ""
+      },
+      {
+        "id": "archive",
+        "kind": "archive",
+        "title": "回放观看截止",
+        "when": {
+          "day": "2027-03-14",
+          "time": "23:59",
+          "offset": "+09:00"
+        },
+        "url": "https://spwn.jp/events/evt_27021302-engayafubumilive",
+        "sourceUrl": "https://hololive.hololivepro.com/events/hyakka-ryoran-ayafubumi/",
+        "sessionId": ""
+      }
+    ]
+  },
+  {
+    "id": "",
+    "title": "雪花菈米 1st Live · Promesse de neige",
+    "category": "演唱会",
+    "summary": "雪花菈米首场个人演唱会，在东京花园剧场举办。线上可通过 SPWN 或 ZAIKO 观看。",
+    "organizer": "hololive production",
+    "cover": "https://hololive.hololivepro.com/wp-content/uploads/2026/11/261129_main_3jnfd92.webp",
+    "featured": false,
+    "status": "scheduled",
+    "officialUrl": "https://hololive.hololivepro.com/events/promesse-de-neige/",
+    "sources": [
+      "https://hololive.hololivepro.com/events/promesse-de-neige/",
+      "https://hololive.hololivepro.com/news/20261129-01-426/"
+    ],
+    "sessions": [
+      {
+        "id": "day1",
+        "title": "雪花菈米 1st Live · Promesse de neige",
+        "when": {
+          "day": "2027-02-26",
+          "time": "18:00",
+          "offset": "+09:00"
+        },
+        "status": "scheduled",
+        "participants": [
+          "雪花ラミィ"
+        ],
+        "streams": [],
+        "sourceUrl": "https://hololive.hololivepro.com/events/promesse-de-neige/"
+      }
+    ],
+    "deadlines": [
+      {
+        "id": "ticket",
+        "kind": "ticket",
+        "title": "线上票销售截止",
+        "when": {
+          "day": "2027-03-26",
+          "time": "20:00",
+          "offset": "+09:00"
+        },
+        "url": "https://spwn.jp/events/evt_27022602-englamy1stlive",
+        "sourceUrl": "https://hololive.hololivepro.com/events/promesse-de-neige/",
+        "sessionId": "day1"
+      },
+      {
+        "id": "archive",
+        "kind": "archive",
+        "title": "回放观看截止",
+        "when": {
+          "day": "2027-03-26",
+          "time": "23:59",
+          "offset": "+09:00"
+        },
+        "url": "https://spwn.jp/events/evt_27022602-englamy1stlive",
+        "sourceUrl": "https://hololive.hololivepro.com/events/promesse-de-neige/",
+        "sessionId": "day1"
+      }
+    ]
+  }
+]

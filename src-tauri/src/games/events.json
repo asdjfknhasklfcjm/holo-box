@@ -1,0 +1,2340 @@
+[
+ {
+  "id": "game-winter",
+  "game": "dori",
+  "topic": "活动",
+  "title": "冬空下的白色呼吸",
+  "date": "2026-12-16",
+  "url": "https://gamewith.jp/gamedb/15524/articles/67387",
+  "source": "QualiArts · GameWith 转载",
+  "desc": "四段冬日短篇，每两天开放一章。活动曲依次为 Bloomin’、NEVERLAND、ウィンターマジック 和 Bloom Again。",
+  "nodes": [
+   {
+    "id": "0",
+    "label": "大空昴 · 开放",
+    "kind": "start",
+    "when": "2026-12-16T20:00:00+09:00"
+   },
+   {
+    "id": "1",
+    "label": "大空昴 · 结束",
+    "kind": "end",
+    "when": "2026-12-18T19:59:00+09:00"
+   },
+   {
+    "id": "2",
+    "label": "哈可斯·贝尔丝 · 开放",
+    "kind": "start",
+    "when": "2026-12-18T20:00:00+09:00"
+   },
+   {
+    "id": "3",
+    "label": "哈可斯·贝尔丝 · 结束",
+    "kind": "end",
+    "when": "2026-12-20T19:59:00+09:00"
+   },
+   {
+    "id": "4",
+    "label": "尾丸波尔卡 · 开放",
+    "kind": "start",
+    "when": "2026-12-20T20:00:00+09:00"
+   },
+   {
+    "id": "5",
+    "label": "尾丸波尔卡 · 结束",
+    "kind": "end",
+    "when": "2026-12-22T19:59:00+09:00"
+   },
+   {
+    "id": "6",
+    "label": "一条莉莉华 · 开放",
+    "kind": "start",
+    "when": "2026-12-22T20:00:00+09:00"
+   },
+   {
+    "id": "7",
+    "label": "一条莉莉华 · 结束",
+    "kind": "end",
+    "when": "2026-12-24T19:59:00+09:00"
+   }
+  ],
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/67387.jpg?t=1797389952",
+  "outfits": [
+   "Dazzling Private Meeting",
+   "常夏のサニーセレブレーション",
+   "きらめく星を背に受けて",
+   "回れ☆Ducky Merry-Go-Round"
+  ]
+ },
+ {
+  "id": "game-snow",
+  "game": "dori",
+  "topic": "卡池",
+  "title": "冬季限定服装 · 精选招募",
+  "date": "2026-12-16",
+  "url": "https://gamewith.jp/gamedb/15524/articles/67387",
+  "source": "QualiArts · GameWith 转载",
+  "desc": "四位成员换上冬装。招募与剧情的结束时间不同。",
+  "nodes": [
+   {
+    "id": "0",
+    "label": "招募开放",
+    "kind": "start",
+    "when": "2026-12-16T20:00:00+09:00"
+   },
+   {
+    "id": "1",
+    "label": "招募截止",
+    "kind": "end",
+    "when": "2026-12-26T10:59:00+09:00"
+   }
+  ],
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/67387.jpg?t=1797389952",
+  "outfits": [
+   "Dazzling Private Meeting",
+   "常夏のサニーセレブレーション",
+   "きらめく星を背に受けて",
+   "回れ☆Ducky Merry-Go-Round"
+  ]
+ },
+ {
+  "id": "game-v120",
+  "game": "dori",
+  "topic": "更新",
+  "title": "1.2.0 · 苏打泻湖与钓鱼",
+  "date": "2026-09-29",
+  "url": "https://www.hololive-dreams.com/news/detail/xxxf43oour0",
+  "source": "游戏公告",
+  "desc": "开放新区域苏打泻湖，新增钓鱼玩法与部分模式的推荐曲目功能。",
+  "nodes": [
+   {
+    "id": "0",
+    "label": "更新",
+    "kind": "start",
+    "when": "2026-09-29"
+   }
+  ],
+  "cover": "",
+  "outfits": [
+   "これがボクのイチオシ！",
+   "波間に揺れるBody ＆ Soul",
+   "振り向きざまのaventure",
+   "お宝独占♡ウォーターキャノン"
+  ]
+ },
+ {
+  "id": "game-kara",
+  "game": "mahjong",
+  "topic": "活动",
+  "title": "ReGLOSS × 卡拉 OK 铁人",
+  "date": "2026-11-26",
+  "url": "https://www.holo-jong.com/information/news/camp-261126",
+  "source": "游戏公告",
+  "desc": "在指定门店消费可领取兑换码。前半可得一条莉莉华与音乃濑奏的限定贴图，后半为轰一与儒乌风亭螺钿。领取日期和输入期限分开计算。",
+  "nodes": [
+   {
+    "id": "0",
+    "label": "前半开始",
+    "kind": "start",
+    "when": "2026-11-26"
+   },
+   {
+    "id": "1",
+    "label": "前半结束",
+    "kind": "end",
+    "when": "2026-12-27"
+   },
+   {
+    "id": "2",
+    "label": "后半开始",
+    "kind": "start",
+    "when": "2026-12-29"
+   },
+   {
+    "id": "3",
+    "label": "后半结束",
+    "kind": "end",
+    "when": "2027-01-29"
+   },
+   {
+    "id": "4",
+    "label": "兑换码输入截止",
+    "kind": "end",
+    "when": "2027-12-31T23:59:00+09:00"
+   }
+  ],
+  "cover": "https://www.holo-jong.com/wp-content/uploads/207N4NaMQM-2.jpg"
+ },
+ {
+  "id": "game-park",
+  "game": "mahjong",
+  "topic": "活动",
+  "title": "欢迎来到牌源乡乐园",
+  "date": "2026-12-01",
+  "url": "https://aiming-inc.com/wp-content/uploads/holojong_20261201.pdf",
+  "source": "Aiming · 官方公告",
+  "desc": "首期限时活动，参与对局积累活动进度。",
+  "nodes": [
+   {
+    "id": "0",
+    "label": "开始",
+    "kind": "start",
+    "when": "2026-12-01"
+   },
+   {
+    "id": "1",
+    "label": "结束",
+    "kind": "end",
+    "when": "2026-12-29"
+   }
+  ],
+  "cover": ""
+ },
+ {
+  "id": "game-xmas",
+  "game": "mahjong",
+  "topic": "卡池",
+  "title": "圣诞精选 · 两期招募",
+  "date": "2026-12-01",
+  "url": "https://aiming-inc.com/wp-content/uploads/holojong_20261201.pdf",
+  "source": "Aiming · 官方公告",
+  "desc": "第一期为兔田佩克拉与绮绮罗罗薇薇，第二期为萝卜子与猫又小粥。两期同日结束。",
+  "nodes": [
+   {
+    "id": "0",
+    "label": "第一期开始",
+    "kind": "start",
+    "when": "2026-12-01"
+   },
+   {
+    "id": "1",
+    "label": "第二期开始",
+    "kind": "start",
+    "when": "2026-12-15"
+   },
+   {
+    "id": "2",
+    "label": "招募截止",
+    "kind": "end",
+    "when": "2026-12-29"
+   }
+  ],
+  "cover": ""
+ },
+ {
+  "id": "game-comiket",
+  "game": "mahjong",
+  "topic": "活动",
+  "title": "冬季 Comic Market 109",
+  "date": "2026-12-01",
+  "url": "https://aiming-inc.com/wp-content/uploads/holojong_20261201.pdf",
+  "source": "Aiming · 官方公告",
+  "desc": "东京国际展示场线下活动，出行前请查阅展位公告。",
+  "nodes": [
+   {
+    "id": "0",
+    "label": "开幕",
+    "kind": "start",
+    "when": "2026-12-29"
+   },
+   {
+    "id": "1",
+    "label": "闭幕结束",
+    "kind": "end",
+    "when": "2026-12-31"
+   }
+  ],
+  "cover": ""
+ },
+ {
+  "id": "game-spring",
+  "game": "mahjong",
+  "topic": "预告",
+  "title": "2027 新春官方大会",
+  "date": "2026-12-01",
+  "url": "https://aiming-inc.com/wp-content/uploads/holojong_20261201.pdf",
+  "source": "Aiming · 官方公告",
+  "desc": "预计 12 月下旬报名，1 月上旬预选，1 月中旬正赛与决赛。官方尚未在本公告中给出具体日期。",
+  "nodes": [],
+  "cover": ""
+ },
+ {
+  "id": "game-news-dori-ydwwnk5rrr1p",
+  "game": "dori",
+  "topic": "更新",
+  "title": "新区域“苏打泻湖”登场！",
+  "date": "2026-09-29",
+  "source": "Holo Dori 官网",
+  "url": "https://www.hololive-dreams.com/news/detail/ydwwnk5rrr1p",
+  "cover": "https://images.microcms-assets.io/assets/f5f18e8e6a3c4c81af28f013b94e7f38/c95009f3ab664a4aac19bd9e4bcc5b83/img_banner_full_area03-release-001.png?fm=webp&w=340&h=191&dpr=1",
+  "desc": "新エリア「ソーダポップラグーン」登場！",
+  "nodes": [],
+  "outfits": [
+   "これがボクのイチオシ！",
+   "波間に揺れるBody ＆ Soul",
+   "振り向きざまのaventure",
+   "お宝独占♡ウォーターキャノン"
+  ]
+ },
+ {
+  "id": "game-news-dori-aku8rsuo9",
+  "game": "dori",
+  "topic": "更新",
+  "title": "“Holo Dori”正式服务开始",
+  "date": "2026-07-23",
+  "source": "Holo Dori 官网",
+  "url": "https://www.hololive-dreams.com/news/detail/aku8rsuo9",
+  "cover": "https://images.microcms-assets.io/assets/f5f18e8e6a3c4c81af28f013b94e7f38/cd5fd4f6a5084bcc8bb404caca9cb1a1/260723_x_%E3%82%B5%E3%83%BC%E3%83%92%E3%82%99%E3%82%B9%E9%96%8B%E5%A7%8B_JP.png?fm=webp&w=340&h=191&dpr=1",
+  "desc": "「ホロライブドリームス」正式サービス開始",
+  "nodes": []
+ },
+ {
+  "id": "game-news-dori-hg3q1i2cp7w",
+  "game": "dori",
+  "topic": "更新",
+  "title": "支持设备与运行要求",
+  "date": "2026-07-21",
+  "source": "Holo Dori 官网",
+  "url": "https://www.hololive-dreams.com/news/detail/hg3q1i2cp7w",
+  "cover": "",
+  "desc": "動作環境について",
+  "nodes": []
+ },
+ {
+  "id": "game-news-dori-66855",
+  "game": "dori",
+  "topic": "活动",
+  "title": "圣诞活动 · 雪夜解开缎带",
+  "date": "2026-12-08",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/66855",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/66855.png?t=1796689286",
+  "desc": "挑战三首指定曲，按最高分合计排名。雪花菈米和博衣小夜璃的圣诞衣装可从「Your Present, Me♡」招募获得。",
+  "nodes": [
+   {
+    "id": "start-2026-12-06T120000+0900",
+    "label": "活动 · 开始",
+    "kind": "start",
+    "when": "2026-12-06T12:00:00+09:00"
+   },
+   {
+    "id": "end-2026-12-14T195900+0900",
+    "label": "活动 · 截止",
+    "kind": "end",
+    "when": "2026-12-14T19:59:00+09:00"
+   },
+   {
+    "id": "start-2026-12-06T110000+0900",
+    "label": "招募 · 开始",
+    "kind": "start",
+    "when": "2026-12-06T11:00:00+09:00"
+   },
+   {
+    "id": "end-2026-12-16T105900+0900",
+    "label": "招募 · 截止",
+    "kind": "end",
+    "when": "2026-12-16T10:59:00+09:00"
+   }
+  ],
+  "outfits": [
+   "策士な博士とメロメロパーティー",
+   "ほろ酔い娘とドキドキパーティー"
+  ]
+ },
+ {
+  "id": "game-news-dori-66224",
+  "game": "dori",
+  "topic": "活动",
+  "title": "童心跃动的 Twinkle Night",
+  "date": "2026-11-25",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/66224",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/66224.png?t=1795586256",
+  "desc": "四张圣诞主题卡同步登场。公告另含泡泡对战的更新内容。",
+  "nodes": [
+   {
+    "id": "start-2026-11-26T120000+0900",
+    "label": "活动 · 开始",
+    "kind": "start",
+    "when": "2026-11-26T12:00:00+09:00"
+   },
+   {
+    "id": "end-2026-12-04T195900+0900",
+    "label": "活动 · 截止",
+    "kind": "end",
+    "when": "2026-12-04T19:59:00+09:00"
+   },
+   {
+    "id": "start-2026-11-26T110000+0900",
+    "label": "招募 · 开始",
+    "kind": "start",
+    "when": "2026-11-26T11:00:00+09:00"
+   },
+   {
+    "id": "end-2026-12-06T105900+0900",
+    "label": "招募 · 截止",
+    "kind": "end",
+    "when": "2026-12-06T10:59:00+09:00"
+   }
+  ],
+  "outfits": [
+   "キャンドルライトに誘われて",
+   "Sweet Snow INAvitation",
+   "輝きのプリンセスシンフォニー",
+   "エリートサンタがやってきた！"
+  ]
+ },
+ {
+  "id": "game-news-dori-65965",
+  "game": "dori",
+  "topic": "更新",
+  "title": "《HoloLive Dreams》荣获“Google Play 2026年度最佳游戏”称号！",
+  "date": "2026-11-18",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/65965",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/65965.png?t=1794993986",
+  "desc": "『ホロライブドリームス』が「Google Play ベスト オブ 2026」ベストゲームを受賞！",
+  "nodes": []
+ },
+ {
+  "id": "game-news-dori-65802",
+  "game": "dori",
+  "topic": "活动",
+  "title": "踏着秋风去散步♪",
+  "date": "2026-11-15",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/65802",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/65802.png?t=1794732925",
+  "desc": "五名成员换上秋季便装，招募与活动各自有截止时间。",
+  "nodes": [
+   {
+    "id": "start-2026-11-14T200000+0900",
+    "label": "活动 · 开始",
+    "kind": "start",
+    "when": "2026-11-14T20:00:00+09:00"
+   },
+   {
+    "id": "end-2026-11-24T195900+0900",
+    "label": "活动 · 截止",
+    "kind": "end",
+    "when": "2026-11-24T19:59:00+09:00"
+   },
+   {
+    "id": "start-2026-11-14T110000+0900",
+    "label": "招募 · 开始",
+    "kind": "start",
+    "when": "2026-11-14T11:00:00+09:00"
+   },
+   {
+    "id": "end-2026-11-26T105900+0900",
+    "label": "招募 · 截止",
+    "kind": "end",
+    "when": "2026-11-26T10:59:00+09:00"
+   }
+  ],
+  "outfits": [
+   "この手に希望を実らせて♪",
+   "風薫る♪銀杏並木のその先へ",
+   "ビタミンカラーの落ち葉シャワー",
+   "ご機嫌ステップでおめかし散歩",
+   "高性能なボクと紅葉デート"
+  ]
+ },
+ {
+  "id": "game-news-dori-65414",
+  "game": "dori",
+  "topic": "活动",
+  "title": "秋夜漫漫，同一屋檐下",
+  "date": "2026-11-06",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/65414",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/65414.png?t=1793932497",
+  "desc": "印尼组一期生的睡衣主题活动。",
+  "nodes": [
+   {
+    "id": "start-2026-11-06T120000+0900",
+    "label": "活动 · 开始",
+    "kind": "start",
+    "when": "2026-11-06T12:00:00+09:00"
+   },
+   {
+    "id": "end-2026-11-12T195900+0900",
+    "label": "活动 · 截止",
+    "kind": "end",
+    "when": "2026-11-12T19:59:00+09:00"
+   },
+   {
+    "id": "start-2026-11-06T110000+0900",
+    "label": "招募 · 开始",
+    "kind": "start",
+    "when": "2026-11-06T11:00:00+09:00"
+   },
+   {
+    "id": "end-2026-11-14T105900+0900",
+    "label": "招募 · 截止",
+    "kind": "end",
+    "when": "2026-11-14T10:59:00+09:00"
+   }
+  ],
+  "outfits": [
+   "陽だまりぽかぽかスマイル",
+   "星瞬く夜、ゆったりバスタイム",
+   "うとうと気分で身支度を"
+  ]
+ },
+ {
+  "id": "game-news-dori-65016",
+  "game": "dori",
+  "topic": "活动",
+  "title": "我们的 Halloween Fever！",
+  "date": "2026-10-28",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/65016",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/65016.png?t=1793182841",
+  "desc": "万圣节主题活动。下方列出活动及本期新衣装招募，额外福利见原文。",
+  "nodes": [
+   {
+    "id": "start-2026-10-29T120000+0900",
+    "label": "活动 · 开始",
+    "kind": "start",
+    "when": "2026-10-29T12:00:00+09:00"
+   },
+   {
+    "id": "end-2026-11-04T195900+0900",
+    "label": "活动 · 截止",
+    "kind": "end",
+    "when": "2026-11-04T19:59:00+09:00"
+   },
+   {
+    "id": "start-2026-10-29T110000+0900",
+    "label": "招募 · 开始",
+    "kind": "start",
+    "when": "2026-10-29T11:00:00+09:00"
+   },
+   {
+    "id": "end-2026-11-06T105900+0900",
+    "label": "招募 · 截止",
+    "kind": "end",
+    "when": "2026-11-06T10:59:00+09:00"
+   }
+  ],
+  "outfits": [
+   "今宵開幕！あやかしダンシング",
+   "高貴なるヴァンパイアの嗜み",
+   "魅惑のMagic Potion",
+   "気まぐれガールのドキドキ診療室",
+   "おてんば狼のあま～いTrick"
+  ]
+ },
+ {
+  "id": "game-news-dori-64568",
+  "game": "dori",
+  "topic": "活动",
+  "title": "洒满阳光的海滨穿搭",
+  "date": "2026-10-19",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/64568",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/64568.jpg?t=1792376909",
+  "desc": "海滨主题活动，四位成员推出新衣装。",
+  "nodes": [
+   {
+    "id": "start-2026-10-19T200000+0900",
+    "label": "活动 · 开始",
+    "kind": "start",
+    "when": "2026-10-19T20:00:00+09:00"
+   },
+   {
+    "id": "end-2026-10-27T195900+0900",
+    "label": "活动 · 截止",
+    "kind": "end",
+    "when": "2026-10-27T19:59:00+09:00"
+   },
+   {
+    "id": "start-2026-10-19T110000+0900",
+    "label": "招募 · 开始",
+    "kind": "start",
+    "when": "2026-10-19T11:00:00+09:00"
+   },
+   {
+    "id": "end-2026-10-29T105900+0900",
+    "label": "招募 · 截止",
+    "kind": "end",
+    "when": "2026-10-29T10:59:00+09:00"
+   }
+  ],
+  "outfits": [
+   "笑顔輝くSand castle",
+   "木陰で紡ぐShiny Memory",
+   "一心不乱のちゅるタイム",
+   "ゆらゆら過ごす木陰のバカンス"
+  ]
+ },
+ {
+  "id": "game-news-dori-64062",
+  "game": "dori",
+  "topic": "活动",
+  "title": "不肯让步的海上追逐",
+  "date": "2026-10-07",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/64062",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/64062.png?t=1791339897",
+  "desc": "以海上挑战为主题，新增三张角色卡。",
+  "nodes": [
+   {
+    "id": "start-2026-10-07T120000+0900",
+    "label": "活动 · 开始",
+    "kind": "start",
+    "when": "2026-10-07T12:00:00+09:00"
+   },
+   {
+    "id": "end-2026-10-13T195900+0900",
+    "label": "活动 · 截止",
+    "kind": "end",
+    "when": "2026-10-13T19:59:00+09:00"
+   },
+   {
+    "id": "start-2026-10-07T110000+0900",
+    "label": "招募 · 开始",
+    "kind": "start",
+    "when": "2026-10-07T11:00:00+09:00"
+   },
+   {
+    "id": "end-2026-10-19T105900+0900",
+    "label": "招募 · 截止",
+    "kind": "end",
+    "when": "2026-10-19T10:59:00+09:00"
+   }
+  ],
+  "outfits": [
+   "夏夜を彩るBrilliant Smile",
+   "幸せ分け合うMeat For You",
+   "火照りを鎮める癒しの一口"
+  ]
+ },
+ {
+  "id": "game-news-dori-63806",
+  "game": "dori",
+  "topic": "更新",
+  "title": "『Holo Dori』新区域“苏打泻湖”追加",
+  "date": "2026-09-29",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/63806",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/63806.png?t=1790660744",
+  "desc": "『ホロライブドリームス』新エリア「ソーダポップラグーン」追加",
+  "nodes": [],
+  "outfits": [
+   "これがボクのイチオシ！",
+   "波間に揺れるBody ＆ Soul",
+   "振り向きざまのaventure",
+   "お宝独占♡ウォーターキャノン"
+  ]
+ },
+ {
+  "id": "game-news-dori-63718",
+  "game": "dori",
+  "topic": "更新",
+  "title": "《Hololive Dreams》新区域“苏打泻湖”在9月29日（周二）的最新更新中被添加！",
+  "date": "2026-09-26",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/63718",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/63718.jpg?t=1790353713",
+  "desc": "『hololive Dreams』新エリア「ソーダポップラグーン」が9月29日(火)の最新アップデートで追加！",
+  "nodes": [],
+  "outfits": [
+   "これがボクのイチオシ！",
+   "波間に揺れるBody ＆ Soul",
+   "振り向きざまのaventure",
+   "お宝独占♡ウォーターキャノン"
+  ]
+ },
+ {
+  "id": "game-news-dori-62979",
+  "game": "dori",
+  "topic": "活动",
+  "title": "天真的两人，守望的目光",
+  "date": "2026-09-08",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/62979",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/62979.png?t=1788850841",
+  "desc": "鹰岭琉依、芙哇哇与摸抠抠的泳装主题活动。",
+  "nodes": [
+   {
+    "id": "start-2026-09-08T120000+0900",
+    "label": "活动 · 开始",
+    "kind": "start",
+    "when": "2026-09-08T12:00:00+09:00"
+   },
+   {
+    "id": "end-2026-09-17T195900+0900",
+    "label": "活动 · 截止",
+    "kind": "end",
+    "when": "2026-09-17T19:59:00+09:00"
+   },
+   {
+    "id": "start-2026-09-08T110000+0900",
+    "label": "招募 · 开始",
+    "kind": "start",
+    "when": "2026-09-08T11:00:00+09:00"
+   },
+   {
+    "id": "end-2026-09-19T105900+0900",
+    "label": "招募 · 截止",
+    "kind": "end",
+    "when": "2026-09-19T10:59:00+09:00"
+   }
+  ],
+  "outfits": [
+   "モココのBreezy Summer",
+   "フワワのFlowing Summer",
+   "波音に安らぐ、しごでき幹部"
+  ]
+ },
+ {
+  "id": "game-news-dori-62603",
+  "game": "dori",
+  "topic": "活动",
+  "title": "无人岛大作战！盛夏生存记",
+  "date": "2026-08-31",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/62603",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/62603.png?t=1788139660",
+  "desc": "GAMERS 四名成员的夏日活动。",
+  "nodes": [
+   {
+    "id": "start-2026-08-29T120000+0900",
+    "label": "活动 · 开始",
+    "kind": "start",
+    "when": "2026-08-29T12:00:00+09:00"
+   },
+   {
+    "id": "end-2026-09-06T195900+0900",
+    "label": "活动 · 截止",
+    "kind": "end",
+    "when": "2026-09-06T19:59:00+09:00"
+   },
+   {
+    "id": "start-2026-08-29T110000+0900",
+    "label": "招募 · 开始",
+    "kind": "start",
+    "when": "2026-08-29T11:00:00+09:00"
+   },
+   {
+    "id": "end-2026-09-08T105900+0900",
+    "label": "招募 · 截止",
+    "kind": "end",
+    "when": "2026-09-08T10:59:00+09:00"
+   }
+  ],
+  "outfits": [
+   "密林を舞うワイルドサマー！",
+   "パラソル下のリバティキャット",
+   "夏にまどろむWolf Heart",
+   "渚で魅せるtwinkle"
+  ]
+ },
+ {
+  "id": "game-news-dori-61586",
+  "game": "dori",
+  "topic": "活动",
+  "title": "同步的夏日火花",
+  "date": "2026-08-17",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/61586",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/61586.png?t=1786962390",
+  "desc": "樱巫女与星街彗星的夏日活动。",
+  "nodes": [
+   {
+    "id": "start-2026-08-07T120000+0900",
+    "label": "活动 · 开始",
+    "kind": "start",
+    "when": "2026-08-07T12:00:00+09:00"
+   },
+   {
+    "id": "end-2026-08-15T195900+0900",
+    "label": "活动 · 截止",
+    "kind": "end",
+    "when": "2026-08-15T19:59:00+09:00"
+   },
+   {
+    "id": "start-2026-08-07T110000+0900",
+    "label": "招募 · 开始",
+    "kind": "start",
+    "when": "2026-08-07T11:00:00+09:00"
+   },
+   {
+    "id": "end-2026-08-17T105900+0900",
+    "label": "招募 · 截止",
+    "kind": "end",
+    "when": "2026-08-17T10:59:00+09:00"
+   }
+  ],
+  "outfits": [
+   "夏に一閃！水鉄砲のアルペジオ",
+   "ビーチで弾ける、光彩ショット！"
+  ]
+ },
+ {
+  "id": "game-news-dori-61096",
+  "game": "dori",
+  "topic": "活动",
+  "title": "你好！崭新的夏天",
+  "date": "2026-07-28",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/61096",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/61096.png?t=1785204188",
+  "desc": "首场夏日活动，五位成员换上泳装。",
+  "nodes": [
+   {
+    "id": "start-2026-07-28T120000+0900",
+    "label": "活动 · 开始",
+    "kind": "start",
+    "when": "2026-07-28T12:00:00+09:00"
+   },
+   {
+    "id": "end-2026-08-05T195900+0900",
+    "label": "活动 · 截止",
+    "kind": "end",
+    "when": "2026-08-05T19:59:00+09:00"
+   },
+   {
+    "id": "start-2026-07-28T110000+0900",
+    "label": "招募 · 开始",
+    "kind": "start",
+    "when": "2026-07-28T11:00:00+09:00"
+   },
+   {
+    "id": "end-2026-08-07T105900+0900",
+    "label": "招募 · 截止",
+    "kind": "end",
+    "when": "2026-08-07T10:59:00+09:00"
+   }
+  ],
+  "outfits": [
+   "潮風にのせる、笑顔のハーモニー",
+   "真夏のもふもふフロートタイム",
+   "波まとうゆるふわKnight",
+   "sparks sunset",
+   "Energeticスプラッシュ！"
+  ]
+ },
+ {
+  "id": "game-news-dori-51922",
+  "game": "dori",
+  "topic": "更新",
+  "title": "《HoloLive Dreams》游戏说明及官方发布信息汇总！收录了超过150首“HoloLive”音乐作品的官方节奏游戏！",
+  "date": "2026-07-23",
+  "source": "GameWith",
+  "url": "https://gamewith.jp/gamedb/15524/articles/51922",
+  "cover": "https://img.gamewith.jp/article/thumbnail/gamearticle/15524/rectangle/51922.png?t=1784775867",
+  "desc": "『hololive Dreams』のゲーム概要や公式発表の情報まとめ！「ホロライブ」の楽曲を150曲以上収録した公式リズムゲーム！",
+  "nodes": []
+ },
+ {
+  "id": "game-news-mahjong-zpufxpukaq",
+  "game": "mahjong",
+  "topic": "更新",
+  "title": "正式开服公告",
+  "date": "2026-11-25",
+  "source": "Holo 麻将官网",
+  "url": "https://www.holo-jong.com/information/important/zpufxpukaq/",
+  "cover": "",
+  "desc": "サービス開始のお知らせ",
+  "nodes": []
+ },
+ {
+  "id": "game-news-mahjong-ujjxqxwnol",
+  "game": "mahjong",
+  "topic": "更新",
+  "title": "关于浏览器版发布延期的通知",
+  "date": "2026-11-24",
+  "source": "Holo 麻将官网",
+  "url": "https://www.holo-jong.com/information/important/ujjxqxwnol/",
+  "cover": "",
+  "desc": "ブラウザ版リリース延期のお知らせ",
+  "nodes": []
+ },
+ {
+  "id": "game-news-mahjong-oy5gsqfa5q",
+  "game": "mahjong",
+  "topic": "活动",
+  "title": "［预告］“ReGLOSS×卡拉OK的铁人”合作联动活动决定举办！",
+  "date": "2026-11-12",
+  "source": "Holo 麻将官网",
+  "url": "https://www.holo-jong.com/information/news/oy5gsqfa5q/",
+  "cover": "",
+  "desc": "［予告］「ReGLOSS×カラオケの鉄人」コラボ連動キャンペーン開催決定！",
+  "nodes": []
+ },
+ {
+  "id": "game-news-mahjong-dygax2wfth",
+  "game": "mahjong",
+  "topic": "活动",
+  "title": "在电子竞技设施中决定举办先行试玩会！",
+  "date": "2026-11-04",
+  "source": "Holo 麻将官网",
+  "url": "https://www.holo-jong.com/information/news/dygax2wfth/",
+  "cover": "",
+  "desc": "eスポーツ施設にて先行試遊会の開催決定！",
+  "nodes": []
+ },
+ {
+  "id": "game-news-mahjong-hu1lgjzxjj",
+  "game": "mahjong",
+  "topic": "更新",
+  "title": "关于预注册开始的通知",
+  "date": "2026-10-09",
+  "source": "Holo 麻将官网",
+  "url": "https://www.holo-jong.com/information/important/hu1lgjzxjj/",
+  "cover": "",
+  "desc": "事前登録開始のお知らせ",
+  "nodes": []
+ },
+ {
+  "id": "game-news-mahjong-kx0v9wdsrf",
+  "game": "mahjong",
+  "topic": "更新",
+  "title": "参演成员名单与角色使用说明",
+  "date": "2026-10-09",
+  "source": "Holo 麻将官网",
+  "url": "https://www.holo-jong.com/information/important/kx0v9wdsrf/",
+  "cover": "",
+  "desc": "タレントの取り扱いおよび参加タレントに関するお知らせ",
+  "nodes": []
+ },
+ {
+  "id": "game-indie-5040220",
+  "game": "indie",
+  "topic": "发售",
+  "title": "HoloCozy",
+  "source": "CCMC",
+  "date": "2026-11-13",
+  "url": "https://store.steampowered.com/app/5040220/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5040220/6f566ab680febc370baa10d83ec31b27899757ef/header.jpg?t=1794538014",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-11-13"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4808150",
+  "game": "indie",
+  "topic": "发售",
+  "title": "ReGLOSS: CROSS",
+  "source": "CCMC",
+  "date": "2026-10-15",
+  "url": "https://store.steampowered.com/app/4808150/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4808150/dcee34d0527558a9929868c1a5ad8ff666703a15/header.jpg?t=1792032878",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-10-15"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4486180",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Ollie Ninja Slash",
+  "source": "CCMC",
+  "date": "2026-09-18",
+  "url": "https://store.steampowered.com/app/4486180/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4486180/a0c0f06fbe0b55538a5621f51e751b7e307f40c2/header.jpg?t=1789699783",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-09-18"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-5052250",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Suba Pogo",
+  "source": "CCMC",
+  "date": "2026-09-14",
+  "url": "https://store.steampowered.com/app/5052250/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5052250/309367f9b07663706268179d1c366dbc040b82e6/header.jpg?t=1789354461",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-09-14"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4563070",
+  "game": "indie",
+  "topic": "发售",
+  "title": "デコって！ホロライブ シールバトル",
+  "source": "CCMC",
+  "date": "2026-09-03",
+  "url": "https://store.steampowered.com/app/4563070/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4563070/3739baf370bf83e3dc17adc2d4867ffcc3b83fba/header.jpg?t=1788403829",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-09-03"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3984450",
+  "game": "indie",
+  "topic": "发售",
+  "title": "HoloStrike! · ホロすと！",
+  "source": "CCMC",
+  "date": "",
+  "url": "https://store.steampowered.com/app/3984450/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3984450/3183ae50d1e3ae8b8c15c037538ede8613b5f537/header.jpg?t=1793698703",
+  "desc": "",
+  "nodes": []
+ },
+ {
+  "id": "game-indie-4252960",
+  "game": "indie",
+  "topic": "发售",
+  "title": "HoloTrials: Case Covered",
+  "source": "CCMC",
+  "date": "2026-09-10",
+  "url": "https://store.steampowered.com/app/4252960/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4252960/5e9a0f2d4bf22d2f85dc043722e64e9b5df2ed41/header.jpg?t=1789008714",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-09-10"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4449390",
+  "game": "indie",
+  "topic": "发售",
+  "title": "HoRoyal 〜Hololive Battle Royal〜",
+  "source": "CCMC",
+  "date": "2026-05-21",
+  "url": "https://store.steampowered.com/app/4449390/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4449390/771d7b1b58f6fc45d9de43231a5e625b6fc193ce/header.jpg?t=1781692934",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-05-21"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4434670",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Chattini Jetpack Project: A Hololive Fan Game",
+  "source": "CCMC",
+  "date": "",
+  "url": "https://store.steampowered.com/app/4434670/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4434670/d094641b51c91d6a014ea77a45ad2d6de462b5d2/header.jpg?t=1797329915",
+  "desc": "",
+  "nodes": []
+ },
+ {
+  "id": "game-indie-4511570",
+  "game": "indie",
+  "topic": "发售",
+  "title": "HOLO-KINGDOM",
+  "source": "CCMC",
+  "date": "",
+  "url": "https://store.steampowered.com/app/4511570/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4511570/21225df003b3d0379f62bf4e584f28c487c08b55/header.jpg?t=1776134885",
+  "desc": "",
+  "nodes": []
+ },
+ {
+  "id": "game-indie-4390570",
+  "game": "indie",
+  "topic": "发售",
+  "title": "HoloExpo20XX",
+  "source": "CCMC",
+  "date": "2026-05-12",
+  "url": "https://store.steampowered.com/app/4390570/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4390570/6013e9d2930537b7603523246c568092cf9c1e9e/header.jpg?t=1783233630",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-05-12"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4536040",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Holo Hockey",
+  "source": "CCMC",
+  "date": "2026-05-14",
+  "url": "https://store.steampowered.com/app/4536040/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4536040/92094a40fc94fdf06abe220a2b0cc8ce7785666a/header.jpg?t=1778727080",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-05-14"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4403340",
+  "game": "indie",
+  "topic": "发售",
+  "title": "んなたんのピクセルプリンセス",
+  "source": "CCMC",
+  "date": "2026-05-28",
+  "url": "https://store.steampowered.com/app/4403340/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4403340/80a706baaa13bb5949f03ac03809063107f655d9/header.jpg?t=1779936637",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-05-28"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4434680",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Welcome to Elite Cafe",
+  "source": "CCMC",
+  "date": "2026-05-18",
+  "url": "https://store.steampowered.com/app/4434680/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4434680/24da8d0bf84135292f0c4457ede358f22ca74230/header.jpg?t=1779073220",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-05-18"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4521010",
+  "game": "indie",
+  "topic": "发售",
+  "title": "萌えろ!!ホロ野球",
+  "source": "CCMC",
+  "date": "2026-04-17",
+  "url": "https://store.steampowered.com/app/4521010/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4521010/5b5e4b281c975188918e42548aeee6986078b285/header.jpg?t=1777022774",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-04-17"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4184080",
+  "game": "indie",
+  "topic": "发售",
+  "title": "KING of HOLO",
+  "source": "CCMC",
+  "date": "2026-04-16",
+  "url": "https://store.steampowered.com/app/4184080/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4184080/5c8c5d89bdd8816961cbbed5ec3aa3da7dcced01/header.jpg?t=1776913293",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-04-16"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4195460",
+  "game": "indie",
+  "topic": "发售",
+  "title": "HoloType: Treasure Zombie Island",
+  "source": "CCMC",
+  "date": "2026-02-05",
+  "url": "https://store.steampowered.com/app/4195460/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4195460/89db382da5470a091d27cf70ce434745ef1851ac/header.jpg?t=1782290173",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-02-05"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4184020",
+  "game": "indie",
+  "topic": "发售",
+  "title": "An Automaton's Journey",
+  "source": "CCMC",
+  "date": "2026-06-04",
+  "url": "https://store.steampowered.com/app/4184020/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4184020/8886c1712486f17386087813d33e9b0d212f78ba/header.jpg?t=1780544973",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-06-04"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4215730",
+  "game": "indie",
+  "topic": "发售",
+  "title": "ホロダンジョン 博衣こよりとホロウライブ in ホンシャタワー",
+  "source": "CCMC",
+  "date": "",
+  "url": "https://store.steampowered.com/app/4215730/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4215730/97d1a3d66156e8bf4e4b5009d08eb027c4be1230/header.jpg?t=1785402108",
+  "desc": "",
+  "nodes": []
+ },
+ {
+  "id": "game-indie-2054520",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Gawr Gura: Quest for Bread",
+  "source": "CCMC",
+  "date": "2026-08-27",
+  "url": "https://store.steampowered.com/app/2054520/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2054520/5f183855ec8c2a47dbed42be54615c58fc1e6744/header.jpg?t=1787961592",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-08-27"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4080610",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Holo魂～素材王大奖赛～",
+  "source": "CCMC",
+  "date": "2025-12-25",
+  "url": "https://store.steampowered.com/app/4080610/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4080610/fd5a2a75a2d19a267db40f36e523bd2b418867c1/header_schinese.jpg?t=1766588123",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-12-25"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4053520",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Holo vs Robo",
+  "source": "CCMC",
+  "date": "2026-01-19",
+  "url": "https://store.steampowered.com/app/4053520/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4053520/3e2362748b23cad691f5409c886d22a3a8f170dd/header.jpg?t=1769075193",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-01-19"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-4003770",
+  "game": "indie",
+  "topic": "发售",
+  "title": "ホロライブファンタジーバトル",
+  "source": "CCMC",
+  "date": "2026-08-07",
+  "url": "https://store.steampowered.com/app/4003770/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4003770/a6d6899aec90523bc04f48c34f7bd2435ab7a9df/header.jpg?t=1787633783",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-08-07"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3923440",
+  "game": "indie",
+  "topic": "发售",
+  "title": "HoloCafe",
+  "source": "CCMC",
+  "date": "2025-11-21",
+  "url": "https://store.steampowered.com/app/3923440/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3923440/dfee6e00e37e22a4690a4b3f194e24446b13a0a4/header.jpg?t=1763693283",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-11-21"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3937040",
+  "game": "indie",
+  "topic": "发售",
+  "title": "HoloSeeker",
+  "source": "CCMC",
+  "date": "2025-11-10",
+  "url": "https://store.steampowered.com/app/3937040/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3937040/7ed10dfbc9b8e0c18c7f5635063c9b2857244a37/header.jpg?t=1773587776",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-11-10"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3691000",
+  "game": "indie",
+  "topic": "发售",
+  "title": "ホロガード",
+  "source": "CCMC",
+  "date": "2026-01-08",
+  "url": "https://store.steampowered.com/app/3691000/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3691000/8ab9fb4c91acf7226412482ed3b63deba0cc4fd2/header.jpg?t=1767870463",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2026-01-08"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-2971290",
+  "game": "indie",
+  "topic": "发售",
+  "title": "はねホロ！",
+  "source": "CCMC",
+  "date": "2025-12-12",
+  "url": "https://store.steampowered.com/app/2971290/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2971290/95b03199db9dd18f4c93c2b7f92922bd17b8caa7/header.jpg?t=1793152592",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-12-12"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3831350",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Kaelaverse: Pemascape",
+  "source": "CCMC",
+  "date": "2025-08-30",
+  "url": "https://store.steampowered.com/app/3831350/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3831350/7c26c23ff095e07e038e84d62c2f9f4c2736e80b/header.jpg?t=1756565579",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-08-30"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3923980",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Holo ADV: SakuraSingularity.exe",
+  "source": "CCMC",
+  "date": "2025-12-03",
+  "url": "https://store.steampowered.com/app/3923980/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3923980/bad40bea7307ce064eb03b2f5a559fab933c0fd8/header.jpg?t=1766587015",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-12-03"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3637180",
+  "game": "indie",
+  "topic": "发售",
+  "title": "GuraQuest",
+  "source": "CCMC",
+  "date": "2025-08-14",
+  "url": "https://store.steampowered.com/app/3637180/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3637180/be91e2ff02766ac08ccef235343350d517d954c6/header.jpg?t=1755140153",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-08-14"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3904810",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Holo Hidden: 找出粉丝！",
+  "source": "CCMC",
+  "date": "2025-08-29",
+  "url": "https://store.steampowered.com/app/3904810/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3904810/0c40699ea0482ba81d2323d03be1173b6b1e0f17/header_schinese.jpg?t=1758876710",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-08-29"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3856280",
+  "game": "indie",
+  "topic": "发售",
+  "title": "holoVillage: Our Cozy Days",
+  "source": "CCMC",
+  "date": "",
+  "url": "https://store.steampowered.com/app/3856280/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3856280/baf61a6bc0fb00823ac02c036c76f1c2e51e0d82/header.jpg?t=1792231521",
+  "desc": "",
+  "nodes": []
+ },
+ {
+  "id": "game-indie-3511130",
+  "game": "indie",
+  "topic": "发售",
+  "title": "hololive 滚滚山",
+  "source": "CCMC",
+  "date": "2025-07-24",
+  "url": "https://store.steampowered.com/app/3511130/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3511130/adcdbd37884d447fb45fdbaa0761f0ee7b521899/header.jpg?t=1782289654",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-07-24"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3732150",
+  "game": "indie",
+  "topic": "发售",
+  "title": "沁音的 Home \"WAN!\" Derby",
+  "source": "CCMC",
+  "date": "2025-07-11",
+  "url": "https://store.steampowered.com/app/3732150/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3732150/9f51ed6917dc4e4f903e40db269094d6c514f9b5/header_schinese.jpg?t=1786511917",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-07-11"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3543350",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Holoidle",
+  "source": "CCMC",
+  "date": "2025-06-06",
+  "url": "https://store.steampowered.com/app/3543350/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3543350/4c42b086e951bad8d58833e76232ab3e8a26704e/header.jpg?t=1772678075",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-06-06"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3668950",
+  "game": "indie",
+  "topic": "发售",
+  "title": "スターそらイトファンタジー　～空へ届く魔法～",
+  "source": "CCMC",
+  "date": "2025-05-30",
+  "url": "https://store.steampowered.com/app/3668950/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3668950/717ca60d8208bd54fa62c2fcd972fd33193235f8/header.jpg?t=1789721949",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-05-30"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3362870",
+  "game": "indie",
+  "topic": "发售",
+  "title": "SIMPWALK",
+  "source": "CCMC",
+  "date": "2025-04-06",
+  "url": "https://store.steampowered.com/app/3362870/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3362870/header.jpg?t=1743907699",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-04-06"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3428800",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Bibbidiba fan game",
+  "source": "CCMC",
+  "date": "2025-03-22",
+  "url": "https://store.steampowered.com/app/3428800/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3428800/header.jpg?t=1742611843",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-03-22"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3446980",
+  "game": "indie",
+  "topic": "发售",
+  "title": "holoReversi",
+  "source": "CCMC",
+  "date": "2025-06-26",
+  "url": "https://store.steampowered.com/app/3446980/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3446980/5330b5fe73a3270f2730a8401c402ee9f99adb5e/header.jpg?t=1758178915",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-06-26"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3324320",
+  "game": "indie",
+  "topic": "发售",
+  "title": "MYRIAD DEATH",
+  "source": "CCMC",
+  "date": "2025-03-25",
+  "url": "https://store.steampowered.com/app/3324320/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3324320/header.jpg?t=1764412946",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-03-25"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3453540",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Jurard Run",
+  "source": "CCMC",
+  "date": "2025-02-07",
+  "url": "https://store.steampowered.com/app/3453540/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3453540/header.jpg?t=1738907820",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-02-07"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3389760",
+  "game": "indie",
+  "topic": "发售",
+  "title": "HoloRun",
+  "source": "CCMC",
+  "date": "2025-02-23",
+  "url": "https://store.steampowered.com/app/3389760/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3389760/header.jpg?t=1740279234",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-02-23"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3373960",
+  "game": "indie",
+  "topic": "发售",
+  "title": "holo8",
+  "source": "CCMC",
+  "date": "2025-02-13",
+  "url": "https://store.steampowered.com/app/3373960/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3373960/header.jpg?t=1742974116",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-02-13"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3081840",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Chrono Gear: Warden of Time",
+  "source": "CCMC",
+  "date": "2025-09-12",
+  "url": "https://store.steampowered.com/app/3081840/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3081840/b98eec081f9c4a6c1a8c89ea677a806204230711/header.jpg?t=1783198446",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-09-12"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-2899450",
+  "game": "indie",
+  "topic": "发售",
+  "title": "HOLOSAGA: Invasion of the HoloX",
+  "source": "CCMC",
+  "date": "2025-01-16",
+  "url": "https://store.steampowered.com/app/2899450/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2899450/header.jpg?t=1737907416",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-01-16"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3275470",
+  "game": "indie",
+  "topic": "发售",
+  "title": "じゃんつの -Janken Horn-",
+  "source": "CCMC",
+  "date": "2025-01-14",
+  "url": "https://store.steampowered.com/app/3275470/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3275470/header.jpg?t=1736939092",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2025-01-14"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3081830",
+  "game": "indie",
+  "topic": "发售",
+  "title": "FLARE NUINUI QUEST",
+  "source": "CCMC",
+  "date": "2024-10-24",
+  "url": "https://store.steampowered.com/app/3081830/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3081830/header.jpg?t=1769301913",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2024-10-24"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3143970",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Protostar Twilight",
+  "source": "CCMC",
+  "date": "2024-10-17",
+  "url": "https://store.steampowered.com/app/3143970/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3143970/header.jpg?t=1729133409",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2024-10-17"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3143980",
+  "game": "indie",
+  "topic": "发售",
+  "title": "The Adventure of Ninomae Ina'nis",
+  "source": "CCMC",
+  "date": "2024-09-12",
+  "url": "https://store.steampowered.com/app/3143980/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3143980/header.jpg?t=1769829153",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2024-09-12"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3155810",
+  "game": "indie",
+  "topic": "发售",
+  "title": "ホロポップ",
+  "source": "CCMC",
+  "date": "2024-09-05",
+  "url": "https://store.steampowered.com/app/3155810/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3155810/header.jpg?t=1733411057",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2024-09-05"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-3040560",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Elite Exorcist Miko",
+  "source": "CCMC",
+  "date": "",
+  "url": "https://store.steampowered.com/app/3040560/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3040560/6d4c9bae361990c92aafa342359b25d954904db7/header.jpg?t=1779809435",
+  "desc": "",
+  "nodes": []
+ },
+ {
+  "id": "game-indie-2972990",
+  "game": "indie",
+  "topic": "发售",
+  "title": "hololive 宝藏山",
+  "source": "CCMC",
+  "date": "2024-08-01",
+  "url": "https://store.steampowered.com/app/2972990/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2972990/header.jpg?t=1782289167",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2024-08-01"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-2679690",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Age of Advent",
+  "source": "CCMC",
+  "date": "2024-07-05",
+  "url": "https://store.steampowered.com/app/2679690/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2679690/header.jpg?t=1722376159",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2024-07-05"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-2996280",
+  "game": "indie",
+  "topic": "发售",
+  "title": "デュエホロ (DUEHOLO)",
+  "source": "CCMC",
+  "date": "2024-06-28",
+  "url": "https://store.steampowered.com/app/2996280/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2996280/header.jpg?t=1721708142",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2024-06-28"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-2971440",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Miko Sniper",
+  "source": "CCMC",
+  "date": "2024-06-07",
+  "url": "https://store.steampowered.com/app/2971440/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2971440/header.jpg?t=1721708724",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2024-06-07"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-2877240",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Miko in Maguma",
+  "source": "CCMC",
+  "date": "2024-04-26",
+  "url": "https://store.steampowered.com/app/2877240/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2877240/header.jpg?t=1739577581",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2024-04-26"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-2825180",
+  "game": "indie",
+  "topic": "发售",
+  "title": "WOWOWOW KORONE BOX",
+  "source": "CCMC",
+  "date": "2024-04-12",
+  "url": "https://store.steampowered.com/app/2825180/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2825180/header.jpg?t=1724990912",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2024-04-12"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-2719150",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Holo X Break",
+  "source": "CCMC",
+  "date": "2024-03-29",
+  "url": "https://store.steampowered.com/app/2719150/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2719150/header.jpg?t=1721708266",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2024-03-29"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-1742020",
+  "game": "indie",
+  "topic": "发售",
+  "title": "Idol Showdown",
+  "source": "CCMC",
+  "date": "2023-05-06",
+  "url": "https://store.steampowered.com/app/1742020/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1742020/header.jpg?t=1782447738",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2023-05-06"
+   }
+  ]
+ },
+ {
+  "id": "game-indie-2647230",
+  "game": "indie",
+  "topic": "发售",
+  "title": "HoloParade",
+  "source": "CCMC",
+  "date": "2023-12-01",
+  "url": "https://store.steampowered.com/app/2647230/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2647230/header.jpg?t=1742723667",
+  "desc": "",
+  "nodes": [
+   {
+    "id": "release",
+    "kind": "start",
+    "label": "发售",
+    "when": "2023-12-01"
+   }
+  ]
+ },
+ {
+  "id": "game-ocg-jp-fbkingdom",
+  "game": "ocg",
+  "topic": "日版新品",
+  "title": "补充包 FBKINGDOM DELIGHT STARS",
+  "date": "",
+  "source": "OCG 日版",
+  "url": "https://hololive-official-cardgame.com/products/post/fbkingdom/",
+  "desc": "发售日待定",
+  "cover": "https://hololive-official-cardgame.com/wp-content/uploads/2026/10/thumb_fbkingdom_v2.jpg",
+  "nodes": [],
+  "checked": 0
+ },
+ {
+  "id": "game-ocg-jp-sd_hpd",
+  "game": "ocg",
+  "topic": "日版新品",
+  "title": "高性能预组 推卡 响咲莉欧娜／推卡 桃铃音音",
+  "date": "2027-02-12",
+  "source": "OCG 日版",
+  "url": "https://hololive-official-cardgame.com/products/post/sd_hpd/",
+  "desc": "",
+  "cover": "https://hololive-official-cardgame.com/wp-content/uploads/2026/11/thumb_sd_hpd.jpg",
+  "nodes": [
+   {
+    "id": "release",
+    "label": "发售",
+    "kind": "start",
+    "when": "2027-02-12"
+   }
+  ],
+  "checked": 0
+ },
+ {
+  "id": "game-ocg-jp-glory-echo",
+  "game": "ocg",
+  "topic": "日版新品",
+  "title": "补充包 グローリー・エコー",
+  "date": "2026-12-18",
+  "source": "OCG 日版",
+  "url": "https://hololive-official-cardgame.com/products/post/glory-echo/",
+  "desc": "",
+  "cover": "https://hololive-official-cardgame.com/wp-content/uploads/2026/09/img_pillow_glory-echo.png",
+  "nodes": [
+   {
+    "id": "release",
+    "label": "发售",
+    "kind": "start",
+    "when": "2026-12-18"
+   }
+  ],
+  "checked": 0
+ },
+ {
+  "id": "game-ocg-jp-sd_mela",
+  "game": "ocg",
+  "topic": "日版新品",
+  "title": "スタートデッキ アソビ★まわり隊！ 推卡 熱千めら",
+  "date": "2026-10-30",
+  "source": "OCG 日版",
+  "url": "https://hololive-official-cardgame.com/products/post/sd_mela/",
+  "desc": "",
+  "cover": "https://hololive-official-cardgame.com/wp-content/uploads/2026/10/thumb_hSD21.png",
+  "nodes": [
+   {
+    "id": "release",
+    "label": "发售",
+    "kind": "start",
+    "when": "2026-10-30"
+   }
+  ],
+  "checked": 0
+ },
+ {
+  "id": "game-ocg-jp-sd_kyoko",
+  "game": "ocg",
+  "topic": "日版新品",
+  "title": "スタートデッキ アソビ★まわり隊！ 推卡 百灯キョーコ",
+  "date": "2026-10-30",
+  "source": "OCG 日版",
+  "url": "https://hololive-official-cardgame.com/products/post/sd_kyoko/",
+  "desc": "",
+  "cover": "https://hololive-official-cardgame.com/wp-content/uploads/2026/10/thumb_hSD20.png",
+  "nodes": [
+   {
+    "id": "release",
+    "label": "发售",
+    "kind": "start",
+    "when": "2026-10-30"
+   }
+  ],
+  "checked": 0
+ },
+ {
+  "id": "game-ocg-jp-christmas-special-set-2026",
+  "game": "ocg",
+  "topic": "日版新品",
+  "title": "クリスマススペシャルセット2026",
+  "date": "2026-10-22",
+  "source": "OCG 日版",
+  "url": "https://hololive-official-cardgame.com/products/post/christmas-special-set-2026/",
+  "desc": "",
+  "cover": "https://hololive-official-cardgame.com/wp-content/uploads/2026/10/thumb_christmas-special-set-2026.jpg",
+  "nodes": [
+   {
+    "id": "release",
+    "label": "发售",
+    "kind": "start",
+    "when": "2026-10-22"
+   }
+  ],
+  "checked": 0
+ },
+ {
+  "id": "game-ocg-en-volume-voltex",
+  "game": "ocg",
+  "topic": "英文版新品",
+  "title": "补充包 – Volume Vortex",
+  "date": "2027-03-19",
+  "source": "OCG 英文版",
+  "url": "https://en.hololive-official-cardgame.com/products/post/volume-voltex/",
+  "desc": "",
+  "cover": "https://en.hololive-official-cardgame.com/wp-content/uploads/2026/10/img_volume-voltex_main.jpg",
+  "nodes": [
+   {
+    "id": "release",
+    "label": "发售",
+    "kind": "start",
+    "when": "2027-03-19"
+   }
+  ],
+  "checked": 0
+ },
+ {
+  "id": "game-ocg-en-starter-hsd19",
+  "game": "ocg",
+  "topic": "英文版新品",
+  "title": "直播起始牌组 – Oozora Subaru",
+  "date": "2026-10-23",
+  "source": "OCG 英文版",
+  "url": "https://en.hololive-official-cardgame.com/products/post/starter-hsd19/",
+  "desc": "",
+  "cover": "https://en.hololive-official-cardgame.com/wp-content/uploads/2026/09/hsd19_box_en.png",
+  "nodes": [
+   {
+    "id": "release",
+    "label": "发售",
+    "kind": "start",
+    "when": "2026-10-23"
+   }
+  ],
+  "checked": 0
+ },
+ {
+  "id": "game-ocg-en-starter-hsd18",
+  "game": "ocg",
+  "topic": "英文版新品",
+  "title": "直播起始牌组 – Mori Calliope",
+  "date": "2026-10-23",
+  "source": "OCG 英文版",
+  "url": "https://en.hololive-official-cardgame.com/products/post/starter-hsd18/",
+  "desc": "",
+  "cover": "https://en.hololive-official-cardgame.com/wp-content/uploads/2026/09/hsd18_box_en.png",
+  "nodes": [
+   {
+    "id": "release",
+    "label": "发售",
+    "kind": "start",
+    "when": "2026-10-23"
+   }
+  ],
+  "checked": 0
+ },
+ {
+  "id": "game-ocg-en-starter-hsd17",
+  "game": "ocg",
+  "topic": "英文版新品",
+  "title": "直播起始牌组 – Hoshimachi Suisei",
+  "date": "2026-10-23",
+  "source": "OCG 英文版",
+  "url": "https://en.hololive-official-cardgame.com/products/post/starter-hsd17/",
+  "desc": "",
+  "cover": "https://en.hololive-official-cardgame.com/wp-content/uploads/2026/09/hsd17_box_en.png",
+  "nodes": [
+   {
+    "id": "release",
+    "label": "发售",
+    "kind": "start",
+    "when": "2026-10-23"
+   }
+  ],
+  "checked": 0
+ },
+ {
+  "id": "game-ocg-en-starter-hsd16",
+  "game": "ocg",
+  "topic": "英文版新品",
+  "title": "直播起始牌组 – Sakura Miko",
+  "date": "2026-10-23",
+  "source": "OCG 英文版",
+  "url": "https://en.hololive-official-cardgame.com/products/post/starter-hsd16/",
+  "desc": "",
+  "cover": "https://en.hololive-official-cardgame.com/wp-content/uploads/2026/09/hsd16_box_en.png",
+  "nodes": [
+   {
+    "id": "release",
+    "label": "发售",
+    "kind": "start",
+    "when": "2026-10-23"
+   }
+  ],
+  "checked": 0
+ },
+ {
+  "id": "game-ocg-en-starter-hsd15",
+  "game": "ocg",
+  "topic": "英文版新品",
+  "title": "直播起始牌组 – Juufuutei Raden",
+  "date": "2026-10-23",
+  "source": "OCG 英文版",
+  "url": "https://en.hololive-official-cardgame.com/products/post/starter-hsd15/",
+  "desc": "",
+  "cover": "https://en.hololive-official-cardgame.com/wp-content/uploads/2026/09/hsd15_box_en.png",
+  "nodes": [
+   {
+    "id": "release",
+    "label": "发售",
+    "kind": "start",
+    "when": "2026-10-23"
+   }
+  ],
+  "checked": 0
+ },
+ {
+  "id": "game-dori-summer-08",
+  "game": "dori",
+  "topic": "活动",
+  "title": "极致夏日！是为我吗？",
+  "date": "2026-08-16",
+  "source": "Holo Dori 官方 X",
+  "url": "https://x.com/hololive_dreams/status/2088838162592243714",
+  "desc": "夏日个人章节，每两天轮换一位成员。以下只列已核实的招募与章节开放时间。",
+  "cover": "https://wiki.xygg.de/media/hololive/1/card-04003-5-uniq-0072-00_full.webp",
+  "outfits": [
+   "潮騒の記憶をたどって",
+   "ビーチに刺さるReaper's Spike",
+   "常夏のCrazy Dive",
+   "のんびり姫のおねだりビーチ",
+   "鬼神流・ぷかぷかリゾート"
+  ],
+  "nodes": [
+   {
+    "id": "banner",
+    "label": "招募 · 开始",
+    "kind": "start",
+    "when": "2026-08-17T11:00:00+09:00"
+   },
+   {
+    "id": "ch-0",
+    "label": "森美声 · 开放",
+    "kind": "start",
+    "when": "2026-08-17T20:00:00+09:00"
+   },
+   {
+    "id": "ch-1",
+    "label": "百鬼绫目 · 开放",
+    "kind": "start",
+    "when": "2026-08-19T20:00:00+09:00"
+   },
+   {
+    "id": "ch-2",
+    "label": "克蕾西·奥莉 · 开放",
+    "kind": "start",
+    "when": "2026-08-21T20:00:00+09:00"
+   },
+   {
+    "id": "ch-3",
+    "label": "姬森璐娜 · 开放",
+    "kind": "start",
+    "when": "2026-08-23T20:00:00+09:00"
+   },
+   {
+    "id": "ch-4",
+    "label": "一伊那尓栖 · 开放",
+    "kind": "start",
+    "when": "2026-08-25T20:00:00+09:00"
+   }
+  ]
+ },
+ {
+  "id": "game-dori-summer-09",
+  "game": "dori",
+  "topic": "活动",
+  "title": "梦幻的夏日出逃！？",
+  "date": "2026-09-18",
+  "source": "Holo Dori 官方 X",
+  "url": "https://x.com/hololive_dreams/status/2100796964501848553",
+  "desc": "夏日个人章节，每两天轮换一位成员。以下只列已核实的招募与章节开放时间。",
+  "cover": "https://wiki.xygg.de/media/hololive/1/card-04013-5-uniq-0083-00_full.webp",
+  "outfits": [
+   "知を潤すナイトプール",
+   "まったりサニーホリデイ",
+   "総帥専用！シークレットプール",
+   "陽だまりのミスティカルスイング"
+  ],
+  "nodes": [
+   {
+    "id": "banner",
+    "label": "招募 · 开始",
+    "kind": "start",
+    "when": "2026-09-19T11:00:00+09:00"
+   },
+   {
+    "id": "ch-0",
+    "label": "亚绮·罗森塔尔 · 开放",
+    "kind": "start",
+    "when": "2026-09-19T20:00:00+09:00"
+   },
+   {
+    "id": "ch-1",
+    "label": "诗织·诺薇拉 · 开放",
+    "kind": "start",
+    "when": "2026-09-21T20:00:00+09:00"
+   },
+   {
+    "id": "ch-2",
+    "label": "拉普拉斯·暗黑 · 开放",
+    "kind": "start",
+    "when": "2026-09-23T20:00:00+09:00"
+   },
+   {
+    "id": "ch-3",
+    "label": "阿妮娅·梅尔菲莎 · 开放",
+    "kind": "start",
+    "when": "2026-09-25T20:00:00+09:00"
+   }
+  ]
+ }
+]

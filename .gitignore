@@ -1,0 +1,24 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/schemas/
+.DS_Store
+
+/Holo Box.app/
+/src-tauri/resources/media-tools/*
+!/src-tauri/resources/media-tools/NOTICE.txt
+
+/src-tauri/resources/windows-tools/
+/hb08*
+/output/
+.env
+.env.*
+*.sqlite3*
+*.jks
+*.keystore
+*.mobileprovision
+*.p12
+*.p8
+*.pem
+/src-tauri/gen/android/keystore.properties
+/src-tauri/gen/android/local.properties

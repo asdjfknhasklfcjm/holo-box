@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; style-src 'unsafe-inline'; frame-src https://www.youtube.com;">
+  <title>Holo Box · Shorts</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #f5f0ff; background: #16121e; font: 14px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    main { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(220px, 1fr); align-items: center; gap: clamp(14px, 3vw, 28px); height: 100vh; padding: 18px; max-width: 1050px; margin: auto; }
+    .stage { justify-self: center; width: min(100%, calc((100vh - 36px) * .5625)); aspect-ratio: 9 / 16; min-width: 200px; border-radius: 16px; overflow: hidden; background: #0b0910; }
+    iframe { display: block; border: 0; width: 100%; height: 100%; }
+    aside { display: grid; gap: 12px; min-width: 0; max-height: 100%; overflow: auto; overscroll-behavior: contain; padding: 3px 9px 6px 3px; }
+    .nav { display: flex; gap: 9px; }
+    #mark { width: auto; padding: 0 10px; font-size: 13px; }
+    button, a { font: inherit; }
+    button { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 10px; border: 1px solid #433653; color: #e4d7ff; background: #2a2038; font-size: 19px; cursor: pointer; }
+    button:hover:enabled { background: #443061; }
+    button:disabled { opacity: .38; cursor: default; }
+    a { color: #cbb4ff; text-decoration: none; width: fit-content; }
+    a:hover { text-decoration: underline; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #cbb4ff; outline-offset: 3px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .brand { color: #d8c3ff; font-weight: 740; }
+    .meta, .tip { color: #bcb0cb; font-size: 12px; line-height: 1.5; }
+    .status { color: #ffb8ce; font-size: 12px; line-height: 1.55; }
+    .comments { border-top: 1px solid #3b3149; padding-top: 12px; }
+    .comments h2 { font-size: 14px; margin-bottom: 8px; }
+    .comment-list { padding: 0; margin: 0; list-style: none; display: grid; gap: 7px; }
+    .comment { border: 1px solid #3b3149; background: #211a2d; border-radius: 10px; padding: 8px 10px; }
+    .comment-header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11px; margin-bottom: 5px; color: #d8c3ff; }
+    .comment-header a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .comment-likes { flex: none; font-variant-numeric: tabular-nums; }
+    .comment p { color: #f0e8fa; font-size: 12px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="stage" id="stage"></div>
+    <aside aria-label="__LANG_7__">
+      <p class="brand">Holo Box · Shorts</p>
+      <div aria-live="polite"><h1 id="title"></h1><p class="meta" id="publisher"></p></div>
+      <div class="nav">
+        <button type="button" id="previous" aria-label="__LANG_15__" title="__LANG_15__">↑</button>
+        <button type="button" id="next" aria-label="__LANG_16__" title="__LANG_16__">↓</button>
+        <button type="button" id="mark" title="__LANG_13__ (M)">__LANG_13__</button>
+      </div>
+      <p class="tip"><span id="position"></span> · __LANG_11__</p>
+      <p class="status" id="status" role="status" hidden></p>
+      <a id="original">__LANG_6__ ↗</a>
+      <section class="comments" aria-labelledby="comment-heading">
+        <h2 id="comment-heading">__LANG_14__</h2>
+        <p class="meta" id="comment-status" role="status"></p>
+        <ol class="comment-list" id="comment-list"></ol>
+      </section>
+    </aside>
+  </main>
+  <script>
+    const clips = __PLAYLIST__;
+    let index = __START__;
+    const stage = document.getElementById('stage');
+    const title = document.getElementById('title');
+    const publisher = document.getElementById('publisher');
+    const position = document.getElementById('position');
+    const status = document.getElementById('status');
+    const previous = document.getElementById('previous');
+    const next = document.getElementById('next');
+    const original = document.getElementById('original');
+    const commentStatus = document.getElementById('comment-status');
+    const commentList = document.getElementById('comment-list');
+    const commentCache = new Map();
+    const likesFormat = new Intl.NumberFormat('zh-CN');
+    let player;
+    let ready = false;
+    let loadTimer;
+    let commentTimer;
+
+    const frame = document.createElement('iframe');
+    frame.id = 'youtube-player';
+    frame.title = '__LANG_2__';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+
+    function message(text) {
+      status.textContent = text;
+      status.hidden = !text;
+    }
+
+    window.holoShowComments = (result) => {
+      if (!result.error) commentCache.set(result.id, result);
+      if (clips[index].id !== result.id) return;
+      commentStatus.textContent = result.error ? '__LANG_9__' : result.comments.length ? '' : '__LANG_12__';
+      commentStatus.hidden = !commentStatus.textContent;
+      commentList.replaceChildren();
+      for (const item of result.comments ?? []) {
+        const card = document.createElement('li');
+        card.className = 'comment';
+        const header = document.createElement('div');
+        header.className = 'comment-header';
+        const author = document.createElement('a');
+        author.textContent = item.author;
+        author.href = `https://www.youtube.com/watch?v=${result.id}&lc=${encodeURIComponent(item.id)}`;
+        author.title = '__LANG_4__';
+        const likes = document.createElement('span');
+        likes.className = 'comment-likes';
+        likes.textContent = `${likesFormat.format(item.likes)}__LANG_17__`;
+        const text = document.createElement('p');
+        text.textContent = item.text;
+        header.append(author, likes);
+        card.append(header, text);
+        commentList.append(card);
+      }
+    };
+
+    function showComments(id) {
+      clearTimeout(commentTimer);
+      commentList.replaceChildren();
+      const cached = commentCache.get(id);
+      if (cached) { window.holoShowComments(cached); return; }
+      commentStatus.hidden = false;
+      commentStatus.textContent = '__LANG_10__';
+      commentTimer = setTimeout(() => window.webkit.messageHandlers.comments.postMessage(id), 200);
+    }
+
+    function showClip() {
+      const clip = clips[index];
+      title.textContent = clip.title;
+      publisher.textContent = clip.publisher;
+      position.textContent = `${index + 1} / ${clips.length}`;
+      previous.disabled = index === 0;
+      next.disabled = index === clips.length - 1;
+      original.href = `https://www.youtube.com/shorts/${clip.id}`;
+      showComments(clip.id);
+      message('');
+      clearTimeout(loadTimer);
+      if (ready) {
+        player.loadVideoById(clip.id);
+      } else {
+        const params = new URLSearchParams({ autoplay: '1', enablejsapi: '1', playsinline: '1', rel: '0', hl: 'zh-CN' });
+        if (location.origin.startsWith('https://')) params.set('origin', location.origin);
+        frame.src = `https://www.youtube.com/embed/${clip.id}?${params}`;
+        loadTimer = setTimeout(() => message('__LANG_0__'), 16000);
+      }
+    }
+
+    window.holoStep = (delta) => {
+      const updated = index + delta;
+      if (updated < 0 || updated >= clips.length) return;
+      index = updated;
+      showClip();
+    };
+    previous.onclick = () => window.holoStep(-1);
+    next.onclick = () => window.holoStep(1);
+    window.holoMark = () => {
+      const progress = ready && player.getVideoData()?.video_id === clips[index].id ? player.getCurrentTime() : NaN;
+      const milliseconds = Number.isFinite(progress) ? Math.round(progress * 1000) : null;
+      window.webkit.messageHandlers.mark.postMessage(JSON.stringify({id: clips[index].id, milliseconds}));
+      message('__LANG_8__');
+    };
+    document.getElementById('mark').onclick = window.holoMark;
+    window.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!event.repeat && event.key.toLowerCase() === 'm') { event.preventDefault(); window.holoMark(); return; }
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      window.holoStep(event.key === 'ArrowDown' ? 1 : -1);
+    });
+
+    showClip();
+    stage.append(frame);
+    window.onYouTubeIframeAPIReady = () => {
+      player = new YT.Player(frame, {
+        events: {
+          onReady: () => { ready = true; clearTimeout(loadTimer); message(''); },
+          onAutoplayBlocked: () => message('__LANG_5__'),
+          onStateChange: (event) => { if (event.data === YT.PlayerState.PLAYING) message(''); },
+          onError: (event) => {
+            clearTimeout(loadTimer);
+            message([100, 101, 105, 150].includes(event.data)
+              ? '__LANG_1__'
+              : '__LANG_3__');
+          },
+        },
+      });
+    };
+    const api = document.createElement('script');
+    api.src = 'https://www.youtube.com/iframe_api';
+    document.head.append(api);
+  </script>
+</body>
+</html>
