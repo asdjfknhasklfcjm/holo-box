@@ -14,13 +14,17 @@ on:
         type: string
         required: false
       installer_hash:
-        description: Expected SHA-256 of the installer (windows-check) or simulator ZIP (ios-check)
+        description: SHA-256 of Windows installer, iOS simulator ZIP or signed Android APK
         type: string
         required: false
       android_run:
         description: Existing build number (workflow run ID) for android-check only
         required: false
         type: string
+      android_asset:
+        description: Optional numeric release asset ID for testing a signed APK instead of android_run
+        type: string
+        required: false
       ios_run:
         description: Existing workflow run ID for ios-check
         type: string
@@ -30,7 +34,7 @@ on:
         type: choice
         required: true
         default: standard
-        options: [standard, large-pages]
+        options: [standard, large-pages, renderer]
 permissions:
   contents: read
   actions: read
@@ -179,11 +183,26 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: inputs.platform != 'android-check' || !inputs.android_asset
         with:
           name: android-native
           github-token: ${{ github.token }}
           run-id: ${{ inputs.platform == 'android-check' && inputs.android_run || github.run_id }}
           path: output/native/
+      - name: Fetch and verify an existing signed Android release
+        if: inputs.platform == 'android-check' && inputs.android_asset
+        env:
+          ASSET: ${{ inputs.android_asset }}
+          DIGEST: ${{ inputs.installer_hash }}
+          GH_TOKEN: ${{ github.token }}
+          EMULATOR: ${{ inputs.emulator }}
+        run: |
+          set -eu
+          [[ $ASSET =~ ^[0-9]+$ && $DIGEST =~ ^[a-f0-9]{64}$ && $EMULATOR != renderer ]]
+          mkdir -p output/native
+          target=output/native/Holo-Box-Android.apk
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET" >"$target"
+          echo "$DIGEST  $target" | sha256sum -c -
       - name: Android emulator smoke test
         shell: bash
         timeout-minutes: 13

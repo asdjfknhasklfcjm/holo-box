@@ -15,12 +15,21 @@ work=$(mktemp -d "$RUNNER_TEMP/hb-phone.XXXXXXXX")
 out="$PWD/output/native"
 apk="$out/Holo-Box-Android-unsigned.apk"
 bt=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
-test -s "$apk"
 test -x "$bt"
-# Ephemeral device check only. The distribution key is never sent to CI.
-keytool -genkeypair -keystore "$work/check.p12" -storetype PKCS12 -alias check -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=Holo Box CI' -storepass local-smoke -keypass local-smoke
-"$bt" sign --ks "$work/check.p12" --ks-pass pass:local-smoke --out "$work/check.apk" "$apk"
-"$bt" verify --verbose "$work/check.apk"
+if test -s "$out/Holo-Box-Android.apk"; then
+  test "$GITHUB_ACTIONS" = true && test "$HB_TEST_EMULATOR" != renderer
+  cp "$out/Holo-Box-Android.apk" "$work/check.apk"
+  "$bt" verify --verbose --print-certs "$work/check.apk" | tee "$work/cert"
+  grep -Fq 'certificate SHA-256 digest: f36b2c11004071aa3fb00f10ae85521c82c9f377078de487fc8df10561ba3296' "$work/cert"
+  signature="release"
+else
+  test -s "$apk"
+  signature="ephemeral"
+  # Ephemeral device check only. The distribution key is never sent to CI.
+  keytool -genkeypair -keystore "$work/check.p12" -storetype PKCS12 -alias check -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=Holo Box CI' -storepass local-smoke -keypass local-smoke
+  "$bt" sign --ks "$work/check.p12" --ks-pass pass:local-smoke --out "$work/check.apk" "$apk"
+  "$bt" verify --verbose "$work/check.apk"
+fi
 "$(dirname "$bt")/zipalign" -c -P 16 4 "$work/check.apk"
 df -h .
 if ! test -w /dev/kvm; then
@@ -241,4 +250,7 @@ adb shell dumpsys activity activities | grep -Ei '(mResumedActivity|topResumedAc
 adb shell dumpsys package "$id" | grep -E "version(Code|Name)=" | head -3
 adb logcat -d -b crash >"$work/crash"
 if grep -F "$id" "$work/crash"; then echo "Application crashed"; exit 1; fi
-echo "Installed the release build with an isolated test signature, opened it and checked for crash reports."
+echo "Installed and opened the Android build. Signature $signature. Checked for crash reports."
+if [ "$HB_TEST_EMULATOR" = renderer ]; then
+  bash scripts/android-test/check.sh "$work" "$(dirname "$bt")"
+fi
