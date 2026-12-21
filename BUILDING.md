@@ -27,6 +27,12 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D w
 
 移动端工程从 Tauri 模板生成，配置写在 `src-tauri/tauri.*.conf.json`、`scripts/prepare-mobile.py` 及 `src-tauri/portable`。升级模板后应在干净副本重新生成。不把本地的打包密钥、账号、个人路径或签名配置放进此仓库。
 
+## 用空白资料检查打包后的界面
+
+完成 `pnpm build` 后，可以在装有 Playwright 与相应 WebKit、Chromium 浏览器的环境运行 `node scripts/check-rendered.mjs`。如果 Playwright 位于独立测试目录，将 `HB_PLAYWRIGHT` 设为该目录中 `playwright` 或 `playwright-core` 包的绝对路径。`HB_CHROMIUM` 可指向兼容的 Chromium 可执行文件。测试依赖无需加入应用安装包。
+
+测试直接读取 dist 中的生产文件，拦截外部请求并使用空白资料模拟本地接口。检查首次语言、模拟保存失败、四语切换、重新打开、手机导航和横屏菜单等。它无法检查真机签名、网络来源与原生播放器，原生构建测试单独执行。
+
 ## 在自己的 iPhone 上试用
 
 1. 安装完整 Xcode、命令行工具及所需 iOS 平台。在本机 Xcode 登录开发账号，确认可使用的团队。模拟器可以先用已生成的模拟器版本。请参照 [Apple 设备调试说明](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device)。

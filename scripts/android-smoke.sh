@@ -64,7 +64,14 @@ mem=4096
 if $pages16 && [ "$(awk '/^MemTotal:/{print $2}' /proc/meminfo)" -ge 6500000 ]; then mem=5120; fi
 # Use GLES on the CPU-only test VM. Vulkan in recent experimental
 # large-page images can leave stale tiles or stop SurfaceFlinger.
-emulator -avd HoloSmoke -port 5580 -no-window -gpu software -feature -Vulkan -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory "$mem" -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
+features=-Vulkan
+if [[ "$api" = 37.* ]]; then
+  # Before app install, the experimental 37 x86_64 image can assert in
+  # SurfaceFlinger on the emulator's shared-slot readColorBufferDMA path.
+  # Exercise the CPU readback path on that image only.
+  features+=,-HasSharedSlotsHostMemoryAllocator
+fi
+emulator -avd HoloSmoke -port 5580 -no-window -gpu software -feature "$features" -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory "$mem" -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
 pid=$!
 cleanup() {
   code=$?
@@ -201,15 +208,18 @@ if $pages16; then
     local xy
     xy=$(python3 - "$work/view.xml" "$1" <<'PY'
 import re,sys,xml.etree.ElementTree as ET
+tree=ET.parse(sys.argv[1])
+root=tree.find("node")
+_,_,width,height=map(int,re.findall(r"-?\d+",root.get("bounds")))
 choices=[]
-for node in ET.parse(sys.argv[1]).iter("node"):
+for node in tree.iter("node"):
     if not any(re.fullmatch(sys.argv[2],node.get(a,"").strip(),re.I) for a in ("text","content-desc")):
         continue
     coords=tuple(map(int,re.findall(r'-?\d+',node.get('bounds',''))))
     if len(coords)!=4:
         continue
     l,t,r,b=coords
-    if 0 <= l < r <= 1080 and 0 <= t < b <= 2240:
+    if 0 <= l < r <= width and 0 <= t < b <= height:
         choices.append((node.get("clickable")!="true",-(r-l)*(b-t),(l+r)//2,(t+b)//2))
 if not choices:
     sys.exit("Required control was not visible: "+sys.argv[2])
@@ -267,6 +277,30 @@ PY
   tap_label 翌月
   assert_view '(text|content-desc)="前月"'
   adb exec-out screencap -p >"$out/Android-calendar.png"
+  # Rotate after a cold offline start. Open the real navigation sheet in
+  # landscape and use the system return action before rotating back.
+  adb shell wm user-rotation lock 1
+  sleep 3
+  assert_view '(text|content-desc)="もっと見る"'
+  tap_label もっと見る
+  assert_view '(text|content-desc)="設定"'
+  adb exec-out screencap -p >"$out/Android-horizontalmenu.png"
+  adb shell input keyevent 4
+  assert_view '(text|content-desc)="翌月"'
+  adb shell wm user-rotation lock 0
+  sleep 3
+  assert_view '(text|content-desc)="前月"'
+  adb exec-out screencap -p >"$out/Android-return.png"
+  python3 - "$out" <<'PY'
+from pathlib import Path
+import struct,sys
+for name,landscape in [("horizontalmenu", True), ("return",False)]:
+    with open(Path(sys.argv[1])/("Android-"+name+".png"),"rb") as f:
+        header=f.read(24)
+    w,h=struct.unpack(">II",header[16:24])
+    if w==h or (w>h)!=landscape: sys.exit("Unexpected orientation "+name)
+    print(name,w,h)
+PY
   adb shell svc data enable
   adb shell svc wifi enable
 fi

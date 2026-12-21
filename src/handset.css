@@ -135,7 +135,10 @@
 @keyframes hand-activate {0%{transform:scale(.78);opacity:.45}70%{transform:scale(1.08)}}
 @keyframes hand-rise {from{transform:translateY(24px);opacity:.45}}
 @media (max-height:520px) and (min-width:550px) {
-  .handset .app {--dock:48px}
+  /* Preserve a 48 px tap row and keep the home indicator below it.
+     Portrait padding used to leave just 38 px for the entire target. */
+  .handset:not(.typing) .app {--dock:calc(49px + var(--safe-bottom))}
+  .handset .hand-dock {padding-block:0 var(--safe-bottom)}
   .handset .hand-dock button {display:flex;justify-content:center;gap:4px}
   .handset .hand-dock button span {width:38px}
   .handset .hand-menu nav {grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -150,7 +153,6 @@
     --safe-right:max(env(safe-area-inset-right,0px),min(7.5vw,68px));
     --safe-bottom:max(env(safe-area-inset-bottom,0px),14px);
   }
-  .handset[data-device=ios]:not(.typing) .app {--dock:calc(48px + var(--safe-bottom))}
   .handset[data-device=ios] .startup {padding-inline:var(--safe-left) var(--safe-right)}
   /* Carry the dock surface to the glass edges, but keep the buttons inset. */
   .handset[data-device=ios] .hand-dock {
