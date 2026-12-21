@@ -136,6 +136,16 @@ rgb=memoryview(data)[-w*h*4:]
 pixels=collections.Counter(bytes(rgb[i:i+3]) for i in range(w*4*120,w*4*(h-140),4*43))
 ink=sum(n for c,n in pixels.items() if max(c)-min(c)>34)
 print("Unique colors",len(pixels),"accent pixels",ink)
+if "home" in sys.argv:
+    # Accessibility alone missed a stale tile on the first installation.
+    # Sample the heading/date and the first two lines of the welcome card.
+    # These are fixed regions of the test device, not user-supplied text.
+    def contrast(x,y,right,bottom):
+        values=sorted(rgb[(w*row+col)*4] for row in range(y,bottom,2) for col in range(x,right,2))
+        return values[len(values)*90//100]-values[len(values)*2//100]
+    spans=(contrast(36,160,520,306),contrast(76,414,776,628))
+    print("Home heading and welcome contrast",*spans)
+    if min(spans)<110: sys.exit("Missing first-frame text")
 sys.exit(0 if len(pixels)>125 and ink>100 else 1)
 PY
 dump_view() {
@@ -171,7 +181,6 @@ for _ in $(seq 1 8);do
   fi
 done
 sleep 3
-adb exec-out screencap -p >"$out/Android-start.png"
 # Do not print live headlines. Check the bottom nav and a secondary page
 # using accessibility labels rather than assuming that every screenshot is good.
 assert_view() {
@@ -186,8 +195,9 @@ assert_view() {
   exit 1
 }
 adb shell dumpsys gfxinfo "$id" | head -14 || true
-adb exec-out screencap | python3 "$work/content.py"
 assert_view '(text|content-desc)="(More|更多|もっと見る)"'
+adb exec-out screencap -p >"$out/Android-start.png"
+adb exec-out screencap | python3 "$work/content.py" home
 # Exercise sheet navigation and Back in a running Android WebView.
 adb shell input tap 964 2070
 assert_view '(text|content-desc)="(Settings|設定|设置)"'
@@ -196,6 +206,7 @@ adb shell input keyevent 4
 sleep 2
 assert_view '(text|content-desc)="(More|更多|もっと見る)"'
 adb exec-out screencap -p >"$out/Android-back.png"
+adb exec-out screencap | python3 "$work/content.py" home
 # Both sheets and the page behind them may appear in a WebView. Make
 # sure the actual dialog, not just a sibling behind it, has gone away.
 if grep -Eqi '(text|content-desc)="(Calendar|日历|日曆|行事曆|カレンダー)"' "$work/view.xml"; then

@@ -32,6 +32,10 @@
 .handset .app > main {grid-area:1/1;min-height:0;min-width:0;scrollbar-gutter:auto;overscroll-behavior-y:contain;scroll-padding-block:12px 22px}
 .handset .main-content {padding:13px var(--gutter) 30px;max-width:1000px;min-width:0}
 .handset .page-header {margin:0 0 15px;align-items:center;gap:8px}
+/* The first sync can move the whole feed as new covers and the welcome
+   guide settle. On Android WebView, keep these two small surfaces out of
+   the long list's recycled tiles. Do not promote individual feed cards. */
+.handset[data-device=android] :is(.page-header, .welcome) {will-change:transform}
 .handset .page-header h1 {letter-spacing:-.035em;font-size:clamp(23px,6.45vw,30px);overflow-wrap:anywhere;line-height:1.2}
 .handset .page-header p {margin-top:4px;font-size:12px}
 .handset .header-actions {display:grid;grid-template-columns:repeat(2,44px);gap:3px 7px;justify-content:end;align-items:center;min-width:44px}
