@@ -27,6 +27,18 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D w
 
 移动端工程从 Tauri 模板生成，配置写在 `src-tauri/tauri.*.conf.json`、`scripts/prepare-mobile.py` 及 `src-tauri/portable`。升级模板后应在干净副本重新生成。不把本地的打包密钥、账号、个人路径或签名配置放进此仓库。
 
+## 更新 Mac 上的独立采集服务
+
+默认使用应用内采集即可。本机已安装独立采集服务时，请用同版本应用更新它。确认下载和同步已经结束，创建个人资料备份，完整退出 Holo Box。在项目根目录运行下列命令，末尾改成解压后的应用实际路径。
+
+```bash
+python3 scripts/install-collector-macos.py "Holo Box.app"
+```
+
+脚本在当前用户下安装登录后自启的本机服务。地址是 `127.0.0.1:17683`，不会自动对外提供跨设备连接。首次安装通过 SQLite 备份接口复制已有桌面资料。有独立采集库时继续使用它。启动文件、令牌与已有数据库的更新前副本保存在 `~/Library/Application Support/com.holobox.collector/service-backups` 下。请保护副本与原始文件。
+
+服务启动或验证失败时会尝试还原程序与启动配置，保留现有数据。遇到错误先核对脚本提示，再处理服务，切勿用单个数据库覆盖另一版本的资料。可用 `python3 -B scripts/test-collector-upgrade.py` 在临时目录测试复制、失败恢复和升级锁。测试不会向系统注册服务。
+
 ## 用空白资料检查打包后的界面
 
 完成 `pnpm build` 后，可以在装有 Playwright 与相应 WebKit、Chromium 浏览器的环境运行 `node scripts/check-rendered.mjs`。如果 Playwright 位于独立测试目录，将 `HB_PLAYWRIGHT` 设为该目录中 `playwright` 或 `playwright-core` 包的绝对路径。`HB_CHROMIUM` 可指向兼容的 Chromium 可执行文件。测试依赖无需加入应用安装包。

@@ -12,6 +12,7 @@ case "${HB_TEST_EMULATOR:-standard}" in
   large-pages) api=36; pages16=true ;;
   large-pages-35) api=35; pages16=true ;;
   large-pages-37) api=37.2; pages16=true ;;
+  api-37) api=37.2 ;;
   standard|renderer) api=35 ;;
   *) echo "Unknown emulator configuration"; exit 2 ;;
 esac
@@ -65,11 +66,12 @@ if $pages16 && [ "$(awk '/^MemTotal:/{print $2}' /proc/meminfo)" -ge 6500000 ]; 
 # Use GLES on the CPU-only test VM. Vulkan in recent experimental
 # large-page images can leave stale tiles or stop SurfaceFlinger.
 features=-Vulkan
-if [[ "$api" = 37.* ]]; then
+if [[ "$api" = 37.* ]] && $pages16; then
   # Before app install, the experimental 37 x86_64 image can assert in
   # SurfaceFlinger on the emulator's shared-slot readColorBufferDMA path.
-  # Exercise the CPU readback path on that image only.
-  features+=,-HasSharedSlotsHostMemoryAllocator
+  # Request CPU readback on that image only. A host that still advertises
+  # readColorBufferDMA despite these flags will fail before the APK runs.
+  features+=,-GLDirectMem,-HasSharedSlotsHostMemoryAllocator
 fi
 emulator -avd HoloSmoke -port 5580 -no-window -gpu software -feature "$features" -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory "$mem" -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
 pid=$!
@@ -201,7 +203,7 @@ if grep -Eqi '(text|content-desc)="(Calendar|日历|日曆|行事曆|カレン�
   echo "Calendar shortcut still visible after Back"
   exit 1
 fi
-if $pages16; then
+if $pages16 || [[ "$api" = 37.* ]]; then
   # Exercise the native OS picker in a second runtime. Only match known UI
   # labels and coordinates, never log the timeline, user data or screen XML.
   tap_label() {

@@ -34,7 +34,7 @@ on:
         type: choice
         required: true
         default: standard
-        options: [standard, large-pages, large-pages-35, large-pages-37, renderer]
+        options: [standard, api-37, large-pages, large-pages-35, large-pages-37, renderer]
 permissions:
   contents: read
   actions: read
