@@ -56,16 +56,34 @@ for path in sys.argv[1:]:
             print(name, "16 KiB ELF alignment checked")
 PY
     ;;
-  ios)
+  ios|ios-device)
+    # Signing is opt-in and stays on a Mac with an existing Xcode identity.
+    if test "$1" = ios-device; then python3 scripts/check-ios-export.py --preflight; fi
     rustup target add aarch64-apple-ios aarch64-apple-ios-sim
     if ! test -f src-tauri/gen/apple/project.yml; then
       pnpm exec tauri ios init --ci --skip-targets-install
+      # Only regenerate a freshly created project. Existing developer projects
+      # can have user-managed signing and custom build phases.
+      mkdir -p src-tauri/gen/apple/Sources
+      cp src-tauri/portable/ios/PrivacyInfo.xcprivacy src-tauri/gen/apple/Sources/
+      (cd src-tauri/gen/apple && xcodegen generate)
     fi
     python3 scripts/prepare-mobile.py ios
+    marker=$(mktemp "$out/ios-start.XXXXXXXX")
+    trap 'rm -f "$marker"' EXIT
+    if test "$1" = ios-device; then
+      grep -q 'PrivacyInfo.xcprivacy in Resources' src-tauri/gen/apple/*.xcodeproj/project.pbxproj || {
+        echo "Add PrivacyInfo.xcprivacy to the iOS target in Xcode before exporting"; exit 1
+      }
+      pnpm exec tauri ios build --ci --export-method debugging -t aarch64
+      python3 scripts/check-ios-export.py "$marker"
+      exit 0
+    fi
     pnpm exec tauri ios build --ci --no-sign --archive-only -t aarch64
-    bash scripts/collect-ios.sh device
+    bash scripts/collect-ios.sh device "$marker"
+    touch "$marker"
     pnpm exec tauri ios build --ci --no-sign --archive-only -t aarch64-sim
-    bash scripts/collect-ios.sh simulator
+    bash scripts/collect-ios.sh simulator "$marker"
     ;;
-  *) echo 'Specify android or ios' >&2; exit 2 ;;
+  *) echo 'Specify android, ios or ios-device' >&2; exit 2 ;;
 esac
