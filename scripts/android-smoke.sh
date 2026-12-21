@@ -204,7 +204,7 @@ assert_view() {
   exit 1
 }
 adb shell dumpsys gfxinfo "$id" | head -14 || true
-assert_view '(text|content-desc)="(More|更多|もっと見る)"'
+assert_view '(text|content-desc)="(More|更多|その他|もっと見る)"'
 adb exec-out screencap -p >"$out/Android-start.png"
 adb exec-out screencap | python3 "$work/content.py" home
 # Exercise sheet navigation and Back in a running Android WebView.
@@ -213,7 +213,7 @@ assert_view '(text|content-desc)="(Settings|設定|设置)"'
 adb exec-out screencap -p >"$out/Android-navigation.png"
 adb shell input keyevent 4
 sleep 2
-assert_view '(text|content-desc)="(More|更多|もっと見る)"'
+assert_view '(text|content-desc)="(More|更多|その他|もっと見る)"'
 adb exec-out screencap -p >"$out/Android-back.png"
 adb exec-out screencap | python3 "$work/content.py" home
 # Both sheets and the page behind them may appear in a WebView. Make
@@ -251,7 +251,7 @@ PY
     adb shell input tap $xy
     sleep 2
   }
-  tap_label 'More|もっと見る|更多'
+  tap_label 'More|もっと見る|その他|更多'
   assert_view '(Settings|设置|設定)'
   tap_label 'Settings|设置|設定'
   # In TalkBack the empty search field may expose no placeholder at all.
@@ -291,10 +291,10 @@ PY
   adb shell am start -W -n "$id/.MainActivity"
   sleep 5
   assert_view '(text|content-desc)="オフライン"'
-  assert_view '(text|content-desc)="もっと見る"'
+  assert_view '(text|content-desc)="(その他|もっと見る)"'
   adb exec-out screencap -p >"$out/Android-offline.png"
   adb exec-out screencap | python3 "$work/content.py" offline
-  tap_label もっと見る
+  tap_label 'その他|もっと見る'
   assert_view '(text|content-desc)="カレンダー"'
   tap_label カレンダー
   assert_view '(text|content-desc)="翌月"'
@@ -306,8 +306,8 @@ PY
   # landscape and use the system return action before rotating back.
   adb shell wm user-rotation lock 1
   sleep 3
-  assert_view '(text|content-desc)="もっと見る"'
-  tap_label もっと見る
+  assert_view '(text|content-desc)="(その他|もっと見る)"'
+  tap_label 'その他|もっと見る'
   assert_view '(text|content-desc)="設定"'
   adb exec-out screencap -p >"$out/Android-horizontalmenu.png"
   adb shell input keyevent 4
@@ -334,8 +334,8 @@ PY
     adb shell settings put system font_scale 1.20
     adb shell settings put secure show_ime_with_hard_keyboard 1
     sleep 4
-    assert_view '(text|content-desc)="もっと見る"'
-    tap_label もっと見る
+    assert_view '(text|content-desc)="(その他|もっと見る)"'
+    tap_label 'その他|もっと見る'
     assert_view '(text|content-desc)="メンバー"'
     tap_label メンバー
     assert_view '推しに追加 *ときのそら'
@@ -367,8 +367,8 @@ PY
     adb shell am force-stop "$id"
     adb shell am start -W -n "$id/.MainActivity"
     sleep 4
-    assert_view '(text|content-desc)="もっと見る"'
-    tap_label もっと見る
+    assert_view '(text|content-desc)="(その他|もっと見る)"'
+    tap_label 'その他|もっと見る'
     assert_view '(text|content-desc)="メンバー"'
     tap_label メンバー
     assert_view '推しから外す *ときのそら'

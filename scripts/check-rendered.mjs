@@ -22,7 +22,8 @@ function nativeFixture(device) {
   const now = Math.floor(Date.now()/1000);
   const snapshot = {
     settings: {favorites:[], xFeed:"", rsshub:"", presets:[]},
-    settingsRevision:0, now, syncing:false, activities:[], members:[], sources:[],
+    settingsRevision:0, now, syncing:false, activities:[], sources:[],
+    members:[{id:"tester", name:"テスト", japanese:"テスト", roman:"Test member", group:"JP", avatar:"", profile:""}],
     shortCatalog:[], bookmarks:[], lost:[], collector:{connected:false, address:""},
   };
   const data = {
@@ -44,6 +45,11 @@ function nativeFixture(device) {
     unregisterCallback(){},
     convertFileSrc(){return ""},
     async invoke(key, payload) {
+      if (key === "save_settings") {
+        snapshot.settings = structuredClone(payload.settings);
+        snapshot.settingsRevision++;
+        return;
+      }
       if (key === "set_language") {
         if (window.testWriteFailure) throw new Error("simulated write failure");
         window.testNativeLanguage = payload.language;
@@ -106,6 +112,24 @@ async function exercise([device, engine, locale, language, width, height]) {
       await checkLang(lang);
       assert.equal(await select.inputValue(),lang);
       assert.equal(await page.locator(".locale-setting [role=alert]").count(),0);
+      if (mobile) {
+        // Repeat with Android's larger text and a small display. Give
+        // every caption its own bounds, including the active tab.
+        await page.setViewportSize({width:320,height:568});
+        await page.waitForFunction(()=>innerWidth===320 && document.querySelector(".hand-dock").getBoundingClientRect().bottom<=innerHeight+1);
+        const clipping = await page.evaluate(() => {
+          const badges = [...document.querySelectorAll(".hand-dock button b")];
+          return badges.map(label => {
+            label.style.fontSize="14px";
+            const {left,top,right,bottom}=label.getBoundingClientRect();
+            const button=label.parentElement.getBoundingClientRect();
+            return left<button.left-1 || right>button.right+1 || top<button.top-1 ||
+              bottom>button.bottom+1 || bottom>innerHeight || label.scrollWidth>label.clientWidth+1;
+          });
+        });
+        assert.deepEqual(clipping,Array(5).fill(false),lang+" clipped dock label "+JSON.stringify(clipping));
+        await page.setViewportSize({width,height});
+      }
     }
     await click(page.locator(".welcome .secondary"));
     await page.locator(".welcome").waitFor({state:"detached"});
@@ -144,6 +168,33 @@ async function exercise([device, engine, locale, language, width, height]) {
     }
     await go("members");
     await page.waitForFunction(()=>document.querySelector(".page-header h1")?.textContent==="Members");
+    if (mobile) {
+      await page.setViewportSize({width:320,height:568});
+      await page.waitForFunction(()=>innerWidth===320);
+      const search=page.locator(".member-actions input");
+      const fit=await search.evaluate(field => {
+        field.style.fontSize="19.2px";
+        const ctx=document.createElement("canvas").getContext("2d");
+        ctx.font=getComputedStyle(field).fontSize+" "+getComputedStyle(field).fontFamily;
+        return [ctx.measureText(field.placeholder).width,field.clientWidth];
+      });
+      assert(fit[0]<=fit[1]+1, "Member search placeholder clipped "+fit);
+      await search.fill("test");
+      await search.blur();
+      const heart=page.locator(".member-card .favorite");
+      await click(heart);
+      const feedback=page.locator(".member-feedback");
+      await feedback.waitFor();
+      assert.equal(await heart.getAttribute("aria-pressed"),"true");
+      const dock=await page.locator(".hand-dock").boundingBox();
+      const notice=await feedback.boundingBox();
+      assert(notice.y>=0 && notice.y+notice.height<=dock.y-1, "Bottom navigation covers member feedback");
+      await click(feedback.locator(".icon-button"));
+      await feedback.waitFor({state:"detached"});
+      await click(heart);
+      await feedback.waitFor();
+      assert.equal(await heart.getAttribute("aria-pressed"),"false");
+    }
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     assert.deepEqual(issues,[]);
     console.log(device+" "+width+"×"+height+" · "+locale+" · welcome, four languages, rollback, reopen, settings, calendar, members OK");

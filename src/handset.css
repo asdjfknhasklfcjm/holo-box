@@ -55,9 +55,9 @@
   padding:5px 6px calc(4px + var(--safe-bottom));border-top:1px solid var(--line);background:var(--panel);
   box-shadow:0 -6px 24px #27175506
 }
-.hand-dock button {display:grid;place-items:center;align-content:center;gap:2px;padding:0;color:var(--muted);border-radius:14px}
+.hand-dock button {min-width:0;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;align-content:center;gap:2px;padding:0;color:var(--muted);border-radius:14px}
 .hand-dock button span {border-radius:22px;position:relative;display:grid;place-items:center;width:min(54px,88%);height:30px}
-.hand-dock button b {font-size:11px;line-height:1.25;font-weight:570}
+.hand-dock button b {white-space:nowrap;font-size:11px;line-height:1.25;font-weight:570}
 .hand-dock button[aria-current] {color:var(--accent)}
 .hand-dock button[aria-current] span {background:var(--accent-soft)}
 .hand-dock button[aria-current] b {font-weight:760}

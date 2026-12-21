@@ -759,6 +759,7 @@ function MemberDetail({data,member,bookmarks,liveControls,open,save,run,close,pr
 }
 
 function MembersView({ data, save, open, detail, preferences }: { detail:(id:string)=>void; preferences:(g:Group)=>void; data: Snapshot; save: (settings: Settings) => Promise<boolean>; open: (url: string) => void }) {
+  const phone = useHandset();
   const [group, setGroup] = usePage("memberGroup","all");
   const [query, setQuery] = usePage("memberQuery","");
   const [feedback,tell] = useState<{message:string; top:boolean} | null>(null);
@@ -779,9 +780,11 @@ function MembersView({ data, save, open, detail, preferences }: { detail:(id:str
     try {
       const ok = await save({ ...data.settings, favorites: next });
       if (ok) {
-        tell({top, message: next.length > favorites.length
-          ? tr("已加入我推 · 点击成员头像查看订阅来源")
-          : tr("已移出我推 · 来源订阅、作品收藏和素材保留")});
+        const added = next.length > favorites.length;
+        const message = phone
+          ? (added ? tr("已加入我推") : tr("已移出我推"))
+          : (added ? tr("已加入我推 · 点击成员头像查看订阅来源") : tr("已移出我推 · 来源订阅、作品收藏和素材保留"));
+        tell({top, message});
       }
       return ok;
     } finally {
@@ -794,12 +797,18 @@ function MembersView({ data, save, open, detail, preferences }: { detail:(id:str
         items={[["all", "全部"], ...groups.map(key => [key, key] as const)]} />
       <div className="member-actions">
         <label className="search-field"><Search size={16} /><input aria-label={tr("搜索成员")} placeholder={tr("搜索成员")} value={query} onChange={e => setQuery(e.target.value)} /></label>
-        <button className="secondary" disabled={savingFavorites || favorites.length === 0} onClick={() => confirmReset(true)}>
-          <RotateCcw size={15} /> {tr("清空全部我推…")}
+        <button className="secondary" aria-label={tr("清空全部我推…")} disabled={savingFavorites || favorites.length === 0} onClick={() => confirmReset(true)}>
+          <RotateCcw size={15} /> {phone ? tr("重置…") : tr("清空全部我推…")}
         </button>
       </div>
     </div>
-    {feedback && <div className={`notice member-feedback ${feedback.top ? "near-top" : ""}`} role="status">{feedback.message}<button className="subtle" onClick={()=>preferences("notifications")}>{tr("提醒设置")}</button><button className="icon-button" onClick={()=>tell(null)} aria-label={tr("关闭提示")}><Close size={14}/></button></div>}
+    {feedback && <div className={`notice member-feedback ${feedback.top ? "near-top" : ""}`} role="status">
+      <span>{feedback.message}</span>
+      <button className="subtle" aria-label={tr("提醒设置")} title={tr("提醒设置")} onClick={()=>preferences("notifications")}>
+        {phone ? <Bell size={18}/> : tr("提醒设置")}
+      </button>
+      <button className="icon-button" onClick={()=>tell(null)} aria-label={tr("关闭提示")}><Close size={phone ? 18 : 14}/></button>
+    </div>}
     {reset && <ConfirmDelete close={() => confirmReset(false)} request={{
       title: tr("清空全部 {0} 位我推？", favorites.length), action:tr("清空全部我推"),
       description:tr("将停止所有成员的新消息，并隐藏原有提醒。重新加入会从新的关注时间开始。已订阅来源、作品收藏和素材不变。"),

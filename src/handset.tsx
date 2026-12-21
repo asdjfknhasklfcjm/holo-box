@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ChevronRight, Ellipsis, Heart, SlidersHorizontal, X, type LucideIcon } from "lucide-react";
-import { tr } from "./i18n/language";
+import { locale, tr } from "./i18n/language";
 import { Wordmark } from "./wordmark";
 import appIcon from "../src-tauri/icons/icon.png";
 import type { View } from "./types";
@@ -75,7 +75,7 @@ export function HandNav({view,views,status,warning,unread,setView}:{
           aria-label={tr(title)+(key==="favorites" && unread ? tr("，{0} 条未读",unread):"")}>
           <span><Icon size={21} strokeWidth={active?2.25:1.8} fill={key==="favorites"&&active?"currentColor":"none"}/>
           {key==="favorites" && unread>0 && <i aria-hidden>{unread>99?"99+":unread}</i>}</span>
-          <b>{tr(shortLabel[key]??title)}</b></button>
+          <b>{key==="favorites" && locale==="en" ? "Oshis" : tr(shortLabel[key]??title)}</b></button>
       })}
       <button data-page="more" aria-haspopup="dialog" aria-expanded={more} aria-current={!main.includes(current)?"page":undefined} onClick={()=>showMore(true)}>
         <span><Ellipsis size={24}/>{warning&&<i className="hand-warn" aria-hidden/>}</span><b>{tr("更多")}</b>

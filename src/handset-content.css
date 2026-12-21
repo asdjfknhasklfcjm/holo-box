@@ -66,6 +66,26 @@
 .handset .media-card strong {font-size:14px;line-height:1.42;overflow-wrap:anywhere}
 .handset .short-grid .media-card strong {font-size:13px}
 .handset .short-grid .media-info {padding:9px}
+/* Keep the reset action specific in its accessible name and confirmation.
+   On a narrow screen, reserve the remaining line for the search field. */
+.handset .member-actions {min-width:0;flex:1 1 330px;margin:0;gap:8px;align-items:stretch}
+.handset .member-actions .search-field {min-width:0;flex:1 1 0;max-width:none}
+.handset .member-actions .secondary {flex:none;min-height:44px;gap:5px;padding-inline:9px;white-space:nowrap}
+.handset .member-actions .search-field svg {flex:none}
+.handset .notice.member-feedback {
+  display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:4px;
+  background:var(--panel);align-items:center;min-height:54px;padding:4px 4px 4px 14px;
+  width:min(358px, calc(100vw - var(--safe-left) - var(--safe-right) - 28px));
+  max-width:none;top:auto;bottom:calc(var(--dock) + var(--viewport-bottom, 0px) + 10px);
+  border-radius:17px;z-index:11;font-weight:600;
+}
+.handset .member-feedback button {width:44px;height:44px;border-radius:12px;margin:0;padding:0;color:var(--muted)}
+.handset .member-feedback .subtle {color:var(--accent);background:var(--accent-soft)}
+.handset .member-feedback>span {min-width:0;overflow-wrap:anywhere}
+@media (max-width:359px) {
+  .handset .member-actions .secondary {padding-inline:9px}
+  .handset .member-actions .secondary svg {display:none}
+}
 .handset .member-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr));gap:9px}
 .handset .member-card {border-radius:16px;gap:12px;min-height:76px;padding:12px}
 .handset .member-info button {font-size:14px;overflow-wrap:anywhere}

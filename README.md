@@ -18,7 +18,7 @@
 - 从左缘向右滑返回，向下拖动面板顶部收起。Android 也支持系统返回。画册支持捏合放大、拖动、双击复位以及换图。Shorts 支持上下滑动。
 - 横屏时保留播放控制。可选取本机视频来记时间点。使用系统保存界面导出插画、封面或时间点表。完整视频下载、文件夹管理和永久本地文件关联保留在桌面端。
 - 省流量模式默认跟随网络计费状态，减少未浏览板块的同步。手机被系统挂起时，已经交给系统的定时提醒仍可触发。新推文、突发开播等消息需要应用联网采集。请先在应用内开启需要的提醒，再允许系统通知。
-- 资料按设备独立保存。此版本没有跨设备账户登录或自动同步。请保留旧设备上的原始资料。
+- 资料按设备独立保存。此版本没有跨设备账户登录或自动同步。请保留旧设备上的原始资料。手机应用内的备份在卸载时可能一并删除。
 
 ## 关于发布
 
@@ -30,22 +30,22 @@ This is an unofficial fan project. It is not affiliated with, endorsed by, or op
 
 在歡迎頁選擇語言，或到「設定 → 通用 → 語言」。手機上先點「更多」。進入「成員」點愛心加入我推，書籤會收藏單篇內容，星號會追蹤企劃或場次。「二創 → 本週小報」會回顧最近 7 天已收錄且仍符合條件的作品。
 
-每部裝置各自保存資料。更新前在「設定 → 資料與隱私」備份，影片原檔請分開保存。首次開啟需連線，系統通知需取得授權。手機在背景暫停時，只有已交由系統排程的提醒能繼續運作。
+每部裝置各自保存資料。手機版備份位於 App 內，移除 App 時可能一併刪除。更新前在「設定 → 資料與隱私」備份，影片原檔請分開保存。首次開啟需連線，系統通知需取得授權。手機在背景暫停時，只有已交由系統排程的提醒能繼續運作。
 
-[安裝檔與限制](RELEASE.md) · [隱私說明](PRIVACY.md)
+Windows 安裝程式尚未簽署，Mac 版僅限本機簽署，未經公證。Android 請使用已簽署的 APK。iPhone 真機版仍需 Apple 簽署及佈建描述檔。詳見[安裝檔與限制](RELEASE.md) · [隱私說明](PRIVACY.md)
 
 ## English
 
 Choose a language on the welcome screen or in **Settings → General → Language**. On a phone, tap **More** first. In **Members**, tap a heart to follow an oshi. A bookmark saves an item. A star follows an event or a single session. **Fan works → Weekly digest** looks back at eligible works published in the last seven days.
 
-Your library stays on each device. Make a backup under **Settings → Data & privacy** before upgrading. Keep the original media separately. Connect to the internet on first launch. Allow notifications for system alerts. While your phone suspends the app, only reminders already scheduled with the system can fire.
+Your library stays on each device. Uninstalling the phone app may also delete its local backups. Make a backup under **Settings → Data & privacy** before upgrading. Keep the original media separately. Connect to the internet on first launch. Allow notifications for system alerts. While your phone suspends the app, only reminders already scheduled with the system can fire.
 
 The Windows installer is unsigned. The Mac app uses a local signature and has not been notarized. Install the signed APK on Android. The device ZIP for iOS still needs Apple signing and a provisioning profile. Check the [release notes](RELEASE.md) and the [privacy notice](PRIVACY.md) before installing.
 
 ## 日本語
 
-初回の画面か「設定 → 一般 → 言語」で表示言語を選べます。スマートフォンでは先に「もっと見る」をタップしてください。「メンバー」のハートで推しを登録し、ブックマークで個別の投稿を保存できます。星は企画や公演ごとのフォローに使います。「二次創作 → 今週の新聞」には、過去 7 日間に公開され、現在も条件を満たす収録済みの作品が掲載されます。
+初回の画面か「設定 → 一般 → 言語」で表示言語を選べます。スマートフォンでは先に「その他」をタップしてください。「メンバー」のハートで推しを登録し、ブックマークで個別の投稿を保存できます。星は企画や公演ごとのフォローに使います。「二次創作 → 今週の新聞」には、過去 7 日間に公開され、現在も条件を満たす収録済みの作品が掲載されます。
 
-データは端末ごとに保存されます。更新前に「設定 → データとプライバシー」でバックアップを作成し、元の動画は別に保管してください。初回はネット接続が必要です。システム通知を使うには端末の許可が必要です。アプリの動作が休止中でも、端末に登録済みのリマインダーは届きます。
+データは端末ごとに保存されます。スマートフォンではアプリを削除すると、アプリ内のバックアップも消える場合があります。更新前に「設定 → データとプライバシー」でバックアップを作成し、元の動画は別に保管してください。初回はネット接続が必要です。システム通知を使うには端末の許可が必要です。アプリの休止中は端末に登録済みのリマインダーのみが通知対象です。省電力設定などで遅れる場合があります。
 
 Windows 版のインストーラーは未署名です。Mac 版はローカル署名のみで、公証は受けていません。Android では署名済みの APK を使用してください。iPhone の実機用 ZIP には Apple の署名とプロビジョニングプロファイルが必要です。[リリースノート](RELEASE.md)と[プライバシーについて](PRIVACY.md)もご確認ください。
