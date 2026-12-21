@@ -9,7 +9,9 @@ use std::sync::{
     atomic::{AtomicU8, Ordering},
     Arc,
 };
-use tauri::{Manager, State};
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+use tauri::Manager;
+use tauri::State;
 
 #[derive(Clone, Copy, Default, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[repr(u8)]
@@ -177,6 +179,8 @@ pub fn set_language(
         previous,
         language,
         |target| {
+            #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+            let _ = (&gui, target);
             #[cfg(any(target_os = "macos", target_os = "windows"))]
             if let Some(menu) = gui.try_state::<TrayLabels>() {
                 for (item, choices) in &menu.0 {

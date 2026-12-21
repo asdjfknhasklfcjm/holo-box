@@ -32,7 +32,7 @@ fn validate_part(part: u32, position: Option<i64>) -> Result<()> {
 }
 
 #[tauri::command]
-pub fn player_marker(
+pub async fn player_marker(
     activity: Activity,
     material_id: Option<String>,
     part: u32,
@@ -41,8 +41,15 @@ pub fn player_marker(
     MediaRef::from_activity(&activity)?;
     validate_part(part, ms)?;
     let time = ms.unwrap_or(-1);
-    native::save_position(activity, material_id, time, time, part);
-    Ok(())
+    let live = activity.kind == "live" && activity.live_status.as_deref() != Some("ended");
+    native::record_position(
+        activity,
+        material_id,
+        time,
+        if live { -1 } else { time },
+        part,
+    )
+    .await
 }
 
 #[tauri::command]

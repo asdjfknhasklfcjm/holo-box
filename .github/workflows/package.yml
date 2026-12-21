@@ -22,32 +22,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-2025
-            platform: windows
-          - os: ubuntu-24.04
-            platform: android
-          - os: macos-26
-            platform: ios
-    runs-on: ${{ matrix.os }}
+        platform: ${{ fromJSON(inputs.platform == 'all' && '["windows","android","ios"]' || format('["{0}"]',inputs.platform)) }}
+    runs-on: ${{ matrix.platform == 'windows' && 'windows-2025' || matrix.platform == 'ios' && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 70
     name: ${{ matrix.platform }}
     steps:
-      - name: Confirm manual selection
-        id: selection
-        shell: bash
-        run: echo "active=${{ inputs.platform == 'all' || inputs.platform == matrix.platform }}" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        if: steps.selection.outputs.active == 'true'
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        if: steps.selection.outputs.active == 'true'
         with:
           node-version: 24
           package-manager-cache: false
       - name: Load the locked project
-        if: steps.selection.outputs.active == 'true'
         shell: bash
         run: |
           set -eu
@@ -57,11 +44,11 @@ jobs:
           rustup show active-toolchain
           pnpm exec tauri -V
       - name: Build Windows and exercise the packaged program
-        if: steps.selection.outputs.active == 'true' && matrix.platform == 'windows'
+        if: matrix.platform == 'windows'
         shell: pwsh
         run: ./scripts/package-windows.ps1
       - name: Build Android APK and Android App Bundle
-        if: steps.selection.outputs.active == 'true' && matrix.platform == 'android'
+        if: matrix.platform == 'android'
         shell: bash
         run: |
           set -eu
@@ -69,8 +56,16 @@ jobs:
           export PATH="$JAVA_HOME/bin:$PATH"
           export NDK_HOME="$ANDROID_NDK_HOME"
           bash scripts/package-mobile.sh android
+      - name: Android emulator smoke test
+        if: matrix.platform == 'android'
+        shell: bash
+        timeout-minutes: 13
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          bash scripts/android-smoke.sh
       - name: Build iOS device and simulator
-        if: steps.selection.outputs.active == 'true' && matrix.platform == 'ios'
+        if: matrix.platform == 'ios'
         shell: bash
         env:
           CI_SMOKE: '1'
@@ -86,7 +81,7 @@ jobs:
           find src-tauri/gen -maxdepth 6 \( -name '*.plist' -o -name '*.kts' -o -name project.yml -o -name '*.apk' -o -name '*.app' \) | head -80
           df -h .
       - name: Keep only requested build products
-        if: always() && steps.selection.outputs.active == 'true'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ matrix.platform }}-native

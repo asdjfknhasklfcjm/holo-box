@@ -24,6 +24,7 @@ mod response;
 mod workspace;
 mod youtube_comments;
 mod platform;
+mod inline_player;
 
 use shorts::play_shorts;
 
@@ -957,6 +958,7 @@ pub fn run() {
             platform::export_file,
             platform::short_comments,
             platform::player_marker,
+            inline_player::inline_video,
             platform::notification_tap,
             platform::player_progress,
             native::notification_access,

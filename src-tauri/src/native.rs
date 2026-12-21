@@ -461,6 +461,7 @@ extern "C" fn mark(id: *const c_char, observed: i64, confirmed: i64, part: u32) 
     }
 }
 
+#[cfg(target_os = "macos")]
 pub fn save_position(
     activity: Activity,
     material_id: Option<String>,
@@ -468,47 +469,55 @@ pub fn save_position(
     confirmed: i64,
     part: u32,
 ) {
-    let Some(gui) = GUI.get().cloned() else {
-        return;
-    };
-    let Some(app) = gui
+    tauri::async_runtime::spawn(async move {
+        if let Err(error) = record_position(activity, material_id, observed, confirmed, part).await
+        {
+            if let Some(gui) = GUI.get() {
+                let _ = gui.emit("workbench-error", error);
+            }
+        }
+    });
+}
+
+pub async fn record_position(
+    activity: Activity,
+    material_id: Option<String>,
+    observed: i64,
+    confirmed: i64,
+    part: u32,
+) -> Result<()> {
+    let gui = GUI.get().ok_or("应用还未启动")?;
+    let app = gui
         .try_state::<Arc<App>>()
         .map(|state| state.inner().clone())
-    else {
-        return;
-    };
+        .ok_or("应用还未启动")?;
     let stamp = chrono::Utc::now().timestamp_millis();
     let token = format!(
         "native-{stamp}-{}-{}",
         std::process::id(),
         EVENT_SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     );
-    tauri::async_runtime::spawn(async move {
-        let result = workspace::submit(
-            &app,
-            MaterialChange {
-                operation_id: token.clone(),
-                action: Action::RecordMarker {
-                    source: activity,
-                    material_id,
-                    marker: Marker {
-                        id: token,
-                        marked_at: stamp / 1000,
-                        observed_ms: (observed >= 0).then_some(observed),
-                        start_ms: (confirmed >= 0).then_some(confirmed),
-                        end_ms: None,
-                        part,
-                        note: String::new(),
-                        selected: false,
-                    },
+    workspace::submit(
+        &app,
+        MaterialChange {
+            operation_id: token.clone(),
+            action: Action::RecordMarker {
+                source: activity,
+                material_id,
+                marker: Marker {
+                    id: token,
+                    marked_at: stamp / 1000,
+                    observed_ms: (observed >= 0).then_some(observed),
+                    start_ms: (confirmed >= 0).then_some(confirmed),
+                    end_ms: None,
+                    part,
+                    note: String::new(),
+                    selected: false,
                 },
             },
-        )
-        .await;
-        if let Err(error) = result {
-            let _ = gui.emit("workbench-error", error);
-        } else {
-            let _ = gui.emit("workbench-changed", ());
-        }
-    });
+        },
+    )
+    .await?;
+    let _ = gui.emit("workbench-changed", ());
+    Ok(())
 }

@@ -12,6 +12,15 @@ private struct ExportArgs: Decodable { let path: String }
 // Keep taps until the main webview has subscribed, including cold launches.
 final class HoloPortablePlugin: Plugin, UNUserNotificationCenterDelegate {
     private weak var web: WKWebView?
+    private let inlinePlayer = InlinePlayer()
+
+    @objc public func inlineVideo(_ invoke: Invoke) throws {
+        let request = try invoke.parseArgs(InlineVideoArgs.self)
+        DispatchQueue.main.async {
+            guard let root = self.web else { invoke.reject("No view"); return }
+            self.inlinePlayer.dispatch(request, in: root, reply: invoke)
+        }
+    }
     private var pending: [String] = []
     private var receiver: Invoke?
 

@@ -1,0 +1,122 @@
+/* Phone windows keep the same scroll container, scroll memory and theme.
+   Insets on Android come from WindowInsetsCompat, on iOS from the viewport. */
+:root.handset {
+  --safe-top: env(safe-area-inset-top,0px);
+  --safe-bottom: env(safe-area-inset-bottom,0px);
+  --safe-left: env(safe-area-inset-left,0px);
+  --safe-right: env(safe-area-inset-right,0px);
+  --gutter: clamp(12px,3.8vw,20px);
+  --dock: calc(64px + var(--safe-bottom));
+  --block: var(--usable-height,100dvh);
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+:root.handset[data-device=android] {--safe-top:0px;--safe-bottom:0px;--safe-left:0px;--safe-right:0px}
+.handset body { margin:0; overscroll-behavior:none; }
+.handset *, .handset *::after, .handset *::before { -webkit-tap-highlight-color:transparent; }
+.handset body, .handset #root {width:100%;min-width:0;height:100dvh;overflow:hidden}
+.handset[data-navigation] .app, .handset .app {
+  height:var(--block);padding:var(--safe-top) var(--safe-right) 0 var(--safe-left);
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--dock);
+}
+.handset.typing .app {--dock:0px}
+.handset.typing .hand-dock {display:none}
+.handset .app > main {grid-area:1/1;min-height:0;min-width:0;scrollbar-gutter:auto;overscroll-behavior-y:contain;scroll-padding-block:12px 22px}
+.handset .main-content {padding:13px var(--gutter) 30px;max-width:1000px;min-width:0}
+.handset .page-header {margin:0 0 15px;align-items:center;gap:8px}
+.handset .page-header h1 {letter-spacing:-.035em;font-size:clamp(23px,6.45vw,30px);overflow-wrap:anywhere;line-height:1.2}
+.handset .page-header p {margin-top:4px;font-size:12px}
+.handset .header-actions {display:grid;grid-template-columns:repeat(2,44px);gap:3px 7px;justify-content:end;align-items:center;min-width:44px}
+.handset .header-actions:not(:has(.header-refresh)) {grid-template-columns:44px}
+.handset .header-actions .muted {justify-content:end;grid-column:1/-1;grid-row:2;text-align:right;font-size:10.5px;white-space:normal;line-height:1.3;overflow-wrap:anywhere;max-width:168px;justify-self:end;width:max-content}
+.handset .header-actions .muted:empty,.handset .header-actions kbd {display:none}
+.handset .header-actions .secondary,.handset .touch-icon {
+  width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;gap:0;
+  border-radius:15px;border:1px solid var(--line);background:var(--panel);color:var(--text);
+  font-size:0;position:relative;box-shadow:var(--shadow)
+}
+.handset .header-actions button svg {width:19px;height:19px}
+.handset .touch-icon:is([aria-pressed=true],[aria-expanded=true],[data-filters]) {color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.handset .touch-icon[data-filters]::after {content:attr(data-filters);position:absolute;top:-4px;right:-3px;border-radius:999px;background:var(--action,#6745ca);color:white;min-width:17px;font-size:10px;font-weight:760;line-height:17px}
+.handset .hand-dock {
+  display:grid;grid-area:2/1;isolation:isolate;z-index:10;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;
+  padding:5px 6px calc(4px + var(--safe-bottom));border-top:1px solid var(--line);background:var(--panel);
+  box-shadow:0 -6px 24px #27175506
+}
+.hand-dock button {display:grid;place-items:center;align-content:center;gap:2px;padding:0;color:var(--muted);border-radius:14px}
+.hand-dock button span {border-radius:22px;position:relative;display:grid;place-items:center;width:min(54px,88%);height:30px}
+.hand-dock button b {font-size:11px;line-height:1.25;font-weight:570}
+.hand-dock button[aria-current] {color:var(--accent)}
+.hand-dock button[aria-current] span {background:var(--accent-soft)}
+.hand-dock button[aria-current] b {font-weight:760}
+.hand-dock span i {display:block;position:absolute;top:-2px;right:-2px;background:var(--action,#6745ca);color:white;border:1.5px solid var(--panel);border-radius:25px;font-size:10px;line-height:15px;font-style:normal;font-weight:720;min-width:18px;padding-inline:3px}
+.hand-dock span i.hand-warn {top:3px;right:8px;background:var(--warn);width:9px;min-width:0;height:9px;padding:0}
+.handset .hand-filters {display:flex;align-items:stretch;gap:7px;margin:0 0 14px}
+.handset .hand-filters .search-field {min-width:0;flex:1;width:auto;border-radius:14px}
+.handset .search-field svg,.handset .workbench-actions button svg,.handset .media-tabs button svg {flex:none}
+.handset :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea), .handset .search-field input {font-size:16px!important;max-width:100%;min-width:0}
+.handset :is(select,.search-field,.select-control select,input[type=text],input[type=search],.secondary,.primary,.subtle,.filterbar button) {min-height:44px}
+.handset :is(button,summary,label) {touch-action:manipulation}
+.handset button:active:not(:disabled),.handset summary:active {opacity:.73}
+.handset button:disabled {opacity:.55}
+.handset :is(.secondary,.subtle,.primary) {line-height:1.35;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.handset :is(.secondary,.primary,.subtle,.filterbar button)>svg {flex:none}
+.handset .notice {align-items:flex-start;font-size:13px;line-height:1.55;overflow-wrap:anywhere;flex-wrap:wrap;gap:7px}
+.handset .notice button {min-width:38px;min-height:38px}
+.handset .startup {min-height:var(--block);max-height:var(--block);overflow:auto;align-content:safe center;padding:calc(26px + var(--safe-top)) 18px calc(26px + var(--safe-bottom))}
+.handset dialog.hand-sheet {position:fixed;inset:auto 0 0;width:100%;margin:auto;max-width:600px;max-height:calc(var(--block) - var(--safe-top) - 12px);border:none;border-radius:26px 26px 0 0;padding:0;background:var(--panel);color:var(--text);overflow:clip;transform:translateY(var(--pull,0px));overscroll-behavior:contain}
+.hand-sheet::backdrop {background:#0b071d66}
+.hand-sheet > section {display:flex;flex-direction:column;max-height:inherit;min-height:0;padding-bottom:var(--safe-bottom)}
+.hand-sheet > section > header {padding:17px 13px 8px 20px;display:flex;align-items:center;gap:12px;position:relative;justify-content:space-between;touch-action:none;flex:none}
+.hand-sheet > section > header::before {content:"";position:absolute;top:8px;left:calc(50% - 18px);width:36px;height:4px;background:var(--line);border-radius:14px}
+.hand-sheet > section > header h2 {font-size:19px;letter-spacing:-.025em}
+.hand-sheet > section > header .touch-icon {border:0;background:var(--hover);box-shadow:none;border-radius:50%}
+.hand-sheet-body {min-height:0;overflow-y:auto;padding:0 17px 16px;overscroll-behavior:contain}
+.hand-sheet > section > footer {padding:12px 16px;display:flex;gap:10px;flex:none;border-top:1px solid var(--line)}
+.hand-sheet > section > footer .primary {flex:1}
+.hand-menu nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.hand-menu nav button {display:grid;place-items:center;align-content:center;gap:8px;background:var(--hover);font-size:13px;font-weight:640;overflow-wrap:anywhere;padding:10px 5px;min-height:80px;border-radius:16px}
+.hand-menu nav button svg {color:var(--accent)}
+.hand-menu nav button[aria-current=page] {color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px inset var(--accent)}
+.hand-menu .hand-logo {display:flex;gap:6px;align-items:center;min-height:44px;position:absolute;left:18px;top:17px;background:var(--panel);padding:0 12px 0 0}
+.hand-menu .hand-logo img {width:30px;height:30px;border-radius:8px}
+.hand-menu .hand-logo .wordmark {width:86px;height:auto}
+.hand-menu header h2 {opacity:0}
+.hand-sync {display:flex;flex:1;align-items:center;color:var(--muted);gap:10px;font-weight:550;font-size:13px;text-align:left;min-height:44px}
+.hand-sync svg {margin-left:auto}
+.handset .hand-filter-sheet .filterbar {width:100%;gap:8px;margin-bottom:12px}
+.hand-filter-sheet .secondary-filters {display:grid;grid-template-columns:1fr 1fr}
+.hand-filter-sheet .secondary-filters>svg {display:none}
+.hand-filter-sheet :is(.secondary-filters label,.inline-form) {grid-column:1/-1}
+.hand-filter-sheet .select-control select {width:100%;max-width:100%;min-height:48px;background:var(--input);border-radius:12px}
+.hand-filter-sheet .save-preset {margin:0}
+.hand-filter-sheet .inline-form>input {flex:1;min-width:0;width:auto;min-height:44px;max-width:100%}
+.hand-filter-sheet .preset button {min-height:42px}
+.handset :is(.platform-tabs,.prefs-tabs) {overflow:auto;overscroll-behavior-inline:contain;max-width:100%;scrollbar-width:none;flex-wrap:nowrap;scroll-padding-inline:8px}
+.handset :is(.platform-tabs,.prefs-tabs)::-webkit-scrollbar {display:none}
+.handset :is(.platform-tabs,.prefs-tabs) button {min-height:40px;flex:none;white-space:nowrap}
+.handset .filterbar {flex-wrap:wrap;gap:9px;margin:0 0 12px}
+.handset .filterbar .search-field {flex:1 1 180px}
+.handset .media-tabs {margin-bottom:12px;--tab-gap:2px;padding:4px 4px 0}
+.handset .media-tabs button {font-size:13px;line-height:1.27;font-weight:650;min-height:45px;padding:5px 3px;gap:6px;white-space:normal;text-align:center;min-width:0}
+.handset .media-tabs .tab-track:has(>button:nth-of-type(4)) button {flex-direction:column;font-size:11px;gap:4px;min-height:55px;overflow-wrap:anywhere}
+.handset .section-heading {gap:8px;flex-wrap:wrap;margin:17px 0 10px}
+.handset .section-heading h2 {font-size:16px}
+.handset .welcome {display:grid;gap:12px;padding:17px;border-radius:18px}
+.handset .welcome h2 {font-size:20px}
+.handset .welcome p {font-size:14px;line-height:1.65}
+.handset .welcome .workbench-actions {justify-content:flex-start;gap:6px}
+.handset .inline-form {flex-wrap:wrap}
+.handset .back-to-top {bottom:calc(var(--dock) + 12px);right:calc(13px + var(--safe-right));width:46px;height:46px}
+@media(prefers-reduced-motion:no-preference) {
+  :root:not([data-motion=less]) .hand-dock button[aria-current] span {animation:hand-activate .3s cubic-bezier(.25,.8,.25,1)}
+  :root:not([data-motion=less]) .hand-sheet[open] section {animation:hand-rise .26s cubic-bezier(.22,.8,.25,1)}
+}
+@keyframes hand-activate {0%{transform:scale(.78);opacity:.45}70%{transform:scale(1.08)}}
+@keyframes hand-rise {from{transform:translateY(24px);opacity:.45}}
+@media (max-height:520px) and (min-width:550px) {
+  .handset .app {--dock:48px}
+  .handset .hand-dock button {display:flex;justify-content:center;gap:4px}
+  .handset .hand-dock button span {width:38px}
+  .handset .hand-menu nav {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .handset .hand-menu nav button {min-height:58px;gap:3px}
+}

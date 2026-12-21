@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Isolated CI exercise only. Never install on a developer's connected phone.
+set -euo pipefail
+test "${GITHUB_ACTIONS:-}" = true && test "${RUNNER_OS:-}" = Linux || exit 2
+test -d "${RUNNER_TEMP:?}"
+export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?}}"
+export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+target="system-images;android-35;google_apis;x86_64"
+work=$(mktemp -d "$RUNNER_TEMP/hb-phone.XXXXXXXX")
+out="$PWD/output/native"
+apk="$out/Holo-Box-Android-unsigned.apk"
+bt=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+test -s "$apk"
+test -x "$bt"
+# Ephemeral device check only. The distribution key is never sent to CI.
+keytool -genkeypair -keystore "$work/check.p12" -storetype PKCS12 -alias check -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=Holo Box CI' -storepass local-smoke -keypass local-smoke
+"$bt" sign --ks "$work/check.p12" --ks-pass pass:local-smoke --out "$work/check.apk" "$apk"
+"$bt" verify --verbose "$work/check.apk"
+"$(dirname "$bt")/zipalign" -c -P 16 4 "$work/check.apk"
+df -h .
+if ! test -w /dev/kvm; then
+  test -c /dev/kvm
+  sudo chgrp "$(id -gn)" /dev/kvm
+  sudo chmod g+rw /dev/kvm
+fi
+sdkmanager --install emulator "$target" </dev/null >"$work/sdk.log" || { tail -c 700 "$work/sdk.log";exit 1; }
+printf 'no\n' | avdmanager create avd --force --name HoloSmoke --package "$target" --device pixel_5
+export ANDROID_SERIAL=emulator-5580
+emulator -avd HoloSmoke -port 5580 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory 2048 -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
+pid=$!
+cleanup() {
+  code=$?
+  if [ "$code" != 0 ]; then
+    tail -45 "$work/emulator.log"
+    timeout 5 adb logcat -d -b crash | tail -40 || true
+  fi
+  timeout 6 adb emu kill || true
+  kill "$pid" 2>/dev/null || true
+  rm -f "$work/check.p12" "$work/check.apk"
+}
+trap cleanup EXIT
+timeout 100 adb wait-for-device
+for _ in $(seq 1 100); do
+  if test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1; then break; fi
+  sleep 2
+done
+test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+adb shell input keyevent 82
+adb shell wm size 1080x2240
+adb shell wm density 420
+adb install --no-streaming "$work/check.apk"
+id=com.holobox.mobile
+adb shell am start -W -n "$id/.MainActivity"
+sleep 14
+adb shell pidof "$id"
+adb exec-out screencap -p >"$out/Android-start.png"
+# Exercise sheet navigation and Back in a running Android WebView.
+adb shell input tap 964 2018
+sleep 2
+adb exec-out screencap -p >"$out/Android-navigation.png"
+adb shell input keyevent 4
+sleep 2
+adb exec-out screencap -p >"$out/Android-back.png"
+adb shell pidof "$id"
+adb shell dumpsys package "$id" | grep -E "version(Code|Name)=" | head -3
+adb logcat -d -b crash >"$work/crash"
+if grep -F "$id" "$work/crash"; then echo "Application crashed"; exit 1; fi
+echo "Installed the release build with an isolated test signature, opened it and checked for crash reports."

@@ -14,6 +14,7 @@ import android.provider.Settings
 import android.view.View
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResult
 import androidx.core.view.ViewCompat
@@ -43,9 +44,30 @@ class HoloPortablePlugin(private val host: Activity) : Plugin(host) {
 
     private fun value(name: String, data: Any): JSObject = JSObject().apply { put(name, data) }
 
+    private var inlinePlayer: InlinePlayer? = null
+
+    @Command
+    fun inlineVideo(invoke: Invoke) {
+        host.runOnUiThread {
+            try {
+                val child = inlinePlayer ?: return@runOnUiThread invoke.reject("No view")
+                child.dispatch(invoke)
+            } catch (_: Exception) { inlinePlayer?.release(); invoke.reject("Player unavailable") }
+        }
+    }
+
+    override fun onPause(activity: AppCompatActivity) { inlinePlayer?.pause() }
+    override fun onResume(activity: AppCompatActivity) { inlinePlayer?.resume() }
+    override fun onDestroy(activity: AppCompatActivity) {
+        inlinePlayer?.release()
+        inlinePlayer = null
+    }
+
     override fun load(webView: WebView) {
         super.load(webView)
         host.runOnUiThread {
+            inlinePlayer?.release()
+            inlinePlayer=InlinePlayer(host, webView)
             receive(host.intent)
             val content = host.findViewById<View>(android.R.id.content)
             ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->

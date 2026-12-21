@@ -365,7 +365,7 @@ function FollowControls({ project, session, store, compact=false }: { project: P
       {kinds.map(kind => <label key={kind}><input type="checkbox" checked={follow.kinds.includes(kind)}
         disabled={disabled} onChange={e => void save({...follow,desktop:follow.desktop && access !== 1,kinds:e.target.checked ? [...follow.kinds,kind] : follow.kinds.filter(old => old !== kind)},true)} />{notices[kind]}</label>)}
       <label><input type="checkbox" checked={follow.desktop && access === 2} disabled={disabled || access === null}
-        onChange={e => void toggleBanner(e.target.checked)} />{tr("macOS 横幅")}</label>
+        onChange={e => void toggleBanner(e.target.checked)} />{tr("系统横幅")}</label>
       {access === 1 && <small role="status"><strong>{tr("系统未授权")}</strong> {tr("· 请前往「系统设置 → 通知 → Holo Box」允许通知。应用内提醒不受影响。")}</small>}
       {access === -1 && <small role="status">{tr("暂时无法读取系统通知权限，请重新打开提醒设置重试。")}</small>}
     </div>}

@@ -5,7 +5,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import type {MouseEvent, ReactElement} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {openUrl} from "./i18n/external";
-import {revealItemInDir} from "@tauri-apps/plugin-opener";
+import { isMobile, isWindows, showFile } from "./device";
 import {ArrowUpRight, Check, ChevronDown, Download, FolderOpen, Hash, Heart, Images, Layers, RefreshCw, Shuffle, X} from "lucide-react";
 import type {Snapshot,Member} from "./types";
 import {updateBookmark, viewerItems} from "./art-selection";
@@ -82,12 +82,14 @@ type Toast={message:string;path?:string;error?:boolean;restoreId?:string};
 // Distribute by index so the top row is also the first set in the viewer.
 function ArtGrid({children}:{children:ReactElement[]}) {
   const narrow=useMemo(()=>window.matchMedia("(max-width: 1080px)"),[]);
-  const [count,setCount]=useState(()=>narrow.matches?3:4);
+  const phone=useMemo(()=>window.matchMedia("(max-width: 600px)"),[]);
+  const [count,setCount]=useState(()=>phone.matches?2:narrow.matches?3:4);
   useEffect(()=>{
-    const update=()=>setCount(narrow.matches?3:4);
+    const update=()=>setCount(phone.matches?2:narrow.matches?3:4);
     narrow.addEventListener("change",update);
-    return ()=>narrow.removeEventListener("change",update);
-  },[narrow]);
+    phone.addEventListener("change",update);
+    return ()=>{narrow.removeEventListener("change",update);phone.removeEventListener("change",update)};
+  },[narrow,phone]);
   const columns=Array.from({length:count},()=>[] as ReactElement[]);
   children.forEach((card,i)=>columns[i%count].push(card));
   return <div className="art-grid">
@@ -201,6 +203,11 @@ export function Gallery({data,saved=false,browse,initialMember}:{initialMember?:
     setDownloading(true);notify({message:tr("正在获取图片…")});
     try{
       const file=await invoke<{path:string;original:boolean}>("download_art",{id:work.id,page});
+      if(isMobile()){
+        const saved=await showFile(file.path);
+        notify({message:saved?(file.original?tr("已导出原图"):tr("原图暂不可用，已导出预览图")):tr("已取消导出")});
+        return;
+      }
       notify({message:file.original?tr("原图已保存到「画册」"):tr("原图暂不可用，已保存预览图"),path:file.path});
     }catch(e){notify({message:errorText(e),error:true})}finally{setDownloading(false)}
   }
@@ -214,7 +221,7 @@ export function Gallery({data,saved=false,browse,initialMember}:{initialMember?:
     {toast&&<div className="art-toast" role="status">
       {toast.error?<X size={16}/>:downloading?<Download size={16}/>:<Check size={16}/>}{toast.message}
       {selected && !selected.savedAt && toast.restoreId===selected.id && tr("，关闭大图前可点回书签")}
-      {toast.path&&<button onClick={()=>void revealItemInDir(toast.path!).catch(e=>notify({error:true,message:errorText(e)}))}><FolderOpen size={15}/>{tr("在 Finder 显示")}</button>}
+      {toast.path&&<button onClick={()=>void showFile(toast.path!).catch(e=>notify({error:true,message:errorText(e)}))}><FolderOpen size={15}/>{isWindows()?tr("在文件夹中显示"):tr("在 Finder 显示")}</button>}
     </div>}
   </>;
   const names=(w:Art)=>[...new Set(w.matches.map(m=>memberName(data.members,m.member)))].join("、")||tr("成员待确认");

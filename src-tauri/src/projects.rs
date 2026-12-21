@@ -1578,6 +1578,7 @@ pub async fn deliver_desktop(app: &App, rules: &crate::workspace::AlertRules) {
     }
 }
 
+#[cfg(desktop)]
 pub mod api {
     use super::*;
     use crate::collector::{rejected, success, Output, Service};

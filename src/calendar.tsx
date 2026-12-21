@@ -1,3 +1,5 @@
+import { useHandset } from "./device";
+import { HandSheet } from "./handset";
 import {errorText} from "./i18n/errors.ts";
 import { uiLabels, unit, tr, dateFormat, locale } from "./i18n/language";
 import { useDraft, usePage } from "./browse";
@@ -271,6 +273,8 @@ export function CalendarView({ members, favorites, open, projectDays, openProjec
   projectDays: Map<string, CalendarProject[]>;
   openProject: (target: ProjectTarget) => void;
 }) {
+  const compact=useHandset();
+  const start=useRef<{x:number;y:number}|null>(null);
   const [selected, setSelected] = usePage("calendar:date",()=>new Date());
   const [result, setResult] = useState<{ month: string; entries: EntriesByDate | null } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -327,7 +331,13 @@ export function CalendarView({ members, favorites, open, projectDays, openProjec
   function toggleDetails(show: boolean, cell?: HTMLButtonElement) {
     const panel = details.current;
     const grid = monthView.current;
-    if (!panel || !grid || saving || show === expanded) return;
+    if(saving||show===expanded)return;
+    if(compact){
+      setExpanded(show);
+      if(!show)requestAnimationFrame(()=>selectedCell.current?.focus({preventScroll:true}));
+      return;
+    }
+    if (!panel || !grid) return;
     const fromCell = cell && !panel.getAnimations().length;
     before.current = {
       width: grid.getBoundingClientRect().width,
@@ -379,7 +389,7 @@ export function CalendarView({ members, favorites, open, projectDays, openProjec
 
   // WebKit can return focus to the document after a mouse click on another day.
   useEffect(() => {
-    if (!expanded) return;
+    if (!expanded||compact) return;
     function escape(event: KeyboardEvent) {
       if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
       if (event.target !== document.body && event.target instanceof Element && !event.target.closest(".calendar-layout")) return;
@@ -387,7 +397,7 @@ export function CalendarView({ members, favorites, open, projectDays, openProjec
     }
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
-  }, [expanded]);
+  }, [expanded,compact]);
 
   function selectDay(date: Date, cell: HTMLButtonElement) {
     setSelected(date);
@@ -404,93 +414,7 @@ export function CalendarView({ members, favorites, open, projectDays, openProjec
     }
   }
 
-  return <div className={`calendar-layout${expanded ? " is-expanded" : ""}`}>
-    <section className="calendar-month" ref={monthView} aria-label={tr("月历")}>
-      <header className="calendar-toolbar">
-        <h2 aria-live="polite">{monthLabel.format(selected)}</h2>
-        <div className="calendar-navigation">
-          <button className="calendar-icon-button" onClick={() => go(-1)} aria-label={tr("上个月")} title={tr("上个月")}
-            disabled={saving}><ChevronLeft size={19} /></button>
-          <button className="secondary" onClick={() => setSelected(new Date())} disabled={saving}>{tr("今天")}</button>
-          <button className="calendar-icon-button" onClick={() => go(1)} aria-label={tr("下个月")} title={tr("下个月")}
-            disabled={saving}><ChevronRight size={19} /></button>
-        </div>
-      </header>
-      <div className="calendar-grid">
-        {weekdays.map(day => <div className="calendar-weekday" key={day.getDay()}>{weekday.format(day)}</div>)}
-        {Array.from({ length: slots }, (_, index) => {
-          const date = new Date(year, month, index - first + 1, 12);
-          const key = dateKey(date);
-          if (date.getMonth() !== month) {
-            return <div className="calendar-outside" key={key} aria-hidden="true">{date.getDate()}</div>;
-          }
-          const dailyEvents = events.get(key.slice(5)) ?? [];
-          const items = custom?.[key] ?? [];
-          const remaining = dailyEvents.length + items.length - previewLimit;
-          const hasFavorite = dailyEvents.some(event => event.favorite);
-          const projects = projectDays.get(key) ?? [];
-          const reminded = projects.some(item=>item.reminder);
-          const lives = liveDays.get(key) ?? [];
-          const faceIds = [...dailyEvents.map(e => e.memberId), ...projects.flatMap(p => p.memberIds),
-            ...lives.flatMap(l => l.memberIds), ...items.flatMap(e => e.memberIds)];
-          const projectCount = new Set(projects.map(item => item.projectId)).size;
-          return <button className={`calendar-day${hasFavorite ? " has-favorite" : ""}`} key={key}
-            ref={key === selectedKey ? selectedCell : undefined}
-            aria-expanded={expanded && key === selectedKey} aria-controls="calendar-detail"
-            aria-current={key === todayKey ? "date" : undefined} disabled={saving}
-            aria-label={`${fullDate.format(date)}${dailyEvents.length ? tr("，{0} 项成员纪念日", dailyEvents.length) : ""}${hasFavorite ? tr("，含我推") : ""}${items.length ? tr("，{0} 项自订事项", items.length) : ""}${projectCount ? tr("，{0} 项企划", projectCount) : ""}${reminded ? tr("，有关注提醒") : ""}${lives.length ? tr("，{0} 场关注直播", lives.length) : ""}`}
-            onClick={event => selectDay(date, event.currentTarget)}>
-            <span className="calendar-day-top"><span className="calendar-day-number">{date.getDate()}</span>
-              <span className="calendar-markers">
-                {categories.map(({ key: kind, icon: Icon, label: labelKey }) => {
-                const label = tr(labelKey);
-                  const entries = projects.filter(p => p.section === kind);
-                  const count = kind === "live" ? lives.length : new Set(entries.map(p => p.projectId)).size;
-                  if (!count) return null;
-                  const titles = kind === "live" ? lives.map(l => l.title)
-                    : entries.map(p => (p.reminder ? tr("已关注 · ") : "") + p.title + " · " + p.label);
-                  return <span key={kind} className={`calendar-project-badge ${kind}${entries.some(p => p.reminder) ? " has-reminder" : ""}`}
-                    title={[label, ...titles].join("\n")}><Icon size={14} strokeWidth={2.4}/>{count > 1 && count}</span>;
-                })}
-              </span>
-            </span>
-            {dailyEvents.slice(0, previewLimit).map(event => {
-              const Icon = eventIcon[event.kind];
-              return <span key={anniversaryKey(event)}
-                className={`calendar-chip ${event.kind}${event.favorite ? " is-favorite" : ""}`}
-                title={`${event.name} · ${eventName[event.kind]}${event.favorite ? tr(" · 我推") : ""}`}>
-                <Icon size={12} aria-hidden="true" /><span>{event.name}</span>
-                {event.favorite && <Heart className="calendar-chip-heart" size={9} fill="currentColor" aria-hidden="true" />}
-              </span>;
-            })}
-            {items.slice(0, Math.max(0, previewLimit - dailyEvents.length)).map(item => {
-              const Icon = eventIcon[item.kind];
-              return <span key={item.id} className={`calendar-chip ${item.kind}`} title={`${item.title} · ${eventName[item.kind]}`}>
-                <Icon size={12} aria-hidden="true" /><span>{item.title}</span>
-              </span>;
-            })}
-            {remaining > 0 && <span className="calendar-more">+{remaining} {unit("项",remaining)}</span>}
-            <Faces roster={roster} ids={faceIds} uploads={items} />
-          </button>;
-        })}
-      </div>
-      <div className="calendar-legend">
-        <span><Cake size={14} className="birthday" />{tr("生日")}</span>
-        <span><Sparkles size={14} className="debut" />{tr("出道纪念日")}</span>
-        <span><Heart size={13} fill="currentColor" className="favorite-heart" />{tr("我推")}</span>
-        <span><i className="selected-day-key" aria-hidden="true" />{tr("选中")}</span>
-        <span><StickyNote size={14} />{tr("个人事项")}</span>
-        {categories.map(({ key, label, icon: Icon }) => <span key={key}>
-          <span className={`calendar-project-badge ${key}`}><Icon size={14} /></span>{tr(label)}</span>)}
-        <span><span className="calendar-project-badge has-reminder"><BellRing size={14} /></span>{tr("关注提醒")}</span>
-      </div>
-    </section>
-    <aside id="calendar-detail" className="calendar-detail" ref={details} aria-label={tr("当日详情")} inert={!expanded}>
-      <header><h2 aria-live="polite">{dayLabel.format(selected)}</h2>
-        {selectedKey === todayKey && <span className="count">{tr("今天")}</span>}
-        <button ref={closeButton} className="calendar-icon-button calendar-close" aria-label={tr("关闭当日详情")}
-          title={tr("关闭当日详情（Esc）")} disabled={saving} onClick={() => toggleDetails(false)}><X size={17} /></button>
-      </header>
+  const dayContent=<>
       <Anniversaries events={events.get(selectedKey.slice(5)) ?? []} open={open} />
       {categories.map(({ key, label, icon: Icon }) => {
         const projects = projectDays.get(selectedKey)?.filter(p => p.section === key) ?? [];
@@ -521,6 +445,115 @@ export function CalendarView({ members, favorites, open, projectDays, openProjec
         retry={() => { setResult(null); setAttempt(attempt + 1); }}
         save={(entry, id) => mutate("save_calendar_entry", { date: selectedKey, entry, id })}
         remove={id => mutate("delete_calendar_entry", { month: monthKey, id })} />
-    </aside>
+  </>;
+  return <div className={`calendar-layout${expanded && !compact ? " is-expanded" : ""}`}>
+    <section className="calendar-month" ref={monthView} aria-label={tr("月历")}>
+      <header className="calendar-toolbar">
+        <h2 aria-live="polite">{monthLabel.format(selected)}</h2>
+        <div className="calendar-navigation">
+          <button className="calendar-icon-button" onClick={() => go(-1)} aria-label={tr("上个月")} title={tr("上个月")}
+            disabled={saving}><ChevronLeft size={19} /></button>
+          <button className="secondary" onClick={() => setSelected(new Date())} disabled={saving}>{tr("今天")}</button>
+          <button className="calendar-icon-button" onClick={() => go(1)} aria-label={tr("下个月")} title={tr("下个月")}
+            disabled={saving}><ChevronRight size={19} /></button>
+        </div>
+      </header>
+      <div className="calendar-grid"
+        onTouchStart={e=>{
+          const t=e.touches[0];
+          start.current=compact && e.touches.length===1 && t.clientX>25 ? {x:t.clientX,y:t.clientY}:null;
+        }}
+        onTouchCancel={()=>{start.current=null}}
+        onTouchEnd={e=>{
+          const from=start.current, t=e.changedTouches[0];
+          start.current=null;
+          if(from&&t&&!e.touches.length&&!saving){
+            const dx=t.clientX-from.x;
+            if(Math.abs(dx)>72 && Math.abs(t.clientY-from.y)*2.5<Math.abs(dx))go(dx>0?-1:1);
+          }
+        }}>
+        {weekdays.map(day => <div className="calendar-weekday" key={day.getDay()}>{weekday.format(day)}</div>)}
+        {Array.from({ length: slots }, (_, index) => {
+          const date = new Date(year, month, index - first + 1, 12);
+          const key = dateKey(date);
+          if (date.getMonth() !== month) {
+            return <div className="calendar-outside" key={key} aria-hidden="true">{date.getDate()}</div>;
+          }
+          const dailyEvents = events.get(key.slice(5)) ?? [];
+          const items = custom?.[key] ?? [];
+          const remaining = dailyEvents.length + items.length - previewLimit;
+          const hasFavorite = dailyEvents.some(event => event.favorite);
+          const projects = projectDays.get(key) ?? [];
+          const reminded = projects.some(item=>item.reminder);
+          const lives = liveDays.get(key) ?? [];
+          const faceIds = [...dailyEvents.map(e => e.memberId), ...projects.flatMap(p => p.memberIds),
+            ...lives.flatMap(l => l.memberIds), ...items.flatMap(e => e.memberIds)];
+          const projectCount = new Set(projects.map(item => item.projectId)).size;
+          return <button className={`calendar-day${hasFavorite ? " has-favorite" : ""}`} key={key}
+            ref={key === selectedKey ? selectedCell : undefined}
+            aria-expanded={expanded && key === selectedKey} aria-controls="calendar-detail"
+            aria-current={key === todayKey ? "date" : undefined} disabled={saving}
+            aria-label={`${fullDate.format(date)}${dailyEvents.length ? tr("，{0} 项成员纪念日", dailyEvents.length) : ""}${hasFavorite ? tr("，含我推") : ""}${items.length ? tr("，{0} 项自订事项", items.length) : ""}${projectCount ? tr("，{0} 项企划", projectCount) : ""}${reminded ? tr("，有关注提醒") : ""}${lives.length ? tr("，{0} 场关注直播", lives.length) : ""}`}
+            onClick={event => selectDay(date, event.currentTarget)}>
+            <span className="calendar-day-top"><span className="calendar-day-number">{date.getDate()}</span>
+              {compact && hasFavorite && <Heart className="hand-day-favorite" size={10} fill="currentColor"/>}
+              <span className="calendar-markers">
+                {compact && [...new Set([...dailyEvents,...items].map(entry=>entry.kind))].map(kind=>{
+                  const Icon=eventIcon[kind];
+                  return <span className={"hand-day-mark "+kind} key={kind} title={eventName[kind]}><Icon size={13} /></span>;
+                })}
+                {categories.map(({ key: kind, icon: Icon, label: labelKey }) => {
+                const label = tr(labelKey);
+                  const entries = projects.filter(p => p.section === kind);
+                  const count = kind === "live" ? lives.length : new Set(entries.map(p => p.projectId)).size;
+                  if (!count) return null;
+                  const titles = kind === "live" ? lives.map(l => l.title)
+                    : entries.map(p => (p.reminder ? tr("已关注 · ") : "") + p.title + " · " + p.label);
+                  return <span key={kind} className={`calendar-project-badge ${kind}${entries.some(p => p.reminder) ? " has-reminder" : ""}`}
+                    title={[label, ...titles].join("\n")}><Icon size={14} strokeWidth={2.4}/>{count > 1 && !compact && count}</span>;
+                })}
+              </span>
+            </span>
+            {!compact && dailyEvents.slice(0, previewLimit).map(event => {
+              const Icon = eventIcon[event.kind];
+              return <span key={anniversaryKey(event)}
+                className={`calendar-chip ${event.kind}${event.favorite ? " is-favorite" : ""}`}
+                title={`${event.name} · ${eventName[event.kind]}${event.favorite ? tr(" · 我推") : ""}`}>
+                <Icon size={12} aria-hidden="true" /><span>{event.name}</span>
+                {event.favorite && <Heart className="calendar-chip-heart" size={9} fill="currentColor" aria-hidden="true" />}
+              </span>;
+            })}
+            {!compact && items.slice(0, Math.max(0, previewLimit - dailyEvents.length)).map(item => {
+              const Icon = eventIcon[item.kind];
+              return <span key={item.id} className={`calendar-chip ${item.kind}`} title={`${item.title} · ${eventName[item.kind]}`}>
+                <Icon size={12} aria-hidden="true" /><span>{item.title}</span>
+              </span>;
+            })}
+            {!compact && remaining > 0 && <span className="calendar-more">+{remaining} {unit("项",remaining)}</span>}
+            <Faces roster={roster} ids={faceIds} uploads={items} />
+          </button>;
+        })}
+      </div>
+      <div className="calendar-legend">
+        <span><Cake size={14} className="birthday" />{tr("生日")}</span>
+        <span><Sparkles size={14} className="debut" />{tr("出道纪念日")}</span>
+        <span><Heart size={13} fill="currentColor" className="favorite-heart" />{tr("我推")}</span>
+        <span><i className="selected-day-key" aria-hidden="true" />{tr("选中")}</span>
+        <span><StickyNote size={14} />{tr("个人事项")}</span>
+        {categories.map(({ key, label, icon: Icon }) => <span key={key}>
+          <span className={`calendar-project-badge ${key}`}><Icon size={14} /></span>{tr(label)}</span>)}
+        <span><span className="calendar-project-badge has-reminder"><BellRing size={14} /></span>{tr("关注提醒")}</span>
+      </div>
+    </section>
+    {compact ? expanded && <HandSheet title={dayLabel.format(selected)+(selectedKey===todayKey?" · "+tr("今天"):"")} className="calendar-sheet" close={()=>toggleDetails(false)}>
+      <div className="calendar-detail" id="calendar-detail">{dayContent}</div>
+    </HandSheet> : <aside id="calendar-detail" className="calendar-detail" ref={details} aria-label={tr("当日详情")} inert={!expanded}>
+      <header><h2 aria-live="polite">{dayLabel.format(selected)}</h2>
+        {selectedKey === todayKey && <span className="count">{tr("今天")}</span>}
+        <button ref={closeButton} className="calendar-icon-button calendar-close" aria-label={tr("关闭当日详情")}
+          title={tr("关闭当日详情（Esc）")} disabled={saving} onClick={() => toggleDetails(false)}><X size={17} /></button>
+      </header>
+      {dayContent}
+    </aside>}
   </div>;
 }

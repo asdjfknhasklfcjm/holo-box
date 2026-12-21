@@ -1,12 +1,14 @@
 //! Separate discovery index. Never insert discovered posts into activities or the member inbox.
 mod parse;
+#[cfg(desktop)]
+use crate::collector::{rejected, Output, Service};
 use crate::{
-    collector::{rejected, Output, Service},
     model::{now, Activity, Member, Source},
     provider, store,
     workspace::{config, error, set_config},
     App,
 };
+#[cfg(desktop)]
 use axum::{extract::State as ApiState, Json};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
@@ -280,6 +282,7 @@ pub fn has_post(db: &Connection, id: &str) -> Result<bool> {
     }
     Ok(false)
 }
+#[cfg(desktop)]
 fn save_policy(app: &App, p: &Policy) -> Result<()> {
     p.validate()?;
     let db = app.db()?;
@@ -706,15 +709,18 @@ fn refresh(app: &App) -> Result<()> {
     .map_err(error)?;
     Ok(())
 }
+#[cfg(desktop)]
 pub async fn api(ApiState(s): ApiState<Service>) -> Output<Value> {
     feed(&s.app).map(Json).map_err(rejected)
 }
+#[cfg(desktop)]
 pub async fn settings_api(
     ApiState(s): ApiState<Service>,
     Json(policy): Json<Policy>,
 ) -> Output<()> {
     save_policy(&s.app, &policy).map(Json).map_err(rejected)
 }
+#[cfg(desktop)]
 pub async fn refresh_api(ApiState(s): ApiState<Service>) -> Output<()> {
     refresh(&s.app).map(Json).map_err(rejected)
 }

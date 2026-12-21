@@ -195,6 +195,7 @@ pub(crate) async fn run(app: &App, c: &Client) {
         tokio::time::sleep(Duration::from_secs(1800)).await;
     }
 }
+#[cfg(desktop)]
 pub(crate) async fn api(axum::extract::State(s): axum::extract::State<Service>) -> Output<Value> {
     success(config(&*s.app.db().map_err(rejected)?, KEY))
 }

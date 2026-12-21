@@ -440,7 +440,7 @@ export function Games({
           <div className="g-bar">
             <button className="secondary" aria-pressed={showingBanner} disabled={access===null || requesting} onClick={banner}>
               <BellRing size={15} />
-              {tr("macOS 横幅 ·")} {access===1 ? tr("系统未授权") : showingBanner ? tr("开") : tr("关")}
+              {tr("系统横幅")} · {access===1 ? tr("系统未授权") : showingBanner ? tr("开") : tr("关")}
             </button>
             {access===1 && <small role="status">{tr("系统未授权，请在系统设置 → 通知中允许 Holo Box。应用内提醒仍可使用。")}</small>}
             {access===-1 && <small role="status">{tr("暂时无法读取系统通知权限，请重新打开提醒设置重试。")}</small>}

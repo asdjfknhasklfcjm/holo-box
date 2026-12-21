@@ -1,3 +1,5 @@
+import { HandSheet } from "./handset";
+import { isMobile, isWindows, isMac, showFile, useHandset } from "./device";
 import {errorText} from "./i18n/errors.ts";
 import { publisherOf, uiLabels, unit, tr, locale } from "./i18n/language";
 import { ActivitySheet } from "./post-detail";
@@ -8,8 +10,7 @@ import type { FormEvent, ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {openUrl} from "./i18n/external";
-import {revealItemInDir} from "@tauri-apps/plugin-opener";
-import { Search, ArrowDownToLine, ArrowUpRight, Bell, CheckCheck, ChevronDown, Clock3, FileVideo, FolderOpen, ListChecks, Play, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { ChevronLeft, Search, ArrowDownToLine, ArrowUpRight, Bell, CheckCheck, ChevronDown, Clock3, FileVideo, FolderOpen, ListChecks, Play, Plus, RotateCcw, Trash2 } from "lucide-react";
 import type { Activity, Snapshot } from "./types";
 import { TweetTranslationActions, useTweetTranslation } from "./tweet-translation";
 
@@ -152,21 +153,32 @@ function canDownload(item: Activity) { return isMedia(item) && !isLiveRoom(item)
 
 export function MaterialMenu({ activity }: { activity: Activity }) {
   const wb = useWorkbench();
+  const compact = useHandset();
+  const [open,setOpen] = useState(false);
   if (!isMedia(activity)) return null;
   const exists = wb.data.materials.find(item => item.id === activity.id || item.replay?.id === activity.id);
-  return <details className="material-menu">
-    <summary aria-label={tr("素材操作 {0}", activity.title)} title={tr("素材操作")}><ChevronDown size={16} /></summary>
-    <div className="material-menu-options" onClick={event => { if ((event.target as HTMLElement).closest("button")) event.currentTarget.parentElement?.removeAttribute("open"); }}>
+  const actions = <>
       <button onClick={() => exists ? wb.go({ view: "materials", materialId: exists.id }) : void wb.add(activity)}>
         <ListChecks size={15} />{exists ? tr("打开素材待办") : tr("加入素材待办")}
       </button>
       {activity.kind==="live"&&activity.liveStatus==="ended"&&<button onClick={()=>window.dispatchEvent(new CustomEvent("holo-fan",{detail:{stream:activity}}))}><Search size={15}/>{tr("同场作品与追踪")}</button>}
-      {canDownload(activity) && <>
+      {canDownload(activity) && (isMobile() ? <button onClick={()=>wb.queue(activity,1,"cover")}><ArrowDownToLine size={17}/>{modes.cover}</button> : <>
         <button onClick={() => wb.queue(activity)}><ArrowDownToLine size={15} />{tr("快捷下载")}</button>
         {(Object.keys(modes) as Mode[]).map(mode => <button key={mode} onClick={() => wb.queue(activity, 1, mode)}>{modes[mode]}</button>)}
-      </>}
+      </>)}
       <button onClick={() => void wb.perform(() => openUrl(activity.url))}><ArrowUpRight size={15} />{tr("在原站打开")}</button>
-    </div>
+  </>;
+  const label=tr("素材操作 {0}", activity.title);
+  if (compact) return <>
+    <button className="material-menu touch-icon" aria-label={label} aria-expanded={open} aria-haspopup="dialog" onClick={()=>setOpen(true)}><ChevronDown size={18} /></button>
+    {open && <HandSheet title={tr("素材操作")} close={()=>setOpen(false)} className="hand-actions">
+      <p>{activity.title}</p>
+      <nav onClick={event=>{if ((event.target as Element).closest("button")) setOpen(false)}}>{actions}</nav>
+    </HandSheet>}
+  </>;
+  return <details className="material-menu">
+    <summary aria-label={label} title={tr("素材操作")}><ChevronDown size={16} /></summary>
+    <div className="material-menu-options" onClick={event=>{if ((event.target as Element).closest("button")) event.currentTarget.parentElement?.removeAttribute("open")}}>{actions}</div>
   </details>;
 }
 
@@ -192,6 +204,10 @@ const pickPath = (kind: "folder" | "media" | "csv") => invoke<string | null>("pi
 export function DownloadSettingsPanel() {
   const wb = useWorkbench();
   const { settings } = wb.downloads;
+  if(isMobile()) return <section className="panel"><h2>{tr("下载")}</h2>
+    <p className="muted">{tr("手机支持保存封面、画作和剪辑清单。视频文件请在电脑上下载。")}</p>
+    <button className="secondary" onClick={()=>wb.go({view:"materials",downloads:true})}>{tr("查看下载队列")}</button>
+  </section>;
   return <section className="panel"><h2>{tr("下载")}</h2>
     <div className="workbench-settings">
       <div><strong>{tr("保存目录")}</strong><p className="file-path muted">{settings.folder ?? tr("影片 / Holo Box")}</p></div>
@@ -237,7 +253,7 @@ function DownloadQueue() {
   return <section className="panel queue-panel"><h2>{tr("下载队列")}</h2>
     <div className="workbench-actions muted"><span>{groups.size} {tr("项 ·")} {ordered.filter(([,g])=>g.some(active)).length} {tr("项处理中")}</span>
       {disk?.free!=null&&<span>{tr("可用")} {size(disk.free)}</span>}</div>
-    <p className="file-path muted">{tr("默认目录")}　{settings.folder??tr("影片 / Holo Box")}</p>
+    {isMobile()?<p className="muted">{tr("在下载完成后点「保存到…」将封面导出到手机。")}</p>:<p className="file-path muted">{tr("默认目录")}　{settings.folder??tr("影片 / Holo Box")}</p>}
     {disk?.issue&&<p role="alert" className="form-error">{disk.issue}{tr("。重新接入后可单独重试。")}</p>}
     {!jobs.length&&<p className="muted">{tr("暂无下载任务")}</p>}
     {ordered.map(([key,list])=>{
@@ -245,7 +261,7 @@ function DownloadQueue() {
       return <details key={key} open={failed||list.some(active)||list.length===1} className="download-group">
         <summary><strong>{first.activity.title} · P{first.part}</strong>
           <small>{list.length===2?tr("视频与封面"):first.asset==="video"?tr("视频"):tr("封面")} · {count}/{list.length} {tr("完成")}{failed?tr(" · 需处理"):list.some(active)?tr(" · 处理中"):""}</small></summary>
-        <div className="file-path muted">{first.folder}</div>
+        {!isMobile()&&<div className="file-path muted">{first.folder}</div>}
         {list.map(job => <article className="download-row" key={job.id}>
           <div><strong>{job.asset === "video" ? tr("视频") : tr("封面")} · {job.error?.startsWith("已停止")||job.error==="已取消排队"?tr("已取消"):phaseNames[job.state]}
             {job.state === "downloading" && job.progress != null ? " "+Math.round(job.progress)+"%" : ""}
@@ -253,7 +269,7 @@ function DownloadQueue() {
             {job.state==="downloading"&&<progress value={job.progress??undefined} max={100} aria-label={tr("下载进度")}/>}
             {job.state === "failed" && job.error && <span className="form-error">{errorText(job.error)}</span>}</div>
           <div className="workbench-actions">
-            {job.path&&<button className="secondary" onClick={()=>void wb.perform(()=>revealItemInDir(job.path!))}>{tr("在 Finder 显示")}</button>}
+            {job.path&&<button className="secondary" onClick={()=>void wb.perform(()=>showFile(job.path!))}>{isMobile()?tr("保存到…"):isWindows()?tr("在文件夹中显示"):tr("在 Finder 显示")}</button>}
             {job.state==="failed"&&<button className="secondary" onClick={()=>void wb.perform(()=>invoke("retry_download",{id:job.id}))}><RotateCcw size={14}/>{tr("重试")}{job.asset==="cover"?tr("封面"):tr("视频")}</button>}
             {(job.state==="pending"||(job.state==="downloading"&&job.asset==="video"))&&<button className="subtle" onClick={()=>control(job,"cancel")}>{job.state==="pending"?tr("取消排队"):tr("停止下载")}</button>}
             {!active(job)&&<button className="subtle" title={tr("仅移除记录，文件和本地关联保留")} onClick={()=>control(job,"forget")}>{tr("移除记录")}</button>}
@@ -291,6 +307,7 @@ function ExportDialog({initial,items,material,chosen,close}:{
         const path=await pickPath("csv");
         if(path) {
           await invoke("export_materials",{path,points:list.map(({m,point})=>[m.id,point.id]),includePending:pending});
+          if (isMobile() && !await showFile(path)) { tell(tr("已取消导出"));return; }
           tell(tr("已导出 ")+list.length+tr(" 条时间点"));
         }
       }
@@ -376,6 +393,9 @@ export function ConfirmDelete({ request, close }: { request: DeleteRequest; clos
 
 export function MaterialsView({ snapshot }: { snapshot: Snapshot }) {
   const wb = useWorkbench();
+  const compact=useHandset();
+  const [focused,focus]=useState(false);
+  const scroll=useRef(0);
   const [section, setSection] = usePage<"materials"|"downloads">("work:section","materials");
   const [filter, setFilter] = usePage<Stage|"all">("work:stage","all");
   const [selected, select] = usePage("work:id",localStorage.getItem("hb-material")??"");
@@ -384,7 +404,7 @@ export function MaterialsView({ snapshot }: { snapshot: Snapshot }) {
   useEffect(() => {
     if (wb.destination?.view !== "materials") return;
     setSection(wb.destination.downloads ? "downloads" : "materials");
-    if (wb.destination.materialId) { query(""); setFilter("all"); select(wb.destination.materialId); }
+    if (wb.destination.materialId) { query(""); setFilter("all"); select(wb.destination.materialId);focus(true); }
   }, [wb.destination]);
   const items = wb.data.materials.filter(item => (filter === "all" || item.stage === filter) &&
     [item.source.title,item.source.publisher,item.replay?.title,...item.markers.map(m=>m.note)].join(" ").toLowerCase().includes(q.toLowerCase().trim()));
@@ -393,11 +413,26 @@ export function MaterialsView({ snapshot }: { snapshot: Snapshot }) {
     const n=window.requestAnimationFrame(()=>document.getElementById("point-"+wb.destination?.markerId)?.scrollIntoView({block:"center"}));
     return ()=>cancelAnimationFrame(n);
   },[wb.destination,selected,wb.data.materials.length]);
-  const current = items.find(item => item.id === selected) ?? items[0];
+  const current = compact && focused ? wb.data.materials.find(item => item.id===selected)
+    : items.find(item => item.id === selected) ?? items[0];
+  const editing=!!(compact && focused && current && section==="materials");
+  function leaveDetails(){
+    focus(false);
+    if(wb.destination?.view==="materials")wb.clearDestination();
+    requestAnimationFrame(()=>document.querySelector("main")?.scrollTo({top:scroll.current,behavior:"instant"}));
+  }
   useEffect(()=>{
-    if(section!=="materials" || !current || localStorage.getItem("hb-recent")==="no")return;
+    if(!editing)return;
+    function back(e:Event){if(!e.defaultPrevented){e.preventDefault();leaveDetails()}}
+    window.addEventListener("hb-back",back);
+    if(!wb.destination?.markerId) document.querySelector("main")?.scrollTo({top:0,behavior:"instant"});
+    return ()=>window.removeEventListener("hb-back",back);
+  },[editing,selected,wb.destination]);
+
+  useEffect(()=>{
+    if(section!=="materials" || (compact && !editing) || !current || localStorage.getItem("hb-recent")==="no")return;
     localStorage.setItem("hb-material",current.id);
-  },[section,current?.id]);
+  },[section,current?.id,compact,editing]);
   const selection = useBulkSelection(wb.data.materials, items);
   const [preview,showPreview]=useState<ExportRange>();
   function remove(ids: string[], title: string, clearSelection = false) {
@@ -409,14 +444,24 @@ export function MaterialsView({ snapshot }: { snapshot: Snapshot }) {
           for (const key of Object.keys(localStorage)) if(key.startsWith("draft:fields:"+id+":"))localStorage.removeItem(key);
           if(localStorage.getItem("hb-material")===id)localStorage.removeItem("hb-material");
         }
-        if(ids.includes(selected))select("");
+        if(ids.includes(selected)){select("");if(editing)leaveDetails()}
       }
     }});
   }
+  if(editing && current) return <>
+    <div className="workbench-top hand-return">
+      <button className="subtle" onClick={leaveDetails}><ChevronLeft size={18}/>{tr("素材列表")}</button>
+      {wb.data.pending>0&&<small className="muted">{wb.data.pending} {tr("项修改等待同步")}</small>}
+    </div>
+    <MaterialDetail preview={()=>showPreview("one")} material={current} key={current.id} snapshot={snapshot}
+      onDelete={()=>remove([current.id],tr("删除这条素材？"))}/>
+    {preview && <ExportDialog initial={preview} items={items} material={current} chosen={selection.ids} close={()=>showPreview(undefined)}/>}
+    {confirmation && <ConfirmDelete request={confirmation} close={()=>setConfirmation(null)} />}
+  </>;
   return <>
     <div className="workbench-top">
       <FilterTabs<"materials" | "downloads"> id="material-section" label={tr("素材工作台")}
-        value={section} change={setSection} items={[["materials","素材待办"],["downloads","下载队列"]]} />
+        value={section} change={value=>{focus(false);setSection(value)}} items={[["materials","素材待办"],["downloads","下载队列"]]} />
       {wb.data.pending > 0 && <span className="muted">{wb.data.pending} {tr("项修改等待同步")}</span>}
     </div>
     {section === "downloads" ? <DownloadQueue /> : <>
@@ -436,13 +481,17 @@ export function MaterialsView({ snapshot }: { snapshot: Snapshot }) {
       {items.length === 0 ? wb.readError ? null : <p className="media-empty">{filter === "all" ? tr("在直播或视频卡片的素材操作中加入待办。") : tr("这个进度下还没有素材。")}</p>
         : <div className="workbench-split">
           <div className="material-list" aria-label={tr("素材列表")}>{items.map(item =>
-            <div key={item.id} className={`material-list-row${current?.id === item.id ? " selected" : ""}`}>
+            <div key={item.id} className={`material-list-row${(selection.active && compact ? selection.has(item.id) : !compact && current?.id === item.id) ? " selected" : ""}`}>
               {selection.active && <input type="checkbox" aria-label={tr("选择素材 {0}", item.source.title)} checked={selection.has(item.id)} onChange={() => selection.flip(item.id)} />}
-              <button className="material-list-item" aria-pressed={current?.id === item.id} onClick={() => select(item.id)}>
+              <button className="material-list-item" aria-pressed={compact ? selection.active?selection.has(item.id):undefined : current?.id === item.id} onClick={() => {
+                if(compact && selection.active){selection.flip(item.id);return}
+                if(compact){scroll.current=document.querySelector("main")?.scrollTop??0;focus(true)}
+                select(item.id);
+              }}>
                 <strong>{item.source.title}</strong><span>{publisherOf(item.source)} · {stageNames[item.stage]} · {item.markers.length} {tr("个时间点")}</span>
               </button>
             </div>)}</div>
-          {current && <MaterialDetail preview={()=>showPreview("one")} key={current.id} material={current} snapshot={snapshot}
+          {!compact && current && <MaterialDetail preview={()=>showPreview("one")} key={current.id} material={current} snapshot={snapshot}
             onDelete={() => remove([current.id], tr("删除这条素材？"))} />}
         </div>}
     </>}
@@ -501,6 +550,7 @@ function MaterialDetail({ material, snapshot, onDelete, preview }: { preview:()=
     </div>}
     <div className="workbench-actions">
       <button className="secondary" onClick={()=>window.dispatchEvent(new CustomEvent("holo-fan",{detail:{stream:activity,chinese:true}}))}><Search size={15}/>{tr("找中文切片")}</button>
+      {!isMobile()&&<>
       {file && <button className="secondary" onClick={() => wb.play(activity, material.id, part, null, true)}><FileVideo size={15} />{tr("播放本地素材")}</button>}
       <button className="subtle" onClick={() => void wb.perform(async () => {
         const path = await pickPath("media");
@@ -512,10 +562,11 @@ function MaterialDetail({ material, snapshot, onDelete, preview }: { preview:()=
       <label className="workbench-control part-control" title={tr("本地文件 0 秒对应的原片秒数")}>{tr("原片偏移（秒）")}<input type="number" step=".001" value={offset} placeholder={file ? String(file.offsetMs / 1000) : "0"} onChange={e => setOffset(e.target.value)} /></label>
       {file && offset !== "" && <button className="subtle" onClick={() => void wb.perform(() =>
         invoke("link_local_media", { entry: { ...file, offsetMs: Math.round(Number(offset) * 1000) } }))}>{tr("保存偏移")}</button>}
-      {file && <span className="file-path muted" title={file.path}>{file.path.split("/").at(-1)} {tr("· 偏移")} {file.offsetMs / 1000} {tr("秒")}</span>}
+      {file && <span className="file-path muted" title={file.path}>{file.path.split(/[\\/]/).at(-1)} {tr("· 偏移")} {file.offsetMs / 1000} {tr("秒")}</span>}
+      </>}
     </div>
-    {alternateDownload?.path && <div className="workbench-actions">
-      <span className="file-path muted" title={alternateDownload.path}>{tr("已下载 ·")} {alternateDownload.path.split("/").at(-1)}</span>
+    {!isMobile() && alternateDownload?.path && <div className="workbench-actions">
+      <span className="file-path muted" title={alternateDownload.path}>{tr("已下载 ·")} {alternateDownload.path.split(/[\\/]/).at(-1)}</span>
       <button className="secondary" onClick={() => void wb.perform(async () => {
         await invoke("link_local_media", { entry: { id: activity.id, part, path: alternateDownload.path, offsetMs: 0 } });
         setOffset("");
@@ -531,7 +582,7 @@ function MaterialDetail({ material, snapshot, onDelete, preview }: { preview:()=
       {deleting && <ConfirmDelete close={()=>removeMarker(null)} request={{title:tr("删除这个时间点？"),description:deleting.note || tr("起止时间和备注会一起移除。"),run:async()=>{ await wb.change({type:"removeMarker",id:material.id,markerId:deleting.id}) }}}/>}
       {draftError && <p role="alert">{tr("无法保存本机草稿，请先保存时间点。")}</p>}
       {newMarker && <MarkerEditor key={newMarker.id} marker={newMarker} materialId={material.id} done={()=>setEditing(null)} />}
-      {!editing && material.markers.length === 0 && <p className="muted">{tr("播放时按 M 记录当前位置。")}</p>}
+      {!editing && material.markers.length === 0 && <p className="muted">{isMobile()?tr("在播放器里轻点「记时间点」，或在这里手动填写。"):tr("播放时按 M 记录当前位置。")}</p>}
       {[...material.markers].sort((a,b) => a.part-b.part || (a.startMs ?? Number.MAX_SAFE_INTEGER)-(b.startMs ?? Number.MAX_SAFE_INTEGER) || a.markedAt-b.markedAt)
         .map(marker => editing?.id === marker.id ? <MarkerEditor key={marker.id} marker={marker} materialId={material.id} done={() => setEditing(null)} />
           : <div className={"marker-row"+(wb.destination?.markerId===marker.id?" matched":"")} id={"point-"+marker.id} key={marker.id}>
@@ -561,6 +612,7 @@ function MaterialDetail({ material, snapshot, onDelete, preview }: { preview:()=
 function DownloadActions({ activity, part }: { activity: Activity; part: number }) {
   const wb = useWorkbench();
   const [mode, setMode] = useState<Mode | "default">("default");
+  if(isMobile())return <button className="secondary" onClick={()=>wb.queue(activity,part,"cover")}><ArrowDownToLine size={16}/>{tr("下载封面")}</button>;
   return <div className="workbench-actions download-actions">
     <select aria-label={tr("下载项目")} value={mode} onChange={e => setMode(e.target.value as Mode | "default")}>
       <option value="default">{tr("默认下载模式")}</option>
@@ -818,15 +870,16 @@ export function RuleSettings({snapshot,browseMembers,submitted,initialMember}:{i
       <p className="muted">{tr("联动嘉宾可出现在我推筛选里。收件箱认发布者，单场加入日历不会额外弹窗。企划提醒在企划详情单独管理。")}</p>
       {!!submitted && <small>{tr("最近一次我推通知提交给系统 ·")} {windowTime(submitted)}</small>}
     </section>
-      <section className="panel"><h2>{tr("macOS 系统通知")}</h2>
+      <section className="panel"><h2>{isMac()?tr("macOS 系统通知"):tr("系统通知")}</h2>
+        {isMobile()&&<p className="muted">{tr("手机在应用打开时同步。系统暂停应用后可能收不到即时提醒，重新打开时会补收信息。")}</p>}
         <p className="muted">{tr("下列事件开关只控制我推横幅。推文、投稿和直播仍会进入收件箱。")}</p>
         <div className="workbench-actions">
           {permission === 2 ? <span>{tr("已授权")}</span> : <button className="primary" onClick={() => void wb.perform(async () => {
             setPermission(await invoke<number>("notification_access", { request: true }));
           })}><Bell size={16} />{tr("启用系统通知")}</button>}
-          {permission===2 && <button className="secondary" onClick={()=>void wb.perform(()=>invoke("test_banner"),tr("测试已提交系统，是否显示由 macOS 决定"))}>{tr("发送测试通知")}</button>}
+          {permission===2 && <button className="secondary" onClick={()=>void wb.perform(()=>invoke("test_banner"),tr("测试通知已提交，显示方式取决于系统设置"))}>{tr("发送测试通知")}</button>}
           {permission===-1 && <span>{tr("无法读取系统授权")}</span>}
-          {permission === 1 && <span className="muted">{tr("可在「系统设置 → 通知」启用 Holo Box。")}</span>}
+          {permission === 1 && <button className="secondary" onClick={()=>void wb.perform(()=>invoke("open_notification_settings"))}>{tr("打开系统通知设置")}</button>}
         </div>
         <label className="workbench-control"><input type="checkbox" checked={!!rules.dynamics} onChange={e=>void updateRules({...rules,dynamics:e.target.checked})}/>{tr("将 B 站图文动态收进我推")}</label>
         <AlertChecks values={wb.data.rules.enabled} change={enabled => updateRules({ ...wb.data.rules, enabled })} />

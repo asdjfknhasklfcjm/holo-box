@@ -1,3 +1,4 @@
+import { useHandset } from "./device";
 import { tr } from "./i18n/language";
 import { MotionBookmark } from "./motion-bookmark";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -145,6 +146,69 @@ export function ArtViewer({items,index,select,actions,children,member}:{items:Ar
     setPrevious(null);
   }
   const {stage,drag,view,setView,zoom,clamp}=useArtZoom(stop);
+  const phone=useHandset();
+  const fingers=useRef(new Map<number,{x:number;y:number}>());
+  const first=useRef<{x:number;y:number;t:number}|null>(null);
+  const tap=useRef<{x:number;y:number;t:number}|null>(null);
+  const pinch=useRef<{distance:number;x:number;y:number;start:Transform}|null>(null);
+  function startTouch(e:React.PointerEvent<HTMLDivElement>){
+    const point={x:e.clientX,y:e.clientY};
+    const touches=fingers.current;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    touches.set(e.pointerId,point);
+    stop();
+    if(touches.size===1){
+      first.current={...point,t:performance.now()};
+      drag.current={x:point.x-view.x,y:point.y-view.y};
+    } else {
+      first.current=null;tap.current=null;drag.current=null;
+      const [a,b]=Array.from(touches.values()),box=e.currentTarget.getBoundingClientRect();
+      pinch.current={distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),
+        x:(a.x+b.x)/2-box.left-box.width/2,y:(a.y+b.y)/2-box.top-box.height/2,start:view};
+    }
+  }
+  function moveTouch(e:React.PointerEvent<HTMLDivElement>){
+    const touches=fingers.current;
+    if(!touches.has(e.pointerId))return;
+    touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(touches.size===2 && pinch.current){
+      const {distance,x,y,start}=pinch.current;
+      const [a,b]=Array.from(touches.values()),box=e.currentTarget.getBoundingClientRect();
+      const scale=Math.max(1,Math.min(6,start.scale*Math.hypot(a.x-b.x,a.y-b.y)/distance));
+      setView(clamp({scale,
+        x:(a.x+b.x)/2-box.left-box.width/2+(start.x-x)*scale/start.scale,
+        y:(a.y+b.y)/2-box.top-box.height/2+(start.y-y)*scale/start.scale}));
+    }else if(drag.current && view.scale>1) {
+      setView(clamp({...view,x:e.clientX-drag.current.x,y:e.clientY-drag.current.y}));
+    }
+  }
+  function endTouch(e:React.PointerEvent<HTMLDivElement>,cancelled=false){
+    const touches=fingers.current;
+    if(!touches.delete(e.pointerId))return;
+    const point=first.current;
+    first.current=null;pinch.current=null;
+    if(touches.size===1){
+      const last=Array.from(touches.values())[0];drag.current={x:last.x-view.x,y:last.y-view.y};
+    }else drag.current=null;
+    if(!point||touches.size||cancelled)return;
+    const now=performance.now(),dx=e.clientX-point.x,dy=e.clientY-point.y;
+    if(Math.hypot(dx,dy)<10&&now-point.t<320){
+      const prior=tap.current;
+      if(prior && now-prior.t<330&&Math.hypot(point.x-prior.x,point.y-prior.y)<36){
+        const box=e.currentTarget.getBoundingClientRect();
+        zoom(view.scale>1?0:2.3,e.clientX-box.left-box.width/2,e.clientY-box.top-box.height/2);
+        tap.current=null;
+      }else tap.current={...point,t:now};
+      return;
+    }
+    tap.current=null;
+    if(view.scale>1||now-point.t>850)return;
+    if(Math.abs(dx)>50&&Math.abs(dx)>1.4*Math.abs(dy))move(dx>0?-1:1);
+    else if(Math.abs(dy)>72&&Math.abs(dy)>2*Math.abs(dx)){
+      if(work.pages>1)changePage(dy>0?-1:1);
+      else if(dy>0)close();
+    }
+  }
   const current={work,page,index,view};
   const layers=previous?[previous,current]:[current];
 
@@ -232,8 +296,8 @@ export function ArtViewer({items,index,select,actions,children,member}:{items:Ar
     <header><div className="art-attribution"><strong>{work.author}</strong><span>{member}</span></div>
       <div className="art-viewer-actions">
         <BookmarkArt work={work} actions={actions}/>
-        <button disabled={actions.downloading} onClick={()=>actions.download(work,page)}><Download size={17}/>{tr("下载")}</button>
-        <button onClick={()=>actions.source(work)}><ExternalLink size={16}/>{tr("原帖")}</button>
+        <button aria-label={tr("下载")} disabled={actions.downloading} onClick={()=>actions.download(work,page)}><Download size={17}/>{tr("下载")}</button>
+        <button aria-label={tr("原帖")} onClick={()=>actions.source(work)}><ExternalLink size={16}/>{tr("原帖")}</button>
         <button aria-label={tr("关闭画作")} onClick={close}><X size={20}/></button>
       </div>
     </header>
@@ -245,10 +309,12 @@ export function ArtViewer({items,index,select,actions,children,member}:{items:Ar
     </div>
     <div className="art-stage" ref={stage} style={{cursor:view.scale>1?"grab":"zoom-in"}}
       onContextMenu={e=>actions.context(e,work,page)}
-      onDoubleClick={()=>view.scale>1?zoom(0):zoom(2)}
-      onPointerDown={e=>{if(e.button===0 && view.scale>1){e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX-view.x,y:e.clientY-view.y}}}}
-      onPointerMove={e=>{if(drag.current)setView(clamp({...view,x:e.clientX-drag.current.x,y:e.clientY-drag.current.y}))}}
-      onLostPointerCapture={()=>drag.current=null}>
+      onDoubleClick={()=>{if(!phone)view.scale>1?zoom(0):zoom(2)}}
+      onPointerDown={e=>{if(e.pointerType==="touch"){startTouch(e);return}if(e.button===0 && view.scale>1){e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX-view.x,y:e.clientY-view.y}}}}
+      onPointerMove={e=>{if(e.pointerType==="touch"){moveTouch(e);return}if(drag.current)setView(clamp({...view,x:e.clientX-drag.current.x,y:e.clientY-drag.current.y}))}}
+      onPointerUp={e=>endTouch(e)}
+      onPointerCancel={e=>endTouch(e,true)}
+      onLostPointerCapture={e=>{endTouch(e,true);if(!fingers.current.size)drag.current=null}}>
       {layers.map(frame=> {
         const outgoing=frame===previous;
         const {scale,x,y}=frame.view;
@@ -269,7 +335,7 @@ export function ArtViewer({items,index,select,actions,children,member}:{items:Ar
         <button aria-label={tr("上一张")} disabled={page===0} onClick={()=>changePage(-1)}><ChevronLeft size={17}/></button>
         {tr("第")} {page+1} / {work.pages} {tr("张")}
         <button aria-label={tr("下一张")} disabled={page+1===work.pages} onClick={()=>changePage(1)}><ChevronRight size={17}/></button>
-      </div> : <small>{tr("滚轮缩放 · 拖动查看")}</small>}
+      </div> : <small>{phone?tr("双指缩放 · 左右切换"):tr("滚轮缩放 · 拖动查看")}</small>}
     </footer>
     {children}
   </dialog>;

@@ -1,13 +1,15 @@
 // Collection is shared. Image bytes and downloads remain on the viewing device.
 pub mod images;
 mod sources;
+#[cfg(desktop)]
+use crate::collector::{rejected, success, Output, Service};
 use crate::{
-    collector::{rejected, success, Output, Service},
     model::{now, Member},
     store,
     workspace::error,
     App,
 };
+#[cfg(desktop)]
 use axum::{extract::State as ApiState, Json};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
@@ -392,9 +394,11 @@ pub async fn run(app: &App, client: &reqwest::Client) {
         }
     }
 }
+#[cfg(desktop)]
 pub async fn api(ApiState(s): ApiState<Service>) -> Output<Gallery> {
     success(feed(&*s.app.db().map_err(rejected)?, &s.app.members))
 }
+#[cfg(desktop)]
 pub async fn write_api(ApiState(s): ApiState<Service>, Json(change): Json<Edit>) -> Output<()> {
     edit(&mut *s.app.db().map_err(rejected)?, change).map_err(rejected)?;
     s.app.gallery_wake.notify_one();

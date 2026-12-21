@@ -32,6 +32,17 @@
         "enable": true,
         "scope": []
       }
-    }
+    },
+    "windows": [
+      {
+        "label": "main",
+        "title": "Holo Box",
+        "width": 1240,
+        "height": 830,
+        "minWidth": 760,
+        "minHeight": 570,
+        "useHttpsScheme": true
+      }
+    ]
   }
 }

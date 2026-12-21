@@ -5,8 +5,9 @@ pub mod indie;
 mod news;
 mod offline;
 mod shops;
+#[cfg(desktop)]
+use crate::collector::{rejected, success, Output, Service};
 use crate::{
-    collector::{rejected, success, Output, Service},
     now,
     workspace::{config, set_config},
     App,
@@ -338,9 +339,11 @@ pub async fn run(app: &App, client: &Client) {
         force = tokio::select! {_=REFRESH.notified()=>true,_=tokio::time::sleep(Duration::from_secs(60))=>false};
     }
 }
+#[cfg(desktop)]
 pub async fn data_api(axum::extract::State(s): axum::extract::State<Service>) -> Output<Catalog> {
     success(config(&*s.app.db().map_err(rejected)?, CACHE))
 }
+#[cfg(desktop)]
 pub async fn refresh_api() -> Output<()> {
     REFRESH.notify_one();
     success(Ok(()))

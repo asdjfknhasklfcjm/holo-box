@@ -41,6 +41,11 @@ import { ProjectSources, ProjectsView, ProjectSummary, useCalendarProjects, useP
 import type { ProjectTarget } from "./projects";
 import "./styles.css";
 import "./experience.css";
+import { HandNav, HandFilters } from "./handset";
+import { PortablePlayer } from "./portable-player";
+import { initDevice, isMac, isMobile, isWindows, useDeviceBack, useHandset } from "./device";
+import "./handset.css";
+import "./handset-content.css";
 
 const platforms: Record<Platform, string> = uiLabels({ x: "X", youtube: "YouTube", bilibili: "B 站" });
 const kinds = uiLabels({ post: "推文", dynamic: "图文动态", video: "视频投稿", short: "Shorts", live: "直播" });
@@ -240,7 +245,7 @@ function LiveCard({ activity, member }: { activity: Activity; member?: Member })
     </div>
     <div className="live-details">
       <div className="live-title">{activity.title}</div>
-      <div className="live-by"><Avatar member={member} size="small" />{publisherOf(activity)}<PlatformPill platform={activity.platform} /></div>
+      <div className="live-by"><Avatar member={member} size="small" /><span className="live-publisher">{publisherOf(activity)}</span><PlatformPill platform={activity.platform} /></div>
     </div>
   </button><MaterialMenu activity={activity} /></article>;
 }
@@ -514,6 +519,8 @@ function Sidebar({ data, view, setView }: { data: Snapshot; view: View; setView:
   const enabled = data.sources.filter(source => source.enabled);
   const errors = enabled.filter(source => source.error).length;
   const status = data.syncing ? tr("正在同步") : errors ? tr("{0} 个来源待恢复", errors) : tr("{0} 个来源已启用", enabled.length);
+  const phone=useHandset();
+  if(phone)return <HandNav view={view} views={views} setView={setView} status={status} warning={!!errors} unread={unread}/>;
   return <aside className="sidebar">
     <div className="logo"><img src={appIcon} alt="" /><Wordmark /></div>
     <nav aria-label={tr("应用导航")}>
@@ -597,13 +604,16 @@ function FeedView({ data, view, changeView, save, open, bookmarks, liveControls,
     (!page || preset.kind === "all" || page.some(kind => kind === preset.kind)) &&
     (preset.platform === "all" || allowedPlatforms.some(([platform]) => platform === preset.platform)) &&
     filterOptions(view, preset.platform).allowedRoles.some(role => preset.role === "all" || preset.role === role));
-  return <>
-    <div className="filterbar">
-      {allowedPlatforms.length > 1 ? <FilterTabs<string> id="feed-platform" label={tr("平台筛选")}
-        value={filters.platform} change={key => setFilter("platform", key)}
-        items={[["all", "全部平台"], ...allowedPlatforms]} /> : <PlatformPill platform={allowedPlatforms[0][0]} />}
+  const phone=useHandset();
+  const base=normalizeFilters(view,defaultFilters);
+  const extra=[filters.member!=="all",filters.role!=="all",filters.platform!==base.platform,filters.kind!==base.kind].filter(Boolean).length;
+  const searchBox=(
       <label className="search-field"><Search size={16} /><input aria-label={tr("搜索活动")} placeholder={view === "tweets" ? tr("搜索推文") : view === "dynamics" ? tr("搜索 B 站动态") : view === "videos" ? tr("搜索视频") : view === "shorts" ? tr("搜索 Shorts") : tr("搜索活动")} value={query} onChange={e => setQuery(e.target.value)} /></label>
-    </div>
+  );
+  const platformBar=<>{allowedPlatforms.length > 1 ? <FilterTabs<string> id="feed-platform" label={tr("平台筛选")}
+        value={filters.platform} change={key => setFilter("platform", key)}
+        items={[["all", "全部平台"], ...allowedPlatforms]} /> : <PlatformPill platform={allowedPlatforms[0][0]} />}</>;
+  const advanced=<>
     <div className="filterbar secondary-filters">
       <SlidersHorizontal size={15} className="muted" />
       {view !== "videos" && allowedKinds.length > 1 && <Choice label={tr("活动类型")} value={filters.kind}
@@ -617,11 +627,6 @@ function FeedView({ data, view, changeView, save, open, bookmarks, liveControls,
         title={tr("本人发布或参与的活动，通知仅跟随发布者")} aria-pressed={favoriteOnly} onClick={() => setFilter("favoritesOnly", !filters.favoritesOnly)}><Heart size={15} /> {favoriteOnly?tr("我推 · 含参与"):tr("我推")}</button>}
       <button className="subtle save-preset" onClick={() => setAdding(!adding)}><Bookmark size={15} /> {tr("保存筛选")}</button>
     </div>
-    {(query.trim()||favoriteOnly||filters.member!=="all"||filters.role!=="all"||filters.platform!==normalizeFilters(view,defaultFilters).platform||filters.kind!==normalizeFilters(view,defaultFilters).kind)&&<div className="workbench-top">
-      <button className="subtle" onClick={()=>{setQuery("");setFilters(normalizeFilters(view,defaultFilters))}}>{tr("清除本页筛选")}</button>
-      {favoriteOnly&&!data.settings.favorites.length&&<button className="secondary" onClick={()=>changeView("members")}>{tr("选择我推")}</button>}
-      {!!query.trim()&&<button className="secondary" onClick={()=>window.dispatchEvent(new CustomEvent("history-query",{detail:query}))}><Search size={14}/>{tr("在本机历史中查找")}</button>}
-    </div>}
     {presets.length > 0 && <div className="presets">
       {presets.map(preset => <span className="preset" key={preset.id}>
         <button onClick={() => setFilters(normalizeFilters(view, preset))}>{preset.name}</button>
@@ -637,6 +642,24 @@ function FeedView({ data, view, changeView, save, open, bookmarks, liveControls,
     }}><input aria-label={tr("筛选预设名称")} placeholder={tr("例如 我推 · 仅直播")} maxLength={40} value={presetName} onChange={e => setPresetName(e.target.value)} required autoFocus />
       <button className="primary" type="submit">{tr("保存")}</button>
     </form>}
+  </>;
+  const clearFilters=<>
+    {(query.trim()||favoriteOnly||filters.member!=="all"||filters.role!=="all"||filters.platform!==normalizeFilters(view,defaultFilters).platform||filters.kind!==normalizeFilters(view,defaultFilters).kind)&&<div className="workbench-top">
+      <button className="subtle" onClick={()=>{setQuery("");setFilters(normalizeFilters(view,defaultFilters))}}>{tr("清除本页筛选")}</button>
+      {favoriteOnly&&!data.settings.favorites.length&&<button className="secondary" onClick={()=>changeView("members")}>{tr("选择我推")}</button>}
+      {!!query.trim()&&<button className="secondary" onClick={()=>window.dispatchEvent(new CustomEvent("history-query",{detail:query}))}><Search size={14}/>{tr("在本机历史中查找")}</button>}
+    </div>}
+  </>;
+  return <>
+    {phone ? <HandFilters search={searchBox} favorites={favoriteOnly} count={visible.length}
+      filters={extra} toggleFavorites={()=>setFilter("favoritesOnly",!filters.favoritesOnly)}
+      reset={()=>{setQuery("");setFilters(base);setAdding(false)}}>
+      <div className="filterbar">{platformBar}</div>
+      {advanced}{clearFilters}
+    </HandFilters> : <>
+      <div className="filterbar">{platformBar}{searchBox}</div>
+      {advanced}{clearFilters}
+    </>}
     {pendingVideos > 0 && <p className="notice muted" role="status">{tr("有")} {pendingVideos} {tr("条 YouTube 投稿正在核对类型。")}</p>}
     {view === "videos" || view === "shorts" || view === "replays" ? <VideosSection view={view} key={JSON.stringify([filters, query])} context={JSON.stringify([filters,query])}
       activities={timeline} members={memberMap} now={data.now} open={open} bookmarks={bookmarks} />
@@ -1084,6 +1107,14 @@ function App({overview}: {overview:boolean}) {
     stopMotion();
     commit();
   };
+  useDeviceBack(()=>{
+    if(projectTarget && view==="projects"){setProjectTarget(null);return true}
+    if(view==="settings" && group!=="general"){groupTo("general");focus("");addSource(false);return true}
+    const last=backStack.current.pop();
+    if(last){changeView(last,false,true);return true}
+    if(view!=="all"){changeView("all",false,true);return true}
+    return false;
+  });
   const preferences=(g:Group,id="")=>{detail("");focus(id);addSource(false);groupTo(g);changeView("settings")};
   useEffect(()=>{
     const enter=(ev:Event)=>{detail(""); searchFor(null); showFan((ev as CustomEvent<FanTarget>).detail);changeView("fan")};
@@ -1097,7 +1128,7 @@ function App({overview}: {overview:boolean}) {
       else if(payload!=="show")preferences(payload==="notifications"?"notifications":"general");
     }).catch(()=>()=>{});
     const key=(e:KeyboardEvent)=>{
-      if(!e.metaKey||e.isComposing||document.querySelector("dialog[open]"))return;
+      if(!(isWindows()?e.ctrlKey:e.metaKey)||e.isComposing||document.querySelector("dialog[open]"))return;
       if(e.key.toLowerCase()==="k"){e.preventDefault();searchFor("");return}
       if(e.key==="["){e.preventDefault();const v=backStack.current.pop();if(v)changeView(v,false,true);return}
       if(e.key===","){e.preventDefault();preferences("general")}
@@ -1179,7 +1210,7 @@ function App({overview}: {overview:boolean}) {
     : lastSuccess ? tr("最近更新 · {0}", relative(lastSuccess,data.now)) : tr("等待首次同步");
   const tabs = view === "live" || view === "replays" ? liveTabs : view === "videos" || view === "shorts" ? videoTabs
     : view === "tweets" || view === "dynamics" ? postTabs : null;
-  return <div className="app">
+  return <div className="app" data-page={view}>
     <Sidebar data={data} view={view} setView={(v,a)=>{if(v==="settings"){focus("");addSource(false);groupTo(a===undefined?"sources":"general")}changeView(a===false?currentView.current:lastTab(v),a)}} />
     {search!==null && <HistorySearch data={data} projects={projects.data?.projects??[]} seed={search} close={()=>searchFor(null)} member={detail} project={id=>openProject({projectId:id})} navigate={changeView}
       row={a=><ActivityRow key={a.id} activity={a} member={data.members.find(m=>m.id===a.memberIds[0])} now={data.now} select={()=>open(a.url)} bookmarks={bookmarks}/>}/>}
@@ -1193,13 +1224,13 @@ function App({overview}: {overview:boolean}) {
           {view === "all" && <p>{day(data.now)}</p>}
         </div>
           <div className="header-actions">
-            <button className="secondary global-button" title={tr("搜索全部内容（⌘K）")} aria-label={tr("全局搜索")} onClick={()=>searchFor("")}><Search size={15}/><kbd>⌘ K</kbd></button>
+            <button className="secondary global-button" title={isMobile()?tr("全局搜索"):isWindows()?tr("搜索全部内容（Ctrl+K）"):tr("搜索全部内容（⌘K）")} aria-label={tr("全局搜索")} onClick={()=>searchFor("")}><Search size={17}/><kbd>{isWindows()?"Ctrl K":"⌘ K"}</kbd></button>
           {view !== "calendar" && <>
             {data.collector && !data.collector.connected
               ? <span className="muted"><WifiOff size={16} /> {tr("采集服务离线 · 本机缓存")}</span>
               : offline ? <span className="muted"><WifiOff size={16} /> {tr("离线")}</span> :
               <span className="muted">{status}</span>}
-            <button className="secondary" onClick={() => void run(async () => {
+            <button className="secondary header-refresh" aria-label={syncing?tr("同步中"):projectPage?tr("刷新企划"):localPage?tr("重新读取"):tr("刷新来源")} onClick={() => void run(async () => {
               if(view==="fan") {window.dispatchEvent(new Event("fan-refresh"));}
               else if (localPage) { await wb.refresh(); } else if (projectPage) {
                 await projects.rescan();
@@ -1260,7 +1291,7 @@ class AppBoundary extends Component {
   static getDerivedStateFromError() { return {failed:true}; }
   render() {
     const {failed,overview}=this.state;
-    if(!failed) return <WorkbenchProvider><App overview={overview}/></WorkbenchProvider>;
+    if(!failed) return <WorkbenchProvider><App overview={overview}/>{!isMac()&&<PortablePlayer/>}</WorkbenchProvider>;
     return <section className="startup" role="alert">
       <img src={appIcon} alt="" /><h1>{tr("界面加载失败")}</h1>
       {!overview && <button className="primary" onClick={()=>this.setState({failed:false,overview:true})}>{tr("返回活动总览")}</button>}
@@ -1271,6 +1302,7 @@ class AppBoundary extends Component {
 
 async function start() {
   const root = createRoot(document.getElementById("root")!);
+  await initDevice();
   let interrupted = false;
   if (isTauri()) {
     try {

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; frame-src https://www.youtube.com; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>YouTube</title>
+<style>html,body,#player{width:100%;height:100%;margin:0;padding:0;background:#000;border:none;overflow:hidden;display:block}</style>
+</head>
+<body>
+<iframe id="player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+ title="YouTube" src="https://www.youtube.com/embed/__ID__?enablejsapi=1&amp;playsinline=1&amp;start=__START__&amp;hl=__LANG__&amp;autoplay=__PLAY__&amp;origin=https%3A%2F%2F__APP__"></iframe>
+<script>
+  let player,failed=false;
+  window.onYouTubeIframeAPIReady=()=>{
+    player=new YT.Player('player',{events:{onError:()=>{failed=true}}});
+  };
+  // Numeric responses only. Never bridge untrusted page text or third party code
+  // back into the app. The parent reads a time only for an active video.
+  window.hbPosition=()=>{
+    if (failed) return -2;
+    if (!player || typeof player.getPlayerState!=="function" || ![1,2].includes(player.getPlayerState())) return -1;
+    const t=player.getCurrentTime();
+    return Number.isFinite(t)&&t>=0 ? Math.round(t*1000) : -1;
+  };
+  window.hbPause=()=>{ if(player&&player.pauseVideo)player.pauseVideo() };
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

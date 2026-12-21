@@ -41,8 +41,18 @@ while IFS= read -r -d '' app; do
       xcrun simctl io "$udid" screenshot "$out/Simulator-start.png"
       data=$(xcrun simctl get_app_container "$udid" "$id" data)
       find "$data" -name holo-box.sqlite3 -size +0 | grep -q holo-box
+      python3 - "$data" <<'PY'
+import pathlib,sqlite3,sys
+p=next(pathlib.Path(sys.argv[1]).rglob('holo-box.sqlite3'))
+con=sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+assert con.execute("pragma quick_check").fetchone()==("ok",)
+print("SQLite health check passed")
+PY
       xcrun simctl terminate "$udid" "$id"
       xcrun simctl shutdown "$udid"
+    else
+      echo "No iPhone simulator is installed" >&2
+      exit 1
     fi
   fi
   exit 0

@@ -4,9 +4,9 @@ import { readInterface } from "./interface-settings";
 import {LanguagePicker} from "./i18n/picker";
 import {tr} from "./i18n/language";
 import { applyPalette, PalettePicker } from "./palette-picker";
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import {resolveResource} from "@tauri-apps/api/path";
+import { device, isMobile, isWindows } from "./device";
 import {revealItemInDir} from "@tauri-apps/plugin-opener";
 import { Bell, ChevronRight, Database, Download, LifeBuoy, Palette, Radio, Search, Settings2 } from "lucide-react";
 import {ConfirmDelete, DownloadSettingsPanel, RuleSettings, useWorkbench} from "./workbench";
@@ -66,17 +66,17 @@ function Storage({options,clean,data}:{options?:Options;clean:()=>Promise<void>;
     <section className="panel"><div className="section-heading"><h2>{tr("本机资料备份")}</h2>
       <button className="primary" disabled={blocked} onClick={()=>void execute(async()=>{await personal("create");await refresh();tell(tr("已在本机创建备份"))})}>{tr("创建备份")}</button></div>
       <p className="muted">{tr("保存我推与来源、收藏、企划关注、日历、素材及时间点、本地文件关联和主要偏好。不会复制视频、封面、浏览记录或通知正文。")}</p>
-      <p className="muted">{tr("备份保存在此 Mac，包含订阅地址和个人路径，请妥善保管。")}{blocked && !busy && tr("请等待采集服务连接和素材同步完成。")}</p>
+      <p className="muted">{isMobile()?tr("备份只保存在本应用内，卸载时可能一并删除。"):tr("备份保存在本机，包含订阅地址和个人路径，请妥善保管。")}{blocked && !busy && tr("请等待采集服务连接和素材同步完成。")}</p>
       {archive?.list?.length ? <>
         <div className="workbench-actions"><select aria-label={tr("选择备份")} value={point?.id??""} onChange={e=>pick(archive.list.find(p=>p.id===e.target.value))}><option value="">{tr("选择备份查看内容")}</option>
           {archive.list.map(p=><option key={p.id} value={p.id}>{new Date(p.at*1000).toLocaleString(locale)} · {tr(p.label)} · {p.version}</option>)}</select>
-        <button className="subtle" onClick={()=>void wb.perform(()=>revealItemInDir(archive.dir+"/"+archive.list[0].id+".sqlite3"))}>{tr("打开备份目录")}</button></div>
+        {!isMobile()&&<button className="subtle" onClick={()=>void wb.perform(()=>revealItemInDir(archive.dir+"/"+(point?.id??archive.list[0].id)+".sqlite3"))}>{tr("打开备份目录")}</button>}</div>
         {point && <div className="option-row"><span>{point.members} {tr("位我推 ·")} {point.bookmarks} {tr("条收藏 ·")} {point.art} {tr("件画作")}<small>{tr("日历")} {point.calendar} {tr("项 · 素材")} {point.materials} {tr("条 · 时间点")} {point.markers}</small></span>
         <button className="secondary" disabled={blocked} onClick={()=>show("restore")}>{tr("恢复此备份…")}</button></div>}
       </> : <small>{tr("还没有本机还原点")}</small>}
       {message && <p role="status">{message}</p>}
     </section>
-    <section className="panel"><h2>{tr("存储与隐私")}</h2><p>{tr("桌面资料库 ·")} {mb(options?.bytes)}　{data.collector ? tr("已配置独立采集服务") : tr("仅本机采集")}</p>
+    <section className="panel"><h2>{tr("存储与隐私")}</h2><p>{isMobile()?tr("本机资料库 ·"):tr("桌面资料库 ·")} {mb(options?.bytes)}　{data.collector ? tr("已配置独立采集服务") : tr("仅本机采集")}</p>
       <div className="option-row"><span>{tr("画册图片缓存 ·")} {mb(options?.cache)}<small>{tr("清理后可按需重新获取，保留收藏和下载文件。")}</small></span><button className="secondary" disabled={!options?.cache} onClick={()=>show("clean")}>{tr("清理图片…")}</button></div>
       <p className="muted">{tr("首次翻译会将推文编号提交给 FxTwitter，译文在本地缓存。画册根据成员标签读取公开作品，可在画作标签中调整。")}</p>
     </section>
@@ -90,8 +90,18 @@ function Storage({options,clean,data}:{options?:Options;clean:()=>Promise<void>;
         })}}/>}
   </>
 }
+function Notices({text,close}:{text:string;close:()=>void}){
+  const ref=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{const d=ref.current!;d.showModal();return ()=>d.close()},[]);
+  return <dialog ref={ref} className="license-dialog" aria-label={tr("查看第三方组件声明")} onCancel={close}>
+    <div><h2>{tr("查看第三方组件声明")}</h2>
+    <button className="secondary" onClick={close}>{tr("关闭")}</button></div>
+    <pre tabIndex={0}>{text}</pre>
+  </dialog>
+}
 export function Preferences({data,initial,change,sources,browse,guide,focusMember}:{focusMember?:string;data:Snapshot;initial:Group;change:(g:Group)=>void;sources:(query:string)=>ReactNode;browse:()=>void;guide:()=>void}){
   const [options,set]=useState<Options>();
+  const [notices,showNotices]=useState("");
   const [q,query]=useState("");
   const wb=useWorkbench();
   const terms=q.trim().toLowerCase().replace(/设置$/,"").split(/\s+/);
@@ -116,40 +126,42 @@ export function Preferences({data,initial,change,sources,browse,guide,focusMembe
       {!current && <section className="panel">{tr("没有匹配的设置，试试「下载」「通知」或「备份」。")}</section>}
       {current==="general"&&<>
         <section className="panel"><LanguagePicker/></section>
-        <section className="panel"><h2>{tr("启动与窗口")}</h2>
+        <section className="panel"><h2>{isMobile()?tr("启动"):tr("启动与窗口")}</h2>
           <ChoiceRow title={tr("启动时打开")} name="hb-start" defaultValue="all" values={[["all","活动总览"],["last","上次页面"],["favorites","我推"],["fan","二创"],["live","直播"],["projects","企划"],["materials","素材待办"],["calendar","日历"]]}/>
-          <label className="option-row"><span>{tr("登录 Mac 时启动 Holo Box")}<small>{tr("下次登录后生效，独立采集服务单独运行。")}</small></span><input type="checkbox" disabled={!options} checked={!!options?.login} onChange={e=>void update("login",e.target.checked)}/></label>
-          <label className="option-row"><span>{tr("关闭窗口时")}<small>{tr("退出桌面端后不再发送系统横幅。下载运行中会留在菜单栏。")}</small></span>
-          <select disabled={!options} value={options?.close?"quit":"hide"} onChange={e=>void update("close",e.target.value==="quit")}><option value="hide">{tr("保留在菜单栏")}</option><option value="quit">{tr("完全退出")}</option></select></label>
+          {!isMobile()&&<>
+          <label className="option-row"><span>{isWindows()?tr("登录 Windows 时启动 Holo Box"):tr("登录 Mac 时启动 Holo Box")}<small>{isWindows()?tr("下次登录后生效。"):tr("下次登录后生效，独立采集服务单独运行。")}</small></span><input type="checkbox" disabled={!options} checked={!!options?.login} onChange={e=>void update("login",e.target.checked)}/></label>
+          <label className="option-row"><span>{tr("关闭窗口时")}<small>{isWindows()?tr("退出后不再发送通知。下载进行时会保留在系统托盘。"):tr("退出桌面端后不再发送系统横幅。下载运行中会留在菜单栏。")}</small></span>
+          <select disabled={!options} value={options?.close?"quit":"hide"} onChange={e=>void update("close",e.target.value==="quit")}><option value="hide">{isWindows()?tr("最小化到托盘"):tr("保留在菜单栏")}</option><option value="quit">{tr("完全退出")}</option></select></label></>}
         </section>
-        <section className="panel"><h2>{tr("常用设置")}</h2>{(["notifications","sources","media","data"] as Group[]).map(g=><button key={g} className="option-row" onClick={()=>{query("");change(g)}}><span>{tr(groups.find(([id])=>g===id)?.[1]??"")}<small>{g==="sources"?tr("{0} 个来源启用", data.sources.filter(s=>s.enabled).length):g==="media"?wb.downloads.settings.folder??tr("影片 / Holo Box"):g==="notifications"?tr("管理事件、成员和系统横幅"):tr("备份资料、清理图片缓存")}</small></span><ChevronRight size={16}/></button>)}</section>
+        <section className="panel"><h2>{tr("常用设置")}</h2>{(["notifications","sources","media","data"] as Group[]).map(g=><button key={g} className="option-row" onClick={()=>{query("");change(g)}}><span>{tr(groups.find(([id])=>g===id)?.[1]??"")}<small>{g==="sources"?tr("{0} 个来源启用", data.sources.filter(s=>s.enabled).length):g==="media"?isMobile()?tr("播放方式、历史和封面下载"):wb.downloads.settings.folder??tr("影片 / Holo Box"):g==="notifications"?tr("管理事件、成员和系统横幅"):tr("备份资料、清理图片缓存")}</small></span><ChevronRight size={16}/></button>)}</section>
       </>}
       {current==="sources"&&sources(q.trim())}
       {current==="notifications"&&<RuleSettings initialMember={focusMember} snapshot={data} browseMembers={browse} submitted={options?.submitted}/>}
       {current==="media"&&<>
         <section className="panel"><h2>{tr("播放")}</h2>
           <ChoiceRow title={tr("打开视频与直播")} note={tr("Shorts 保留内置连续播放。素材待办内的打点与本地播放使用内置播放器。")} name="hb-player" defaultValue="inside" values={[["inside","内置播放器"],["web","原站"]]}/>
-          <ChoiceRow title={tr("保留最近打开的素材")} note={tr("⌘ K 查看最近 24 项。内置播放器能读取进度时可续看，直播仅记录入口。")} name="hb-recent" defaultValue="yes" values={[["yes","仅本机"],["no","关闭并清除"]]} apply={v=>{if(v==="no"){localStorage.removeItem("hb-history");localStorage.removeItem("hb-material")}}}/>
+          <ChoiceRow title={tr("保留最近打开的素材")} note={tr("可在全局搜索里查看最近 24 项。能读取播放进度时可续看，直播仅记录入口。")} name="hb-recent" defaultValue="yes" values={[["yes","仅本机"],["no","关闭并清除"]]} apply={v=>{if(v==="no"){localStorage.removeItem("hb-history");localStorage.removeItem("hb-material")}}}/>
         </section><DownloadSettingsPanel/></>}
       {current==="look"&&<>
         <PalettePicker data={data} mode={
           <ChoiceRow title={tr("颜色模式")} name="holo-theme" defaultValue="system" values={[["system","跟随系统"],["light","浅色"],["dark","深色"]]} apply={appearance}/>}/>
         <section className="panel"><h2>{tr("阅读与布局")}</h2>
         <ChoiceRow title={tr("正文大小")} name="hb-reading" defaultValue="regular" values={[["regular","标准"],["large","较大"],["xl","更大"]]} apply={appearance}/>
-        <ChoiceRow title={tr("侧边栏")} name="hb-nav" defaultValue="auto" values={[["auto","随窗口调整"],["compact","只显示图标"]]} apply={appearance}/>
+        {!isMobile()&&<ChoiceRow title={tr("侧边栏")} name="hb-nav" defaultValue="auto" values={[["auto","随窗口调整"],["compact","只显示图标"]]} apply={appearance}/>}
         <ChoiceRow title={tr("列表间距")} name="hb-density" defaultValue="regular" values={[["regular","标准"],["compact","紧凑"]]} apply={appearance}/>
         <ChoiceRow title={tr("页面动效")} name="hb-motion" defaultValue="system" values={[["system","跟随系统"],["less","减少动效"]]} apply={appearance}/>
         <ChoiceRow title={tr("活动时间")} name="hb-time" defaultValue="relative" values={[["relative","相对时间"],["date","具体时间"]]} />
       </section></>}
       {current==="data"&&<Storage options={options} clean={()=>update("clean")} data={data}/>}
       {current==="help"&&<>
-        <section className="panel"><h2>Holo Box · {options?.version||"macOS"}</h2>
+        <section className="panel"><h2>Holo Box · {options?.version||device()}</h2>
           <p>{tr("成员名册可以查看个人主页和订阅状态。爱心加入我推，书签收藏内容，单场加入日历，企划按选定节点提醒。")}</p>
           <div className="workbench-actions">
             <button className="secondary" onClick={guide}>{tr("重新查看首次引导")}</button>
-            <button className="secondary" onClick={()=>void wb.perform(async()=>revealItemInDir(await resolveResource("media-tools/Third-Party-Notices.txt")))}>{tr("查看第三方组件声明")}</button>
+            <button className="secondary" onClick={()=>void wb.perform(async()=>showNotices((await import("../src-tauri/resources/notices/Third-Party-Notices.txt?raw")).default))}>{tr("查看第三方组件声明")}</button>
           </div>
-          <p className="muted">{tr("⌘ K　全局搜索　　⌘ [　返回　　⌘ ,　设置　　⌘ F　页内查找　　Esc　关闭弹层　　M　播放器打点")}</p></section>
+          {notices && <Notices text={notices} close={()=>showNotices("")}/>}
+          <p className="muted">{isMobile()?tr("点底部「更多」打开所有页面。左边缘向右滑返回，下拉弹出的面板可收起。"):isWindows()?tr("Ctrl K　全局搜索　　Ctrl [　返回　　Ctrl ,　设置　　Ctrl F　页内查找　　Esc　关闭弹层　　M　播放器打点"):tr("⌘ K　全局搜索　　⌘ [　返回　　⌘ ,　设置　　⌘ F　页内查找　　Esc　关闭弹层　　M　播放器打点")}</p></section>
         <section className="panel"><h2>{tr("本机诊断")}</h2><p className="diagnostics">{status()}</p>
           <button className="secondary" onClick={()=>void wb.perform(()=>navigator.clipboard.writeText(status()),tr("已复制以上诊断摘要"))}>{tr("复制诊断摘要")}</button></section>
       </>}

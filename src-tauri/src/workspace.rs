@@ -488,12 +488,14 @@ pub struct MaterialList {
     pub available_replays: Vec<String>,
 }
 
+#[cfg(desktop)]
 pub fn material_list(db: &Connection) -> Result<MaterialList> {
     let mut statement = db.prepare("SELECT id FROM replay_checks WHERE available=1").map_err(error)?;
     let ids = statement.query_map([], |row| row.get(0)).map_err(error)?;
     Ok(MaterialList { materials: materials(db)?, available_replays: ids.collect::<rusqlite::Result<_>>().map_err(error)? })
 }
 
+#[cfg(desktop)]
 #[derive(Serialize, Deserialize)]
 pub struct ReadInbox { pub id: Option<String> }
 
