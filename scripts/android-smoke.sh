@@ -332,6 +332,18 @@ PY
     tap_label '推しに追加 *ときのそら'
     assert_view '推しから外す *ときのそら'
     adb exec-out screencap -p >"$out/Android-before-upgrade.png"
+    open_test_storage() {
+      tap_label 'その他|もっと見る'
+      assert_view '(text|content-desc)="設定"'
+      tap_label 設定
+      assert_view 'データとプライバシー'
+      tap_label 'データとプライバシー'
+      assert_view '今すぐ作成'
+    }
+    open_test_storage
+    tap_label '今すぐ作成'
+    assert_view '端末にバックアップを作成しました|選択して内容を確認|バックアップを選択'
+    adb exec-out screencap -p >"$out/Android-before-backup.png"
     adb shell am force-stop "$id"
     adb install --no-streaming -r "$work/check.apk"
     adb shell dumpsys package "$id" | grep -F "versionCode=$newer " >/dev/null
@@ -355,6 +367,25 @@ PY
     tap_label '推しから外す *ときのそら'
     assert_view '推しに追加 *ときのそら'
     echo "Language and favorite survived the offline app upgrade and remain editable"
+    # Restore from a backup made by the older build, entirely through the
+    # app's normal controls. Only this isolated test profile is affected.
+    open_test_storage
+    assert_view '選択して内容を確認|バックアップを選択'
+    tap_label '.*(選択して内容を確認|バックアップを選択).*'
+    assert_view '手動バックアップ'
+    tap_label '.*手動バックアップ.*'
+    assert_view 'このバックアップを復元'
+    tap_label 'このバックアップを復元.*'
+    assert_view '(text|content-desc)="復元する"'
+    tap_label 復元する
+    sleep 3
+    assert_view '(text|content-desc)="(その他|もっと見る)"'
+    tap_label 'その他|もっと見る'
+    assert_view '(text|content-desc)="メンバー"'
+    tap_label メンバー
+    assert_view '推しから外す *ときのそら'
+    adb exec-out screencap -p >"$out/Android-after-restore.png"
+    echo "Restored the previous version's saved member after removal and reload"
     tap_label 'その他|もっと見る'
   fi
   assert_view '(text|content-desc)="カレンダー"'

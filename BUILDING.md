@@ -55,7 +55,8 @@ python3 scripts/install-collector-macos.py "Holo Box.app"
 
 ## 验证和交付
 
-- Actions 的 Native packaging 仅支持手动运行。可选择 `all`、`windows`、`ios` 或 `android`。单独复检可选 `windows-check`、`ios-check` 或 `android-check`，填写当前仓库受信任构建记录的数字 run ID。Windows 和 iOS 还要在 `installer_hash` 中填入对应安装器或模拟器压缩包的小写 SHA-256。Android 可选择 4 KB 或 16 KB 内存页的模拟器。`renderer` 选项在专用模拟器安装单独的测试工具，验证页面进程退出后的恢复。构建产生的 APK 用一次性测试密钥安装，不能用于日常升级。也可指定本仓库 Android 发行附件的数字编号 `android_asset` 和 `installer_hash`，先校验文件与发行证书，再在模拟器测试已签名的 APK。此模式不安装测试工具。工作流只有仓库内容和构建记录的读取权限。
+- Actions 的 Native packaging 仅支持手动运行。可选择 `all`、`windows`、`ios` 或 `android`。单独复检可选 `windows-check`、`ios-check` 或 `android-check`，填写当前仓库受信任构建记录的数字 run ID。Windows 和 iOS 还要在 `installer_hash` 中填入对应安装器或模拟器压缩包的小写 SHA-256。Android 可选择 4 KB 或 16 KB 内存页的模拟器。用未签名的测试构建选择 `renderer` 或 `large-pages` 时，专用模拟器还会安装单独的测试工具，验证直播封面绘制与页面进程退出后的恢复。构建产生的 APK 用一次性测试密钥安装，不能用于日常升级。也可指定本仓库 Android 发行附件的数字编号 `android_asset` 和 `installer_hash`，先校验文件与发行证书，再在模拟器测试已签名的 APK。此模式不安装测试工具。工作流只有仓库内容和构建记录的读取权限。
+- 验证 Android 覆盖升级时选择 `android-check` 和 `upgrade`。将本仓库可信的新、旧两次构建编号分别填入 `android_run` 和 `android_previous_run`。旧构建需具备相同的应用标识、更低的版本号和相应的界面操作。模拟器使用同一份一次性签名，断网设置语言和我推、创建备份、覆盖安装，再核对我推和恢复操作。整个试验不读写个人设备。
 - 请使用 [Android 官方签名流程](https://developer.android.com/studio/publish/app-signing)保留稳定的签名身份。发布前核对 APK 签名证书、应用标识、版本号与校验值。iOS 设备归档请参考 [Apple 分发流程](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases)。
 - 请对交付文件重新计算 SHA-256。模拟器截图与测试用的个人资料不随安装包发布。GitHub 自动生成的源码压缩包不包含编译后的媒体组件、模型或签名。
 - 向第三方分发前核对媒体组件与素材许可和所需源代码。详见 [媒体组件说明](src-tauri/resources/media-tools/NOTICE.txt)、[yt-dlp 许可证](https://github.com/yt-dlp/yt-dlp#license) 和 [FFmpeg 分发说明](https://ffmpeg.org/legal.html)。
