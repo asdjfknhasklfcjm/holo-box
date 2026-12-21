@@ -7,10 +7,17 @@ export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?}}"
 export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-target="system-images;android-35;google_apis;x86_64"
-if [ "${HB_TEST_EMULATOR:-standard}" = large-pages ]; then
-  target="system-images;android-35;google_apis_ps16k;x86_64"
-fi
+pages16=false
+case "${HB_TEST_EMULATOR:-standard}" in
+  large-pages) api=36; pages16=true ;;
+  large-pages-35) api=35; pages16=true ;;
+  large-pages-37) api=37.0; pages16=true ;;
+  standard|renderer) api=35 ;;
+  *) echo "Unknown emulator configuration"; exit 2 ;;
+esac
+target="system-images;android-$api;google_apis;x86_64"
+if $pages16; then target="system-images;android-$api;google_apis_ps16k;x86_64"; fi
+echo "Testing $target"
 work=$(mktemp -d "$RUNNER_TEMP/hb-phone.XXXXXXXX")
 out="$PWD/output/native"
 apk="$out/Holo-Box-Android-unsigned.apk"
@@ -76,7 +83,7 @@ done
 test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
 pages="$(adb shell getconf PAGE_SIZE | tr -d '\r')"
 echo "Emulator page size: $pages bytes"
-if [ "${HB_TEST_EMULATOR:-standard}" = large-pages ]; then test "$pages" = 16384; fi
+if $pages16; then test "$pages" = 16384; fi
 adb shell input keyevent 82
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
@@ -173,7 +180,7 @@ if grep -Eqi '(text|content-desc)="(Calendar|日历|日曆|行事曆|カレン�
   echo "Calendar shortcut still visible after Back"
   exit 1
 fi
-if [ "${HB_TEST_EMULATOR:-standard}" = large-pages ]; then
+if $pages16; then
   # Exercise the native OS picker in a second runtime. Only match known UI
   # labels and coordinates, never log the timeline, user data or screen XML.
   tap_label() {
