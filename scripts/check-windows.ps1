@@ -43,8 +43,13 @@ foreach ($mode in @('recovery','language','restart')) {
     Write-Output "Starting mode $mode"
     if ($mode -eq 'recovery') { [IO.File]::WriteAllText($cfg, '{') }
     $env:HB_CI_VIEW_PORT = "$(Get-Random -Minimum 20000 -Maximum 44000)"
-    $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$env:HB_CI_VIEW_PORT --remote-debugging-address=127.0.0.1"
-    $client = Start-Process -FilePath $app -PassThru
+    # A shell launch can inherit Explorer's environment. Pass arguments to
+    # our own isolated process and keep the test data between relaunches.
+    $start = [System.Diagnostics.ProcessStartInfo]::new($app)
+    $start.UseShellExecute = $false
+    $start.Environment["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = "--remote-debugging-port=$env:HB_CI_VIEW_PORT --force-renderer-accessibility"
+    $start.Environment["WEBVIEW2_USER_DATA_FOLDER"] = Join-Path $target 'QA-Profile'
+    $client = [System.Diagnostics.Process]::Start($start)
     try {
       for ($attempt = 0; $attempt -lt 45; $attempt++) {
         Start-Sleep -Seconds 1
@@ -53,6 +58,9 @@ foreach ($mode in @('recovery','language','restart')) {
         if (($mode -eq 'recovery' -or (Test-Path $file)) -and ($client.MainWindowHandle -ne 0)) { break }
       }
       if ($client.MainWindowHandle -eq 0) { throw "Windows window was not created" }
+      Start-Sleep -Seconds 3
+      $webviews = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe' AND ParentProcessId=$($client.Id)")
+      Write-Output "Own WebViews $($webviews.Count) · CI option present $([bool]($webviews | Where-Object { $_.CommandLine.Contains('--remote-debugging-port=' + $env:HB_CI_VIEW_PORT) }))"
       node scripts/windows-smoke.mjs $mode
       if ($LASTEXITCODE -ne 0) { throw "UI smoke check failed" }
       if ($mode -ne 'recovery') {
@@ -63,7 +71,7 @@ foreach ($mode in @('recovery','language','restart')) {
       } elseif ((Test-Path $file) -or [IO.File]::ReadAllText($cfg) -ne '{') { throw 'Recovery check failed' }
     } finally {
       if (!$client.HasExited) { Stop-Process -Id $client.Id -Force; $client.WaitForExit(10000) | Out-Null }
-      Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS -ErrorAction SilentlyContinue
+      Remove-Item Env:HB_CI_VIEW_PORT -ErrorAction SilentlyContinue
     }
     if ($mode -eq 'recovery') { Remove-Item -LiteralPath $cfg }
     Start-Sleep -Seconds 2
