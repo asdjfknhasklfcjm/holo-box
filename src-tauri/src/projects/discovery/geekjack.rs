@@ -631,6 +631,18 @@ mod tests {
         assert!(h.detail_checks.is_empty());
     }
     #[test]
+    fn unrelated_front_page_is_distinct_from_a_failed_scrape() {
+        let catalog = members();
+        let unrelated = sample("sample-2027-calendar")
+            .replace("Ookami Mio 8th Anniversary", "Sample 2027 Calendar");
+        assert!(cards(&unrelated, &catalog, stamp()).unwrap().is_empty());
+        assert!(cards("<main>Unavailable</main>", &catalog, stamp()).is_err());
+        let campaign = sample("ookami-mio-8th-anniversary-merch-complete-set");
+        let mixed = cards(&(unrelated + &campaign), &catalog, stamp()).unwrap();
+        assert_eq!(mixed.len(), 1);
+        assert_eq!(mixed[0].id, "shop_ookamimio_anniversary_8th");
+    }
+    #[test]
     fn products_require_a_matching_owner_and_active_physical_sale() {
         let goods = sample("ookami-mio-8th-anniversary-merch-complete-set");
         let body = sample("ookami-mio-8th-anniversary-rubber-mat")
@@ -989,8 +1001,26 @@ mod tests {
             update(&db, p, stamp()).unwrap();
         }
         for name in ["home", "mio", "ayame"] {
-            let rows = cards(&read(name), &members, stamp()).unwrap();
-            assert!(!rows.is_empty());
+            let page = read(name);
+            let rows = cards(&page, &members, stamp()).unwrap();
+            // A later capture can have only unrelated merchandise on the
+            // front page. Both dated creator shelves must still match by ID.
+            let expected = match name {
+                "mio" => Some("shop_ookamimio_anniversary_8th"),
+                "ayame" => Some("shop_nakiriayame_birthday_2026"),
+                _ => None,
+            };
+            if let Some(id) = expected {
+                assert!(rows.iter().any(|r| r.id == id), "missing {id} on {name}");
+            } else {
+                let doc = Html::parse_document(&page);
+                let links = Selector::parse(".ProductItem__Title a[href^='/products/']").unwrap();
+                let titles: Vec<_> = doc.select(&links)
+                    .map(|a| a.text().collect::<String>().to_ascii_lowercase()).collect();
+                assert!(!titles.is_empty());
+                let themed = titles.iter().any(|s| s.contains("birthday") || s.contains("anniversary"));
+                assert_eq!(!rows.is_empty(), themed, "unexpected front page results");
+            }
             for row in rows {
                 println!("{name}: {} {} {}", row.id, row.end.day, row.cover.len());
                 assert!(!row.cover.is_empty());

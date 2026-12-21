@@ -13,6 +13,12 @@ on:
         description: Existing build number (workflow run ID) for android-check only
         required: false
         type: string
+      emulator:
+        description: Android runtime for the installation check
+        type: choice
+        required: true
+        default: standard
+        options: [standard, large-pages]
 permissions:
   contents: read
   actions: read
@@ -108,6 +114,8 @@ jobs:
       - name: Android emulator smoke test
         shell: bash
         timeout-minutes: 13
+        env:
+          HB_TEST_EMULATOR: ${{ inputs.emulator }}
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
           export PATH="$JAVA_HOME/bin:$PATH"

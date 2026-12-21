@@ -8,6 +8,9 @@ export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 target="system-images;android-35;google_apis;x86_64"
+if [ "${HB_TEST_EMULATOR:-standard}" = large-pages ]; then
+  target="system-images;android-35;google_apis_ps16k;x86_64"
+fi
 work=$(mktemp -d "$RUNNER_TEMP/hb-phone.XXXXXXXX")
 out="$PWD/output/native"
 apk="$out/Holo-Box-Android-unsigned.apk"
@@ -55,6 +58,9 @@ for _ in $(seq 1 100); do
   sleep 2
 done
 test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+pages="$(adb shell getconf PAGE_SIZE | tr -d '\r')"
+echo "Emulator page size: $pages bytes"
+if [ "${HB_TEST_EMULATOR:-standard}" = large-pages ]; then test "$pages" = 16384; fi
 adb shell input keyevent 82
 adb shell wm size 1080x2240
 adb shell wm density 420
@@ -118,6 +124,60 @@ assert_view '(More|更多|その他|もっと見る)'
 if grep -Eqi '(text|content-desc)="(Calendar|日历|日曆|行事曆|カレンダー)"' "$work/view.xml"; then
   echo "Calendar shortcut still visible after Back"
   exit 1
+fi
+if [ "${HB_TEST_EMULATOR:-standard}" = large-pages ]; then
+  # Exercise the native OS picker in a second runtime. Only match known UI
+  # labels and coordinates, never log the timeline, user data or screen XML.
+  tap_label() {
+    local xy
+    xy=$(python3 - "$work/view.xml" "$1" <<'PY'
+import re,sys,xml.etree.ElementTree as ET
+choices=[]
+for node in ET.parse(sys.argv[1]).iter("node"):
+    if not any(re.fullmatch(sys.argv[2],node.get(a,"").strip(),re.I) for a in ("text","content-desc")):
+        continue
+    coords=tuple(map(int,re.findall(r'-?\d+',node.get('bounds',''))))
+    if len(coords)!=4:
+        continue
+    l,t,r,b=coords
+    if 0 <= l < r <= 1080 and 0 <= t < b <= 2240:
+        choices.append(((r-l)*(b-t),(l+r)//2,(t+b)//2))
+if not choices:
+    sys.exit("Required control was not visible: "+sys.argv[2])
+_,x,y=min(choices)
+print(x,y)
+PY
+)
+    adb shell input tap $xy
+    sleep 2
+  }
+  tap_label 'More|もっと見る|更多'
+  assert_view '(Settings|设置|設定)'
+  tap_label 'Settings|设置|設定'
+  assert_view '(Search settings|搜索设置|搜尋設定|設定を検索)'
+  adb exec-out screencap -p >"$out/Android-preferences.png"
+  tap_label 'English|Language|Language, English'
+  assert_view '日本語'
+  tap_label '日本語'
+  assert_view '(設定を検索|言語|一般)'
+  adb exec-out screencap -p >"$out/Android-language.png"
+  # Reopen without a network to verify persistence and a usable offline shell.
+  adb shell svc wifi disable
+  adb shell svc data disable
+  adb shell am force-stop "$id"
+  adb shell am start -W -n "$id/.MainActivity"
+  sleep 5
+  assert_view 'もっと見る'
+  adb exec-out screencap -p >"$out/Android-offline.png"
+  tap_label もっと見る
+  assert_view カレンダー
+  tap_label カレンダー
+  assert_view 翌月
+  tap_label 翌月
+  assert_view 前月
+  adb exec-out screencap -p >"$out/Android-calendar.png"
+  adb shell svc data enable
+  adb shell svc wifi enable
 fi
 adb shell pidof "$id"
 adb shell dumpsys activity activities | grep -Ei '(mResumedActivity|topResumedActivity|ResumedActivity:)' | grep -F "$id"
