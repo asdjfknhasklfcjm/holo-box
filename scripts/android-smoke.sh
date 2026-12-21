@@ -136,17 +136,26 @@ rgb=memoryview(data)[-w*h*4:]
 pixels=collections.Counter(bytes(rgb[i:i+3]) for i in range(w*4*120,w*4*(h-140),4*43))
 ink=sum(n for c,n in pixels.items() if max(c)-min(c)>34)
 print("Unique colors",len(pixels),"accent pixels",ink)
-if "home" in sys.argv:
+if len(sys.argv)>1:
     # Accessibility alone missed a stale tile on the first installation.
     # Sample the heading/date and the first two lines of the welcome card.
     # These are fixed regions of the test device, not user-supplied text.
     def contrast(x,y,right,bottom):
         values=sorted(rgb[(w*row+col)*4] for row in range(y,bottom,2) for col in range(x,right,2))
         return values[len(values)*90//100]-values[len(values)*2//100]
-    spans=(contrast(36,160,520,306),contrast(76,414,776,628))
-    print("Home heading and welcome contrast",*spans)
-    if min(spans)<110: sys.exit("Missing first-frame text")
-sys.exit(0 if len(pixels)>125 and ink>100 else 1)
+    if sys.argv[1] == "home":
+        spans=(contrast(36,160,520,306),contrast(76,414,776,628))
+        print("Home heading and welcome contrast",*spans)
+    else:
+        # After a change of language or orientation the controls may
+        # survive while text in the upper-left tile is not painted.
+        spans=(contrast(36,114,424,270),)
+        print(sys.argv[1],"heading contrast",*spans)
+    if min(spans)<110: sys.exit("Missing painted text: "+sys.argv[1])
+# Settings screens have almost no colored pixels. Their localized
+# heading and distinct shades are the signal, not the home accent.
+expect_accent = len(sys.argv)==1 or sys.argv[1]=="home"
+sys.exit(0 if len(pixels)>125 and (ink>100 or not expect_accent) else 1)
 PY
 dump_view() {
   local file="$1"
@@ -249,6 +258,7 @@ PY
   # Check a real setting and use the first enabled select in that section.
   assert_view '(Open at launch|启动时打开|啟動時開啟|起動時の画面)'
   adb exec-out screencap -p >"$out/Android-preferences.png"
+  adb exec-out screencap | python3 "$work/content.py" preferences
   xy=$(python3 - "$work/view.xml" <<'PY'
 import re,sys,xml.etree.ElementTree as ET
 picks=[]
@@ -273,6 +283,7 @@ PY
   tap_label '日本語'
   assert_view '(設定を検索|言語|一般)'
   adb exec-out screencap -p >"$out/Android-language.png"
+  adb exec-out screencap | python3 "$work/content.py" language
   # Reopen without a network to verify persistence and a usable offline shell.
   adb shell svc wifi disable
   adb shell svc data disable
@@ -282,6 +293,7 @@ PY
   assert_view '(text|content-desc)="オフライン"'
   assert_view '(text|content-desc)="もっと見る"'
   adb exec-out screencap -p >"$out/Android-offline.png"
+  adb exec-out screencap | python3 "$work/content.py" offline
   tap_label もっと見る
   assert_view '(text|content-desc)="カレンダー"'
   tap_label カレンダー
@@ -289,6 +301,7 @@ PY
   tap_label 翌月
   assert_view '(text|content-desc)="前月"'
   adb exec-out screencap -p >"$out/Android-calendar.png"
+  adb exec-out screencap | python3 "$work/content.py" calendar
   # Rotate after a cold offline start. Open the real navigation sheet in
   # landscape and use the system return action before rotating back.
   adb shell wm user-rotation lock 1
@@ -303,6 +316,7 @@ PY
   sleep 3
   assert_view '(text|content-desc)="前月"'
   adb exec-out screencap -p >"$out/Android-return.png"
+  adb exec-out screencap | python3 "$work/content.py" return
   python3 - "$out" <<'PY'
 from pathlib import Path
 import struct,sys
