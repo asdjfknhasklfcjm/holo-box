@@ -45,12 +45,24 @@ if ! test -w /dev/kvm; then
   sudo chmod g+rw /dev/kvm
 fi
 sdkmanager --install emulator "$target" </dev/null >"$work/sdk.log" || { tail -c 700 "$work/sdk.log";exit 1; }
+# Some new 16 KiB images require more than 7 GiB for userdata, even with
+# a smaller partition configured. This is a fresh, test-only hosted runner,
+# separate from the build job. Never remove a local developer's SDKs.
+if [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ] && [ "$ANDROID_HOME" = /usr/local/lib/android/sdk ]; then
+  for ndk in "$ANDROID_HOME"/ndk/*; do
+    [ "$(df -Pk "$ANDROID_AVD_HOME" | awk 'END{print $4}')" -ge 10300000 ] && break
+    [ -f "$ndk/source.properties" ] || continue
+    sdkmanager --uninstall "ndk;$(basename "$ndk")" </dev/null >"$work/remove.log"
+  done
+fi
 printf 'no\n' | avdmanager create avd --force --name HoloSmoke --package "$target" --device pixel_5
 # Do not let a growing default Pixel userdata disk crowd the test runner.
 sed -i 's/^disk.dataPartition.size *=.*/disk.dataPartition.size=3072M/' "$ANDROID_AVD_HOME/HoloSmoke.avd/config.ini"
 df -h "$ANDROID_AVD_HOME"
 export ANDROID_SERIAL=emulator-5580
-emulator -avd HoloSmoke -port 5580 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory 4096 -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
+mem=4096
+if $pages16 && [ "$(awk '/^MemTotal:/{print $2}' /proc/meminfo)" -ge 6500000 ]; then mem=5120; fi
+emulator -avd HoloSmoke -port 5580 -no-window -gpu software -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory "$mem" -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
 pid=$!
 cleanup() {
   code=$?

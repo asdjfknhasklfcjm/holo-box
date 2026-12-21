@@ -152,4 +152,9 @@
   }
   .handset[data-device=ios]:not(.typing) .app {--dock:calc(48px + var(--safe-bottom))}
   .handset[data-device=ios] .startup {padding-inline:var(--safe-left) var(--safe-right)}
+  /* Carry the dock surface to the glass edges, but keep the buttons inset. */
+  .handset[data-device=ios] .hand-dock {
+    margin-inline:calc(0px - var(--safe-left)) calc(0px - var(--safe-right));
+    padding-inline:calc(6px + var(--safe-left)) calc(6px + var(--safe-right));
+  }
 }

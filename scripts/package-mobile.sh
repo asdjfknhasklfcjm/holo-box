@@ -26,23 +26,39 @@ case "$1" in
       echo "Missing Holo Box renderer recovery integration"; exit 1
     }
     products=src-tauri/gen/android/app/build/outputs
-    apk=$(find "$products/apk" -type f -iname '*release*.apk' | head -1)
-    bundle=$(find "$products/bundle" -type f -iname '*release*.aab' | head -1)
-    test -n "$apk"
-    test -n "$bundle"
-    cp "$apk" "$out/Holo-Box-Android-unsigned.apk"
-    cp "$bundle" "$out/Holo-Box-Android-unsigned.aab"
+    apk="$products/apk/universal/release/app-universal-release-unsigned.apk"
+    bundle="$products/bundle/universalRelease/app-universal-release.aab"
+    test -s "$apk" && test ! -L "$apk" || exit 1
+    test -s "$bundle" && test ! -L "$bundle" || exit 1
     bt=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
     test -x "$bt"
-    "$(dirname "$bt")/aapt" dump badging "$apk" | grep -E '^(package:|native-code:|uses-permission|sdkVersion|targetSdkVersion)'
+    info=$("$(dirname "$bt")/aapt" dump badging "$apk")
+    printf '%s\n' "$info" | grep -E '^(package:|native-code:|uses-permission|sdkVersion|targetSdkVersion)'
+    HB_PACKAGE_INFO=$info python3 - <<'PY'
+import json, os
+from pathlib import Path
+base=json.loads(Path("src-tauri/tauri.conf.json").read_text())
+mobile=json.loads(Path("src-tauri/tauri.android.conf.json").read_text())
+android=mobile["bundle"]["android"]
+info=os.environ["HB_PACKAGE_INFO"].splitlines()
+expected="package: name='{}' versionCode='{}' versionName='{}'".format(mobile['identifier'],android['versionCode'],base['version'])
+if not any(line.startswith(expected) for line in info) or "sdkVersion:'{}'".format(android["minSdkVersion"]) not in info:
+    raise SystemExit("Incorrect Android package, version or minimum SDK")
+PY
     "$(dirname "$bt")/zipalign" -c -P 16 4 "$apk"
     python3 - "$apk" "$bundle" <<'PY'
-import struct,sys,zipfile
+import hashlib,struct,sys,zipfile
+libraries=[]
 for path in sys.argv[1:]:
     with zipfile.ZipFile(path) as apk:
         names = apk.namelist()
+        if len(names)!=len(set(names)) or any(n.startswith("META-INF/") and n.upper().endswith((".RSA",".DSA",".EC",".SF")) for n in names):
+            sys.exit("Expected an unsigned package without duplicate entries")
+        mapping={}
         for abi in ("arm64-v8a", "x86_64"):
-            assert any(p.endswith("lib/"+abi+"/libholo_box_lib.so") for p in names), abi
+            key=("base/" if path.endswith(".aab") else "")+"lib/"+abi+"/libholo_box_lib.so"
+            mapping[abi]=hashlib.sha256(apk.read(key)).digest()
+        libraries.append(mapping)
         assert not any(p.endswith((".sqlite3", ".exe", ".keystore", ".jks")) or "/media-tools/" in p for p in names)
         for name in (n for n in names if n.endswith(".so")):
             lib = apk.read(name)
@@ -54,7 +70,11 @@ for path in sys.argv[1:]:
             if not loads or any(s[-1] < 16384 or (s[2] - s[3]) % 16384 for s in loads):
                 sys.exit(f"{name} cannot load with 16 KiB pages")
             print(name, "16 KiB ELF alignment checked")
+if libraries[0]!=libraries[1]:
+    sys.exit("Android APK and app bundle have different native binaries")
 PY
+    cp "$apk" "$out/Holo-Box-Android-unsigned.apk"
+    cp "$bundle" "$out/Holo-Box-Android-unsigned.aab"
     ;;
   ios|ios-device)
     # Signing is opt-in and stays on a Mac with an existing Xcode identity.
