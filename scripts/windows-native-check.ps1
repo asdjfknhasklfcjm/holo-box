@@ -60,15 +60,18 @@ function Press-TestControl($item) {
     }
     Start-Sleep -Milliseconds 800
 }
-function Select-Language($item,[int]$index) {
+function Select-Language([string]$key,[string]$expected) {
+    # LanguagePicker disables the native select during the persisted change.
+    # Reacquire the enabled control and restore OS focus for each action.
+    $combobox = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ComboBox)
+    $item = $root.FindFirst($script:scope,$combobox)
+    if (!$item -or !$item.Current.IsEnabled) { throw "Language selector unavailable" }
     $item.SetFocus()
     if ([HoloWindow]::GetForegroundWindow() -ne $handle) { throw 'Test window lost focus' }
-    [System.Windows.Forms.SendKeys]::SendWait('{HOME}')
-    Start-Sleep -Milliseconds 600
-    for ($n=1; $n -le $index; $n++) {
-        [System.Windows.Forms.SendKeys]::SendWait('{DOWN}')
-        Start-Sleep -Milliseconds 700
-    }
+    [System.Windows.Forms.SendKeys]::SendWait($key)
+    Start-Sleep -Milliseconds 950
+    $null = Get-TestControl $expected
+    Write-Output "Setting confirmed: $expected"
 }
 if ($Phase -eq 'recovery') {
     $null = Get-TestControl 'Collector configuration unavailable'
@@ -79,15 +82,14 @@ if ($Phase -eq 'recovery') {
     Save-TestWindow 'first-run'
     Press-TestControl $button
     Press-TestControl (Get-TestControl 'Settings')
-    $picker = Get-TestControl 'Language'
-    if ($picker.Current.ControlType -ne [System.Windows.Automation.ControlType]::ComboBox) {
-        $combobox = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ComboBox)
-        $picker = $root.FindFirst($script:scope,$combobox)
-    }
-    # Each language must persist in the desktop database.
-    Select-Language $picker 3
-    $jp = -join ([char]0x8a2d,[char]0x5b9a)
-    $null = Get-TestControl $jp
+    $null = Get-TestControl 'Language'
+    Select-Language '{HOME}' (-join ([char]0x8bbe,[char]0x7f6e))
+    Save-TestWindow 'zh-CN'
+    Select-Language '{DOWN}' (-join ([char]0x8a2d,[char]0x5b9a))
+    Save-TestWindow 'zh-TW'
+    Select-Language '{DOWN}' 'Settings'
+    Save-TestWindow 'en'
+    Select-Language '{DOWN}' (-join ([char]0x8a2d,[char]0x5b9a))
     Save-TestWindow $Phase
 } elseif ($Phase -eq 'restart') {
     $jp = -join ([char]0x8a2d,[char]0x5b9a)
