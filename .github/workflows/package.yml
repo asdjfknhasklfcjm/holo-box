@@ -21,6 +21,10 @@ on:
         description: Existing build number (workflow run ID) for android-check only
         required: false
         type: string
+      android_previous_run:
+        description: Prior trusted Android build run ID (upgrade test only)
+        type: string
+        required: false
       android_asset:
         description: Optional numeric release asset ID for testing a signed APK instead of android_run
         type: string
@@ -34,7 +38,7 @@ on:
         type: choice
         required: true
         default: standard
-        options: [standard, api-37, large-pages, large-pages-35, large-pages-37, renderer]
+        options: [standard, api-37, large-pages, large-pages-35, large-pages-37, renderer, upgrade]
 permissions:
   contents: read
   actions: read
@@ -189,6 +193,22 @@ jobs:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.platform == 'android-check' && inputs.android_run || github.run_id }}
           path: output/native/
+      - name: Require two explicit unsigned builds for the upgrade test
+        if: inputs.emulator == 'upgrade'
+        env:
+          PRIOR: ${{ inputs.android_previous_run }}
+          CURRENT: ${{ inputs.android_run }}
+          SIGNED: ${{ inputs.android_asset }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          [[ $PLATFORM = android-check && -z $SIGNED && $CURRENT =~ ^[0-9]+$ && $PRIOR =~ ^[0-9]+$ && $PRIOR != "$CURRENT" ]]
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: inputs.emulator == 'upgrade'
+        with:
+          name: android-native
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.android_previous_run }}
+          path: output/previous/
       - name: Fetch and verify an existing signed Android release
         if: inputs.platform == 'android-check' && inputs.android_asset
         env:

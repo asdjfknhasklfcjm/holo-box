@@ -9,7 +9,7 @@ mkdir -p "$ANDROID_AVD_HOME"
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 pages16=false
 case "${HB_TEST_EMULATOR:-standard}" in
-  large-pages) api=36; pages16=true ;;
+  large-pages|upgrade) api=36; pages16=true ;;
   large-pages-35) api=35; pages16=true ;;
   large-pages-37) api=37.2; pages16=true ;;
   api-37) api=37.2 ;;
@@ -117,8 +117,30 @@ adb shell cat /proc/meminfo | head -6
 sleep 12
 # Cold boot and density changes can keep Pixel Launcher busy.
 sleep 10
-adb install --no-streaming "$work/check.apk"
 id=com.holobox.mobile
+if [[ "$HB_TEST_EMULATOR" = upgrade ]]; then
+  # Exercise the system's ordinary update path using only the current
+  # emulator's test key. Never share this path with release signing.
+  test "$signature" = ephemeral
+  test "$ANDROID_SERIAL" = emulator-5580
+  test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+  prior="$PWD/output/previous/Holo-Box-Android-unsigned.apk"
+  test -s "$prior" && test ! -L "$prior"
+  "$bt" sign --ks "$work/check.p12" --ks-pass pass:local-smoke --out "$work/prior.apk" "$prior"
+  package_code() {
+    "$(dirname "$bt")/aapt" dump badging "$1" |
+      sed -n "s/^package: name='com\.holobox\.mobile' versionCode='\([0-9]*\)'.*/\1/p"
+  }
+  older=$(package_code "$work/prior.apk")
+  newer=$(package_code "$work/check.apk")
+  test "$older" -lt "$newer"
+  echo "Checking offline upgrade from $older to $newer"
+  adb shell svc wifi disable
+  adb shell svc data disable
+  adb install --no-streaming "$work/prior.apk"
+else
+  adb install --no-streaming "$work/check.apk"
+fi
 adb logcat -c
 adb shell dumpsys webviewupdate | head -18 || true
 adb logcat -G 12M || true
@@ -302,6 +324,18 @@ PY
   assert_view '(設定を検索|言語|一般)'
   adb exec-out screencap -p >"$out/Android-language.png"
   adb exec-out screencap | python3 "$work/content.py" language
+  if [[ "$HB_TEST_EMULATOR" = upgrade ]]; then
+    tap_label 'その他|もっと見る'
+    assert_view '(text|content-desc)="メンバー"'
+    tap_label メンバー
+    assert_view '推しに追加 *ときのそら'
+    tap_label '推しに追加 *ときのそら'
+    assert_view '推しから外す *ときのそら'
+    adb exec-out screencap -p >"$out/Android-before-upgrade.png"
+    adb shell am force-stop "$id"
+    adb install --no-streaming -r "$work/check.apk"
+    adb shell dumpsys package "$id" | grep -F "versionCode=$newer " >/dev/null
+  fi
   # Reopen without a network to verify persistence and a usable offline shell.
   adb shell svc wifi disable
   adb shell svc data disable
@@ -313,6 +347,16 @@ PY
   adb exec-out screencap -p >"$out/Android-offline.png"
   adb exec-out screencap | python3 "$work/content.py" offline
   tap_label 'その他|もっと見る'
+  if [[ "$HB_TEST_EMULATOR" = upgrade ]]; then
+    assert_view '(text|content-desc)="メンバー"'
+    tap_label メンバー
+    assert_view '推しから外す *ときのそら'
+    adb exec-out screencap -p >"$out/Android-after-upgrade.png"
+    tap_label '推しから外す *ときのそら'
+    assert_view '推しに追加 *ときのそら'
+    echo "Language and favorite survived the offline app upgrade and remain editable"
+    tap_label 'その他|もっと見る'
+  fi
   assert_view '(text|content-desc)="カレンダー"'
   tap_label カレンダー
   assert_view '(text|content-desc)="翌月"'
