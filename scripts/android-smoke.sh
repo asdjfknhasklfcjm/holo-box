@@ -327,6 +327,56 @@ for name,landscape in [("horizontalmenu", True), ("return",False)]:
     if w==h or (w>h)!=landscape: sys.exit("Unexpected orientation "+name)
     print(name,w,h)
 PY
+  # The newest system image also exercises a small phone with a larger
+  # device font. Keep the emulator offline. No real profile is used.
+  if [[ "$api" = 37.* ]]; then
+    adb shell wm size 840x1492
+    adb shell settings put system font_scale 1.20
+    adb shell settings put secure show_ime_with_hard_keyboard 1
+    sleep 4
+    assert_view '(text|content-desc)="もっと見る"'
+    tap_label もっと見る
+    assert_view '(text|content-desc)="メンバー"'
+    tap_label メンバー
+    assert_view '推しに追加 *ときのそら'
+    adb exec-out screencap -p >"$out/Android-compact.png"
+    xy=$(python3 - "$work/view.xml" <<'PY'
+import re,sys,xml.etree.ElementTree as ET
+fields=[n for n in ET.parse(sys.argv[1]).iter("node")
+        if n.get("class")=="android.widget.EditText" and n.get("enabled")=="true"]
+assert len(fields)==1,"Missing member search field"
+x,y,r,b=map(int,re.findall(r"-?\d+",fields[0].get("bounds")))
+assert 0<=x<r<=840 and 0<=y<b<=1492
+print((x+r)//2,(y+b)//2)
+PY
+)
+    adb shell input tap $xy
+    sleep 2
+    adb shell input text Tokino
+    sleep 1
+    assert_view '(text|content-desc)="Tokino"'
+    adb exec-out screencap -p >"$out/Android-keyboard.png"
+    if adb shell dumpsys input_method | grep -E 'mInputShown=true|mIsInputViewShown=true' >/dev/null; then
+      adb shell input keyevent 4
+      sleep 2
+    fi
+    assert_view '推しに追加 *ときのそら'
+    tap_label '推しに追加 *ときのそら'
+    assert_view '推しから外す *ときのそら'
+    adb exec-out screencap -p >"$out/Android-added.png"
+    adb shell am force-stop "$id"
+    adb shell am start -W -n "$id/.MainActivity"
+    sleep 4
+    assert_view '(text|content-desc)="もっと見る"'
+    tap_label もっと見る
+    assert_view '(text|content-desc)="メンバー"'
+    tap_label メンバー
+    assert_view '推しから外す *ときのそら'
+    tap_label '推しから外す *ときのそら'
+    assert_view '推しに追加 *ときのそら'
+    adb exec-out screencap -p >"$out/Android-removed.png"
+    echo "Compact screen member search, local favorite, offline cold start and removal passed"
+  fi
   adb shell svc data enable
   adb shell svc wifi enable
 fi
