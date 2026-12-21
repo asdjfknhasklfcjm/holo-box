@@ -29,14 +29,25 @@ case "$1" in
     bt=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
     test -x "$bt"
     "$(dirname "$bt")/aapt" dump badging "$apk" | grep -E '^(package:|native-code:|uses-permission|sdkVersion|targetSdkVersion)'
+    "$(dirname "$bt")/zipalign" -c -P 16 4 "$apk"
     python3 - "$apk" "$bundle" <<'PY'
-import sys,zipfile
+import struct,sys,zipfile
 for path in sys.argv[1:]:
     with zipfile.ZipFile(path) as apk:
         names = apk.namelist()
         for abi in ("arm64-v8a", "x86_64"):
             assert any(p.endswith("lib/"+abi+"/libholo_box_lib.so") for p in names), abi
         assert not any(p.endswith((".sqlite3", ".exe", ".keystore", ".jks")) or "/media-tools/" in p for p in names)
+        for name in (n for n in names if n.endswith(".so")):
+            lib = apk.read(name)
+            assert lib[:6] == b"\x7fELF\x02\x01", name
+            offset, = struct.unpack_from("<Q", lib, 32)
+            size, count = struct.unpack_from("<HH", lib, 54)
+            segments = [struct.unpack_from("<IIQQQQQQ", lib, offset + i * size) for i in range(count)]
+            loads = [s for s in segments if s[0] == 1]
+            if not loads or any(s[-1] < 16384 or (s[2] - s[3]) % 16384 for s in loads):
+                sys.exit(f"{name} cannot load with 16 KiB pages")
+            print(name, "16 KiB ELF alignment checked")
 PY
     ;;
   ios)

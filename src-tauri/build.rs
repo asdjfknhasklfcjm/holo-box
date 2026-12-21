@@ -2,6 +2,12 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
         build_desktop_bridge();
     }
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("android") {
+        // ZIP alignment by the Android Gradle plugin cannot repair ELF
+        // segments linked for 4 KiB. Make both 64-bit ABIs work on 16 KiB.
+        println!("cargo:rustc-link-arg-cdylib=-Wl,-z,max-page-size=16384");
+        println!("cargo:rustc-link-arg-cdylib=-Wl,-z,common-page-size=16384");
+    }
     tauri_build::build();
 }
 
