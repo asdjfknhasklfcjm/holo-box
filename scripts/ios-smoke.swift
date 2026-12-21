@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 // Use Accessibility on the installed app. Do not add a test bridge or
@@ -50,10 +51,25 @@ final class PhoneNavigationTests: XCTestCase {
         try press("Settings")
         _ = try button("General")
         shot("settings")
-        device.orientation = .landscapeLeft
-        Thread.sleep(forTimeInterval: 1)
-        _ = try button("More")
-        shot("wide")
+        for direction in [UIDeviceOrientation.landscapeLeft, .landscapeRight] {
+            device.orientation = direction
+            Thread.sleep(forTimeInterval: 1.3)
+            let more = try button("More")
+            let general = try button("General")
+            let screen = app.frame
+            let edge = screen.width > 2 * screen.height ? min(screen.width * 0.07, 66) : 0
+            shot(direction == .landscapeLeft ? "wide" : "opposite")
+            XCTAssertGreaterThan(screen.width, screen.height)
+            XCTAssertGreaterThanOrEqual(general.frame.minX, screen.minX + edge)
+            XCTAssertLessThanOrEqual(more.frame.maxX, screen.maxX - edge)
+            XCTAssertTrue(more.isHittable)
+            if direction == .landscapeRight {
+                try press("More")
+                _ = try button("Calendar")
+                shot("horizontalmenu")
+                try press("Settings")
+            }
+        }
         device.orientation = .portrait
         Thread.sleep(forTimeInterval: 1)
         try press("More")
