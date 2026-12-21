@@ -66,12 +66,11 @@ if $pages16 && [ "$(awk '/^MemTotal:/{print $2}' /proc/meminfo)" -ge 6500000 ]; 
 # Use GLES on the CPU-only test VM. Vulkan in recent experimental
 # large-page images can leave stale tiles or stop SurfaceFlinger.
 features=-Vulkan
-if [[ "$api" = 37.* ]] && $pages16; then
-  # Before app install, the experimental 37 x86_64 image can assert in
-  # SurfaceFlinger on the emulator's shared-slot readColorBufferDMA path.
-  # Request CPU readback on that image only. A host that still advertises
-  # readColorBufferDMA despite these flags will fail before the APK runs.
-  features+=,-GLDirectMem,-HasSharedSlotsHostMemoryAllocator
+if [[ "$api" = 37.* ]]; then
+  # GoldfishMapper on this image requires readColorBufferDMA even for
+  # system screenshots. The emulator host exposes it when both flags
+  # below are enabled (AOSP gfxstream/host/RenderControl.cpp).
+  features+=,GLDirectMem,HasSharedSlotsHostMemoryAllocator
 fi
 emulator -avd HoloSmoke -port 5580 -no-window -gpu software -feature "$features" -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory "$mem" -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
 pid=$!
