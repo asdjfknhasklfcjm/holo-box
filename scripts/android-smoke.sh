@@ -58,7 +58,10 @@ cleanup() {
       grep -Ei 'HoloBoxLaunch|CSP|[ EWF] (Wry|WebView|tauri|chromium)|fatal|error|message.|exception|CONSOLE|holobox|page|scheme|policy|invoke|denied' "$work/app.log" | cut -c1-380 | head -65 || true
       tail -20 "$work/app.log" | cut -c1-320
     fi
-    timeout 5 adb logcat -d -b crash | tail -40 || true
+    # ExitInfo distinguishes the host app from an isolated renderer.
+    # Capture native module names and frames before unrelated system
+    # failures push the original cause past the end of the log.
+    timeout 8 adb logcat -d -b crash | grep -E ' [FE] (DEBUG |libc |AndroidRuntime: (Process:|FATAL EXCEPTION))' | grep -E 'signal |Process:|FATAL EXCEPTION|pid: |backtrace:|#[0-9]+ pc|Cmdline:|Abort message:' | cut -c1-300 | tail -150 || true
   fi
   timeout 6 adb emu kill || true
   kill "$pid" 2>/dev/null || true
@@ -145,6 +148,7 @@ adb exec-out screencap -p >"$out/Android-start.png"
 assert_view() {
   local expr="$1"
   for attempt in 1 2 3 4 5 6 7; do
+    adb shell pidof "$id" >/dev/null || { echo "Application stopped while checking $expr";exit 1; }
     if dump_view "$work/view.xml" &&
        grep -Eqi "$expr" "$work/view.xml"; then return; fi
     sleep 1
