@@ -9,15 +9,19 @@ const mode=process.argv[2];
 assert.ok(["recovery","language","restart"].includes(mode));
 const port=Number(process.env.HB_CI_VIEW_PORT);
 assert.ok(Number.isInteger(port)&&port>1024&&port<65000);
-let view;
+let view, last = "no local target";
 for(let i=0; i<65 && !view; i++){
   try {
     const pages=await (await fetch("http://127.0.0.1:"+port+"/json/list",{signal:AbortSignal.timeout(1600)})).json();
-    view=pages.find(p=>p.type==="page" && /^https?:\/\/tauri\.localhost\/(?:index\.html)?(?:\?.*)?$/i.test(p.url));
-  }catch{}
+    last=pages.map(p=>{
+      try {const u=new URL(p.url);return [p.type,u.hostname==="tauri.localhost"?u.origin+u.pathname:u.protocol];}
+      catch{return [p.type,"pending"];}
+    });
+    view=pages.find(p=>["page","webview"].includes(p.type) && /^https?:\/\/tauri\.localhost(?:\/(?:index\.html)?)?(?:[?#].*)?$/i.test(p.url));
+  }catch(e){last=e.cause?.code||e.name}
   if(!view) await delay(400);
 }
-assert.ok(view,"Could not locate the local Holo Box WebView2 page");
+assert.ok(view,"Could not locate the local Holo Box WebView2 page "+JSON.stringify(last));
 const url=new URL(view.webSocketDebuggerUrl);
 assert.ok(url.protocol==="ws:" && ["localhost","127.0.0.1"].includes(url.hostname) && Number(url.port)===port);
 const ws = new WebSocket(url);

@@ -8,7 +8,15 @@ on:
         type: choice
         required: true
         default: all
-        options: [all, windows, android, ios, android-check]
+        options: [all, windows, android, ios, android-check, windows-check]
+      windows_run:
+        description: Existing workflow run ID for windows-check
+        type: string
+        required: false
+      installer_hash:
+        description: Required SHA-256 of the exact installer for windows-check
+        type: string
+        required: false
       android_run:
         description: Existing build number (workflow run ID) for android-check only
         required: false
@@ -30,7 +38,7 @@ env:
   HOMEBREW_NO_INSTALL_CLEANUP: '1'
 jobs:
   package:
-    if: inputs.platform != 'android-check'
+    if: inputs.platform != 'android-check' && inputs.platform != 'windows-check'
     strategy:
       fail-fast: false
       matrix:
@@ -92,6 +100,38 @@ jobs:
           path: output/native/
           if-no-files-found: warn
           compression-level: 0
+          retention-days: 5
+
+  windows-check:
+    if: inputs.platform == 'windows-check'
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: windows-native
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.windows_run }}
+          path: output/native/
+      - name: Recheck the installed desktop application
+        shell: pwsh
+        env:
+          HB_CI_SETUP_HASH: ${{ inputs.installer_hash }}
+        run: ./scripts/check-windows.ps1
+      - name: Keep test screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: windows-check
+          path: output/native/Windows-*.png
+          if-no-files-found: warn
           retention-days: 5
 
   # A fresh VM keeps the emulator data partition separate from Gradle, NDK
