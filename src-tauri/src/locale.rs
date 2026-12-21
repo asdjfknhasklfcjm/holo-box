@@ -156,6 +156,15 @@ fn activate(language: Language) {
     CURRENT.store(language as u8, Ordering::Release);
     #[cfg(target_os = "macos")]
     crate::native::set_language(language as u8);
+    #[cfg(target_os = "android")]
+    if let Ok(gui) = crate::native::handle() {
+        tauri::async_runtime::spawn(async move {
+            let lang = current().code();
+            let _ = tauri_plugin_holo_portable::call(
+                gui, "windowLanguage", serde_json::json!({"language":lang})
+            ).await;
+        });
+    }
 }
 pub fn init(app: &App) {
     activate(

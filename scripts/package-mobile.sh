@@ -19,6 +19,12 @@ case "$1" in
     fi
     python3 scripts/prepare-mobile.py android
     pnpm exec tauri android build --ci --apk --aab --target aarch64 x86_64
+    # The release must include the lost-renderer handler. Fail closed when
+    # a future wry update changes its Kotlin template extension points.
+    client=$(find src-tauri/gen/android/app/src -name RustWebViewClient.kt -print -quit)
+    test -f "$client" && grep -Fq 'RenderRecovery.gone' "$client" || {
+      echo "Missing Holo Box renderer recovery integration"; exit 1
+    }
     products=src-tauri/gen/android/app/build/outputs
     apk=$(find "$products/apk" -type f -iname '*release*.apk' | head -1)
     bundle=$(find "$products/bundle" -type f -iname '*release*.aab' | head -1)

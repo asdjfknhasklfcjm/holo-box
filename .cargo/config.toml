@@ -1,0 +1,9 @@
+# Use wry's Kotlin extension point rather than replacing the protocol,
+# origin, history, TLS and navigation checks in RustWebViewClient.
+[env]
+WRY_RUSTWEBVIEWCLIENT_CLASS_EXTENSION = '''
+    init { com.holobox.portable.RenderRecovery.created(webView) }
+
+    override fun onRenderProcessGone(view: android.webkit.WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+        com.holobox.portable.RenderRecovery.gone(view, detail)
+'''

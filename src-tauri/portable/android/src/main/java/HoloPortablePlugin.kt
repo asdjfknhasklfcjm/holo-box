@@ -33,7 +33,16 @@ import kotlin.concurrent.thread
 @TauriPlugin(permissions = [
     Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "banners")
 ])
-class HoloPortablePlugin(private val host: Activity) : Plugin(host) {
+class HoloPortablePlugin(initial: Activity) : Plugin(initial) {
+    @Volatile private var host: Activity = initial
+    private var bound: java.lang.ref.WeakReference<WebView>? = null
+
+    @Command
+    fun windowLanguage(invoke: Invoke) {
+        RenderRecovery.language(invoke.getArgs().getString("language"))
+        invoke.resolve(JSObject())
+    }
+
     private val service get() = host.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     private val prefs get() = host.getSharedPreferences("holo_notifications", Context.MODE_PRIVATE)
     private val taps = ArrayDeque<String>()
@@ -95,22 +104,38 @@ class HoloPortablePlugin(private val host: Activity) : Plugin(host) {
         inlinePlayer?.pause()
     }
     override fun onResume(activity: AppCompatActivity) {
+        host = activity
         active = true
         reportCost()
         inlinePlayer?.resume()
     }
     override fun onDestroy(activity: AppCompatActivity) {
+        if (activity !== host) return
+        inlinePlayer?.release()
+        inlinePlayer = null
+        bound = null
+        if (activity.isChangingConfigurations) return
         if (monitoring) runCatching { connectivity.unregisterNetworkCallback(monitor) }
         monitoring = false
         awaitingBudget?.resolve(JSObject())
         awaitingBudget = null
-        inlinePlayer?.release()
-        inlinePlayer = null
     }
 
     override fun load(webView: WebView) {
         super.load(webView)
         host.runOnUiThread {
+            RenderRecovery.remember(this)
+            attachWindow(webView)
+        }
+    }
+
+    internal fun attachWindow(webView: WebView) {
+        if (bound?.get() === webView) return
+        val current = webView.context as? Activity ?: return
+        if (current.isFinishing || current.isDestroyed) return
+        host = current
+        bound = java.lang.ref.WeakReference(webView)
+        with(current) {
             inlinePlayer?.release()
             inlinePlayer=InlinePlayer(host, webView)
             // Report a stalled startup once. Only fixed counters are returned.
@@ -144,9 +169,10 @@ class HoloPortablePlugin(private val host: Activity) : Plugin(host) {
                 WindowInsetsCompat.CONSUMED
             }
             ViewCompat.requestApplyInsets(content)
-            val activity = host as? ComponentActivity ?: return@runOnUiThread
+            val activity = host as? ComponentActivity ?: return
             activity.onBackPressedDispatcher.addCallback(activity, object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
+                    if (!webView.isAttachedToWindow || activity.isFinishing) return
                     webView.evaluateJavascript("typeof window.__hbBack==='function' && window.__hbBack()===true") { handled ->
                         if (handled != "true" && !activity.isFinishing) {
                             isEnabled = false

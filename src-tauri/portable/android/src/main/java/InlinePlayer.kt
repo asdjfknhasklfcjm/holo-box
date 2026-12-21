@@ -12,6 +12,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.RenderProcessGoneDetail
+import android.widget.Button
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import kotlin.math.max
@@ -21,8 +23,11 @@ import kotlin.math.roundToInt
 internal class InlinePlayer(private val host: Activity, private val root: WebView) {
     private var token: String? = null
     private var surface: WebView? = null
+    private var retry: Button? = null
 
     fun release() {
+        retry?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        retry = null
         surface?.let { child ->
             (child.parent as? ViewGroup)?.removeView(child)
             child.stopLoading()
@@ -75,54 +80,96 @@ internal class InlinePlayer(private val host: Activity, private val root: WebVie
         }
     }
 
+    private fun open(data: JSONObject, session: String): WebView {
+        val html = data.getString("html")
+        val parent = root.parent as? ViewGroup ?: error("Player host is unavailable")
+        val child = WebView(host)
+        child.setBackgroundColor(Color.BLACK)
+        child.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            allowFileAccess = false
+            allowContentAccess = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            javaScriptCanOpenWindowsAutomatically = false
+        }
+        if (data.optBoolean("shorts")) enableSwipes(child, session)
+        child.webChromeClient = WebChromeClient()
+        child.webViewClient = object: WebViewClient() {
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                val params = view.layoutParams
+                val left = view.x
+                val top = view.y
+                (view.parent as? ViewGroup)?.removeView(view)
+                view.destroy()
+                if (surface !== view || session != token) return true
+                surface = null
+                // Keep the surrounding stream controls usable. In particular,
+                // a delayed callback must not reload a different Short.
+                parent.post {
+                    if (!root.isAttachedToWindow || token != session || surface != null ||
+                        host.isDestroyed || host.isFinishing) return@post
+                    val button = Button(host)
+                    button.text = RenderRecovery.retry()
+                    retry = button
+                    parent.addView(button, params)
+                    button.x = left
+                    button.y = top
+                    button.setOnClickListener {
+                        if (token == session && retry === button && root.isAttachedToWindow) {
+                            runCatching { open(data, session) }.onSuccess { fresh ->
+                                fresh.layoutParams = button.layoutParams
+                                fresh.x = button.x
+                                fresh.y = button.y
+                                parent.removeView(button)
+                                retry = null
+                            }.onFailure {
+                                surface?.let { orphan -> parent.removeView(orphan); orphan.destroy() }
+                                surface = null
+                            }
+                        }
+                    }
+                }
+                return true
+            }
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                if (!request.isForMainFrame) return request.url.scheme !in listOf("https", "about")
+                if (request.hasGesture() && request.url.scheme == "https" &&
+                    request.url.host in listOf("youtube.com","www.youtube.com","m.youtube.com","youtu.be")) {
+                    runCatching { host.startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
+                }
+                return true
+            }
+        }
+        parent.addView(child, 1, 1)
+        surface = child
+        token = session
+        // App identity for the official embed, with no remote HTML wrapper.
+        child.loadDataWithBaseURL("https://" + host.packageName + "/", html, "text/html", "UTF-8", null)
+        return child
+    }
+
     fun dispatch(invoke: Invoke) {
         val data = invoke.getArgs()
         val action = data.getString("op")
         val session = data.getString("token")
         if (action == "open") {
             release()
-            val html = data.getString("html")
-            val parent = root.parent as? ViewGroup ?: return invoke.reject("No view")
-            val child = WebView(host)
-            child.setBackgroundColor(Color.BLACK)
-            child.settings.apply {
-                javaScriptEnabled = true
-                domStorageEnabled = true
-                mediaPlaybackRequiresUserGesture = false
-                allowFileAccess = false
-                allowContentAccess = false
-                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                javaScriptCanOpenWindowsAutomatically = false
-            }
-            if (data.optBoolean("shorts")) enableSwipes(child, session)
-            child.webChromeClient = WebChromeClient()
-            child.webViewClient = object: WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                    if (!request.isForMainFrame) return request.url.scheme !in listOf("https", "about")
-                    if (request.hasGesture() && request.url.scheme == "https" &&
-                        request.url.host in listOf("youtube.com","www.youtube.com","m.youtube.com","youtu.be")) {
-                        runCatching { host.startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
-                    }
-                    return true
-                }
-            }
-            parent.addView(child, 1, 1)
-            surface = child
-            token = session
-            // App identity for the official embed, with no remote HTML wrapper.
-            child.loadDataWithBaseURL("https://" + host.packageName + "/", html, "text/html", "UTF-8", null)
+            open(data, session)
         }
-        val player = surface
-        if (token != session || player == null) return reply(invoke)
+        if (token != session) return reply(invoke)
         when (action) {
             "close" -> release()
             "position" -> {
+                val player = surface ?: return reply(invoke)
                 player.evaluateJavascript("window.hbPosition ? window.hbPosition() : -1") { raw ->
                     reply(invoke, raw?.toLongOrNull() ?: -1L)
                 }
                 return
             }
             else -> {
+                val player = surface ?: retry ?: return reply(invoke)
                 val rect = data.getJSONArray("rect")
                 val parent = root.parent as? ViewGroup ?: return invoke.reject("No view")
                 val positions = IntArray(2)
