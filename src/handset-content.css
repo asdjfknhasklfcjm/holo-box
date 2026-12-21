@@ -211,7 +211,7 @@
 .handset .prefs :is(.source-row,.settings-row,.health-row,.alert-options) {flex-wrap:wrap}
 .handset .prefs .source-row>.muted,.handset .prefs .source-row>.source-error {max-width:100%;flex-basis:100%;order:3}
 .handset .prefs .source-name {min-width:min(100%,130px)}
-.handset .prefs .language-picker select {font-size:16px}
+.handset .prefs .locale-setting .option-row>.locale-control {min-width:128px}
 .handset .prefs-index button,.handset .prefs-tabs button {min-height:44px}
 .handset .settings-stack {min-width:0;grid-template-columns:minmax(0,1fr)}
 .handset .prefs .panel>* {min-width:0}

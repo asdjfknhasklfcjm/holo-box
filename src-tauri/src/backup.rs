@@ -192,8 +192,11 @@ fn snapshot(root: &Path, bank: &Path, label: &str, prefs: &Value) -> Result<Valu
 // Hold the same process-independent lock across prepare, commit and acknowledgement.
 // The OS releases it on process exit, including an abrupt exit during recovery.
 fn lock(root: &Path) -> Result<fs::File> {
+    // Windows LockFileEx rejects an append-only handle. Reuse the same
+    // file without replacing/truncating it while another process owns it.
     let guard = fs::OpenOptions::new()
         .create(true)
+        .read(true)
         .append(true)
         .open(root.join(".restore.lock"))
         .map_err(error)?;
@@ -512,6 +515,26 @@ mod tests {
             let _ = fs::remove_dir_all(&self.0);
         }
     }
+    #[test]
+    fn relaunch_acquires_and_reuses_the_recovery_lock() {
+        let scratch = Scratch::new();
+        let root = scratch.0.join(DESKTOP);
+        let path = root.join(".restore.lock");
+        let db = root.join("holo-box.sqlite3");
+        Connection::open(&db).unwrap().execute_batch(
+            "CREATE TABLE config(key TEXT PRIMARY KEY, data TEXT);
+             INSERT INTO config VALUES('ui_locale', '\"ja\"');"
+        ).unwrap();
+        recover_on_start(&root, false).unwrap();
+        fs::write(&path, b"existing").unwrap();
+        recover_on_start(&root, false).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), b"existing");
+        let locale: String = open_existing(&db).unwrap().query_row(
+            "SELECT data FROM config WHERE key='ui_locale'", [], |r| r.get(0)
+        ).unwrap();
+        assert_eq!(locale, "\"ja\"");
+    }
+
     // Input files must be standalone SQLite backups. Only scratch copies are opened.
     #[test]
     #[ignore = "requires a pair of desktop and collector backup files"]

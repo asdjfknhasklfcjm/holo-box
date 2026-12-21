@@ -1,6 +1,6 @@
-import { useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { Languages } from "lucide-react";
+import { ChevronDown, Languages } from "lucide-react";
 import {
   activateLanguage, getLanguage, initialLanguage, languages, locale,
   prepareLanguage, subscribeLanguage, supported, tr, type Language,
@@ -35,8 +35,18 @@ export function LanguagePicker({compact = false}: {compact?: boolean}) {
   const selected = useLanguage();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const picker = useRef<HTMLSelectElement>(null);
+  const restoreFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (busy || !restoreFocus.current) return;
+    restoreFocus.current = false;
+    // Browsers blur a focused select when temporarily disabled. Leave
+    // focus alone if the user has already moved to a different control.
+    if (document.activeElement === document.body) picker.current?.focus({ preventScroll: true });
+  }, [busy]);
   async function change(value: string) {
     if (!supported(value) || busy || value === locale) return;
+    restoreFocus.current = document.activeElement === picker.current;
     setBusy(true); setFailed(false);
     const previous = locale;
     try {
@@ -56,9 +66,12 @@ export function LanguagePicker({compact = false}: {compact?: boolean}) {
       <span><span className="locale-label"><Languages size={16}/>{tr("语言")}</span>
         {!compact && <small>{tr("界面、推文翻译和二创推荐将使用所选语言。原帖与账号名保持原样。")}</small>}
       </span>
-      <select value={selected} aria-label={tr("语言")} disabled={busy} onChange={e=>void change(e.target.value)}>
-        {Object.entries(languages).map(([id,label])=><option key={id} lang={id} value={id}>{label}</option>)}
-      </select>
+      <span className="locale-control">
+        <select ref={picker} value={selected} aria-label={tr("语言")} disabled={busy} onChange={e=>void change(e.target.value)}>
+          {Object.entries(languages).map(([id,label])=><option key={id} lang={id} value={id}>{label}</option>)}
+        </select>
+        <ChevronDown size={16} aria-hidden />
+      </span>
     </label>
     {failed && <small className="form-error" role="alert">{tr("无法保存语言，已保留原设置。请重试。")}</small>}
   </div>

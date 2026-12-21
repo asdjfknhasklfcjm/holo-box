@@ -124,7 +124,13 @@ button.option-row:hover {color:var(--accent)}
 
 .locale-setting .option-row { border:0; padding-block:4px; flex-wrap:wrap; gap:8px 16px }
 .locale-setting .locale-label { display:inline-flex; align-items:center; gap:7px }
-.locale-setting .option-row select { min-width:128px; width:auto }
+.locale-setting .option-row .locale-control { flex:0 0 auto; position:relative; max-width:100% }
+.locale-setting .option-row .locale-control select {
+  appearance:none; display:block; min-width:128px; max-width:100%; width:100%;
+  border:1px solid var(--line); border-radius:10px; color:var(--text); background:var(--input);
+  padding:8px 36px 8px 12px; font-weight:550;
+}
+.locale-setting .locale-control svg { color:var(--muted); position:absolute; right:11px; top:50%; transform:translateY(-50%); pointer-events:none }
 .welcome .locale-setting .option-row { padding-top:10px; justify-content:start }
 
 .source-diagnostic {color:var(--muted);overflow-wrap:anywhere}

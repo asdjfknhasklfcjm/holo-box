@@ -34,11 +34,15 @@ printf 'no\n' | avdmanager create avd --force --name HoloSmoke --package "$targe
 sed -i 's/^disk.dataPartition.size *=.*/disk.dataPartition.size=3072M/' "$ANDROID_AVD_HOME/HoloSmoke.avd/config.ini"
 df -h "$ANDROID_AVD_HOME"
 export ANDROID_SERIAL=emulator-5580
-emulator -avd HoloSmoke -port 5580 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory 3072 -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
+emulator -avd HoloSmoke -port 5580 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -cores 2 -memory 4096 -camera-back none -camera-front none -no-snapshot-save >"$work/emulator.log" 2>&1 &
 pid=$!
 cleanup() {
   code=$?
   if [ "$code" != 0 ]; then
+    set +e
+    timeout 8 adb exec-out screencap -p >"$out/Android-failure.png"
+    timeout 8 adb shell dumpsys activity exit-info com.holobox.mobile | head -30
+    timeout 8 adb logcat -d -b system -b main -b events | grep -E 'am_(crash|anr|kill|proc_died)|lmkd|Killing |Fatal signal|FATAL EXCEPTION|AndroidRuntime|lowmemorykiller|process .*has died|WebView.*[Cc]rash' | cut -c1-260 | tail -35
     tail -14 "$work/emulator.log"
     timeout 8 adb shell dumpsys activity activities | grep -Ei '(resumedActivity|topResumed|mFocusedApp)' | tail -10 || true
     if test -s "$work/app.log"; then
@@ -67,6 +71,9 @@ adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 adb shell wm size 1080x2240
 adb shell wm density 420
+adb shell cat /proc/meminfo | head -6
+# Let the first boot of the emulator finish installing system packages.
+sleep 12
 # Cold boot and density changes can keep Pixel Launcher busy.
 sleep 10
 adb install --no-streaming "$work/check.apk"
@@ -125,7 +132,7 @@ adb exec-out screencap -p >"$out/Android-start.png"
 # using accessibility labels rather than assuming that every screenshot is good.
 assert_view() {
   local expr="$1"
-  for attempt in 1 2 3; do
+  for attempt in 1 2 3 4 5; do
     if dump_view "$work/view.xml" &&
        grep -Eqi "$expr" "$work/view.xml"; then return; fi
     sleep 1
@@ -135,16 +142,15 @@ assert_view() {
 }
 adb shell dumpsys gfxinfo "$id" | head -14 || true
 adb exec-out screencap | python3 "$work/content.py"
-assert_view '(More|更多|その他|もっと見る)'
+assert_view '(text|content-desc)="(More|更多|もっと見る)"'
 # Exercise sheet navigation and Back in a running Android WebView.
 adb shell input tap 964 2070
-sleep 2
+assert_view '(text|content-desc)="(Settings|設定|设置)"'
 adb exec-out screencap -p >"$out/Android-navigation.png"
-assert_view '(Calendar|Settings|日历|日曆|行事曆|設定|设置|カレンダー)'
 adb shell input keyevent 4
 sleep 2
+assert_view '(text|content-desc)="(More|更多|もっと見る)"'
 adb exec-out screencap -p >"$out/Android-back.png"
-assert_view '(More|更多|その他|もっと見る)'
 # Both sheets and the page behind them may appear in a WebView. Make
 # sure the actual dialog, not just a sibling behind it, has gone away.
 if grep -Eqi '(text|content-desc)="(Calendar|日历|日曆|行事曆|カレンダー)"' "$work/view.xml"; then
