@@ -60,8 +60,12 @@ foreach ($mode in @('recovery','language','restart')) {
       if ($client.MainWindowHandle -eq 0) { throw "Windows window was not created" }
       Start-Sleep -Seconds 3
       $webviews = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe' AND ParentProcessId=$($client.Id)")
-      Write-Output "Own WebViews $($webviews.Count) · CI option present $([bool]($webviews | Where-Object { $_.CommandLine.Contains('--remote-debugging-port=' + $env:HB_CI_VIEW_PORT) }))"
-      node scripts/windows-smoke.mjs $mode
+      $testPort = [bool]($webviews | Where-Object { $_.CommandLine.Contains('--remote-debugging-port=' + $env:HB_CI_VIEW_PORT) })
+      if ($testPort) {
+        node scripts/windows-smoke.mjs $mode
+      } else {
+        powershell.exe -NoProfile -NonInteractive -File scripts/windows-native-check.ps1 -AppWindow ($client.MainWindowHandle.ToInt64()) -Phase $mode
+      }
       if ($LASTEXITCODE -ne 0) { throw "UI smoke check failed" }
       if ($mode -ne 'recovery') {
         if (!(Test-Path $file)) { throw "Windows storage was not initialized" }
