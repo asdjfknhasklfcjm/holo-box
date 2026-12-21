@@ -32,7 +32,10 @@ if ($env:GITHUB_ACTIONS -eq "true") {
   if ($install.ExitCode -ne 0) { throw 'Installer failed' }
   $app = Join-Path $target 'holo-box.exe'
   if (!(Test-Path -LiteralPath $app)) { throw 'Installed application not found' }
-  if ((Get-FileHash -LiteralPath $app).Hash -ne (Get-FileHash "$release/holo-box.exe").Hash) { throw 'Executable mismatch' }
+  # Tauri patches the first installer marker before NSIS packaging, then
+  # restores the loose executable. Compare the exact expected byte string.
+  python -c "import pathlib,sys; data=pathlib.Path(sys.argv[1]).read_bytes(); unpatched=b'__TAURI_BUNDLE_TYPE_VAR_UNK'; assert unpatched in data and data.replace(unpatched,b'__TAURI_BUNDLE_TYPE_VAR_NSS',1)==pathlib.Path(sys.argv[2]).read_bytes(), 'Executable mismatch beyond the NSIS marker'" "$release/holo-box.exe" $app
+  if ($LASTEXITCODE -ne 0) { throw 'Executable mismatch' }
   foreach ($item in $expected) {
     if ((Get-FileHash "$target/media-tools/$item").Hash -ne (Get-FileHash "$release/media-tools/$item").Hash) {
       throw "Incorrect installed tool"

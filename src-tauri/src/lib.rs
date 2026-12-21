@@ -716,9 +716,18 @@ async fn pull(
             };
             let backup =
                 provider::validated_url(&model::FXTWITTER_FEED.replace("{handle}", &source.account))?;
-            fetch_feed(client, backup, source, &app.members)
-                .await
-                .map_err(|secondary| format!("X RSSHub：{primary}，Yahoo! 实时搜索：{search_error}，FxTwitter：{secondary}"))
+            match fetch_feed(client, backup, source, &app.members).await {
+                Ok(feed) => Ok(feed),
+                Err(secondary) => {
+                    let reason=format!("X RSSHub：{primary}，Yahoo! 实时搜索：{search_error}，FxTwitter：{secondary}");
+                    if yahoo_realtime::can_recover(source, &search_error, &reason) {
+                        if let Some(recovered)=yahoo_realtime::recover(client, source, app, &reason).await {
+                            return Ok(recovered)
+                        }
+                    }
+                    Err(reason)
+                }
+            }
         }
         result => result,
     }?;

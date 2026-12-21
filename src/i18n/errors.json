@@ -316,5 +316,7 @@
   "无法写入下载目录。请检查文件夹权限或更换目录。": ["Cannot save to this folder. Check permissions or choose another folder.", "ダウンロード先に保存できません。フォルダの権限を確認するか別の場所を選んでください。"],
   "来源没有可用的视频格式，请在原站查看。": ["No downloadable video format is available. Check the original page.", "取得できる動画形式がありません。元のページをご確認ください。"],
   "视频下载未完成。请重试或在原站检查视频是否可以播放。": ["The video download did not finish. Retry or check playback on the original page.", "ダウンロードが完了しませんでした。再試行するか元のページで動画を再生できるか確認してください。"],
-  "文件导出失败，请重试或更换保存位置": ["Export failed. Try again or choose a different destination.", "ファイルを保存できませんでした。再試行するか保存先を変更してください。"]
+  "文件导出失败，请重试或更换保存位置": ["Export failed. Try again or choose a different destination.", "ファイルを保存できませんでした。再試行するか保存先を変更してください。"],
+  "账号搜索未返回公开推文": ["No public posts returned by account search", "アカウント検索で公開ポストが見つかりませんでした"],
+  "已补收部分原帖，账号时间线仍不可用：{reason}": ["Recovered some original posts. The timeline is still unavailable: {reason}", "一部の元ポストを取得しました。タイムラインは引き続き利用できません：{reason}"]
 }

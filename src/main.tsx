@@ -827,15 +827,30 @@ function MembersView({ data, save, open, detail, preferences }: { detail:(id:str
   </>;
 }
 
+function sourceSummary(source: Source) {
+  const message=source.error;
+  if(!message || !source.enabled)return;
+  if(message.startsWith("已补收部分原帖，"))return tr("原帖已部分补收，完整时间线仍在重试");
+  if(message.includes("HTTP 429"))return tr("来源限制了请求频率，稍后自动重试");
+  if(source.kind==="x" && /账号搜索未返回公开推文|搜索结果中没有可核对的本人推文/.test(message))
+    return source.lastSuccess ? tr("暂时无法核对账号新帖，已保留缓存") : tr("暂时无法核对账号新帖");
+  if(/HTTP 50[234]/.test(message))return tr("服务暂不可用，将自动重试");
+  return undefined;
+}
+
 function SourceRow({ source, data, toggle }: { source: Source; data: Snapshot; toggle: (source: Source) => void }) {
+  const summary = sourceSummary(source);
   const detail = source.kind === "biliCollection" ? source.publisher : source.role === "official" ? undefined : roleNames[source.role];
   return <div className="source-row">
     <span className={`dot ${!source.enabled ? "" : source.error ? "warn" : source.lastSuccess ? "good" : "pending"}`} />
     <div className="source-name"><strong>{source.label}</strong><span>{sourceLabels[source.kind]}{detail && ` · ${detail}`}</span></div>
-    <span className={source.error ? "source-error" : "muted"}>
-      {!source.enabled ? tr("已暂停") : [errorText(source.error), source.lastSuccess ? tr("上次成功 {0}", relative(source.lastSuccess, data.now)) : tr("尚未同步"),
+    <div className={source.error ? "source-error" : "muted"}>
+      {!source.enabled ? tr("已暂停") : [summary ?? errorText(source.error), source.lastSuccess ? tr("上次成功 {0}", relative(source.lastSuccess, data.now)) : tr("尚未同步"),
         source.error && source.nextPoll > data.now ? tr("{0} 重试", dateTime(source.nextPoll)) : null].filter(Boolean).join(" · ")}
-    </span>
+      {summary && <details className="source-diagnostic">
+        <summary>{tr("查看同步详情")}</summary>{errorText(source.error)}
+      </details>}
+    </div>
     <button className={`toggle ${source.enabled ? "on" : ""}`} role="switch" aria-checked={source.enabled}
       aria-label={`${source.label} ${sourceLabels[source.kind]}`} onClick={() => toggle(source)}><span /></button>
   </div>;

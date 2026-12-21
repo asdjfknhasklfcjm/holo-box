@@ -162,6 +162,9 @@ pub fn youtube_channel_profile(body: &[u8]) -> Result<YouTubeChannel, String> {
 
 #[derive(Default)]
 pub struct FeedResult {
+    /// Independently verified posts can be saved even when the full timeline
+    /// is unavailable. Do not count that as a successful source sync.
+    pub incomplete: Option<String>,
     pub activities: Vec<Activity>,
     pub publisher: Option<String>,
     pub avatar: Option<String>,

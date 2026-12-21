@@ -763,7 +763,7 @@ pub fn record(
     let timestamp = now();
     source.last_attempt = Some(timestamp);
     source.manual = false;
-    let (ok, items, added) = match result {
+    let (failure, items, added) = match result {
         Ok(feed) => {
             let mut added = 0;
             let ids: Vec<&str> = feed.activities.iter().map(|a| a.id.as_str()).collect();
@@ -861,20 +861,21 @@ pub fn record(
                     }
                 }
             }
-            source.last_success = Some(timestamp);
-            source.error = None;
-            source.failures = 0;
-            source.next_poll = timestamp + source.interval;
-            (true, feed.activities.len(), added)
+            (feed.incomplete, feed.activities.len(), added)
         }
-        Err(reason) => {
-            source.failures = source.failures.saturating_add(1);
-            let delay = crate::sync_policy::retry_delay(&source, &reason);
-            source.next_poll = timestamp + delay;
-            source.error = Some(reason);
-            (false, 0, 0)
-        }
+        Err(reason) => (Some(reason), 0, 0)
     };
+    let ok = failure.is_none();
+    if let Some(reason) = failure {
+        source.failures = source.failures.saturating_add(1);
+        source.next_poll = timestamp + crate::sync_policy::retry_delay(&source, &reason);
+        source.error = Some(reason);
+    } else {
+        source.last_success = Some(timestamp);
+        source.error = None;
+        source.failures = 0;
+        source.next_poll = timestamp + source.interval;
+    }
     update_source(&tx, &source)?;
     tx.execute(
         "INSERT INTO sync_runs VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",

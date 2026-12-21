@@ -88,16 +88,37 @@ for _ in $(seq 1 8);do
 done
 sleep 3
 adb exec-out screencap -p >"$out/Android-start.png"
-adb shell uiautomator dump /sdcard/hb.xml >/dev/null && adb shell cat /sdcard/hb.xml | grep -oE '(class="[^"]+"|text="[^"]+"|content-desc="[^"]+")' | head -35 || true
+# Do not print live headlines. Check the bottom nav and a secondary page
+# using accessibility labels rather than assuming that every screenshot is good.
+assert_view() {
+  local expr="$1"
+  for attempt in 1 2 3; do
+    if timeout 12 adb shell uiautomator dump /sdcard/hb.xml >/dev/null &&
+       adb exec-out cat /sdcard/hb.xml >"$work/view.xml" &&
+       grep -Eqi "$expr" "$work/view.xml"; then return; fi
+    sleep 1
+  done
+  echo "The expected interface was not present: $expr"
+  exit 1
+}
 adb shell dumpsys gfxinfo "$id" | head -14 || true
 adb exec-out screencap | python3 "$work/content.py"
+assert_view '(More|更多|その他|もっと見る)'
 # Exercise sheet navigation and Back in a running Android WebView.
 adb shell input tap 964 2070
 sleep 2
 adb exec-out screencap -p >"$out/Android-navigation.png"
+assert_view '(Calendar|Settings|日历|日曆|行事曆|設定|设置|カレンダー)'
 adb shell input keyevent 4
 sleep 2
 adb exec-out screencap -p >"$out/Android-back.png"
+assert_view '(More|更多|その他|もっと見る)'
+# Both sheets and the page behind them may appear in a WebView. Make
+# sure the actual dialog, not just a sibling behind it, has gone away.
+if grep -Eqi '(text|content-desc)="(Calendar|日历|日曆|行事曆|カレンダー)"' "$work/view.xml"; then
+  echo "Calendar shortcut still visible after Back"
+  exit 1
+fi
 adb shell pidof "$id"
 adb shell dumpsys activity activities | grep -Ei '(mResumedActivity|topResumedActivity|ResumedActivity:)' | grep -F "$id"
 adb shell dumpsys package "$id" | grep -E "version(Code|Name)=" | head -3
