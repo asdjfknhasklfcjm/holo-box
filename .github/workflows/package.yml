@@ -8,19 +8,23 @@ on:
         type: choice
         required: true
         default: all
-        options: [all, windows, android, ios, android-check, windows-check]
+        options: [all, windows, android, ios, android-check, windows-check, ios-check]
       windows_run:
         description: Existing workflow run ID for windows-check
         type: string
         required: false
       installer_hash:
-        description: Required SHA-256 of the exact installer for windows-check
+        description: Expected SHA-256 of the installer (windows-check) or simulator ZIP (ios-check)
         type: string
         required: false
       android_run:
         description: Existing build number (workflow run ID) for android-check only
         required: false
         type: string
+      ios_run:
+        description: Existing workflow run ID for ios-check
+        type: string
+        required: false
       emulator:
         description: Android runtime for the installation check
         type: choice
@@ -38,7 +42,7 @@ env:
   HOMEBREW_NO_INSTALL_CLEANUP: '1'
 jobs:
   package:
-    if: inputs.platform != 'android-check' && inputs.platform != 'windows-check'
+    if: inputs.platform != 'android-check' && inputs.platform != 'windows-check' && inputs.platform != 'ios-check'
     strategy:
       fail-fast: false
       matrix:
@@ -131,6 +135,35 @@ jobs:
         with:
           name: windows-check
           path: output/native/Windows-*.png
+          if-no-files-found: warn
+          retention-days: 5
+
+  ios-check:
+    if: inputs.platform == 'ios-check'
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ios-native
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.ios_run }}
+          path: output/native/
+      - name: Exercise the packaged iPhone app in Simulator
+        env:
+          HB_CI_SIM_HASH: ${{ inputs.installer_hash }}
+        run: |
+          brew install xcodegen
+          bash scripts/check-ios.sh
+      - name: Keep iPhone interaction screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ios-check
+          path: output/native/iPhone-*.png
           if-no-files-found: warn
           retention-days: 5
 

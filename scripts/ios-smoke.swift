@@ -1,0 +1,65 @@
+import XCTest
+
+// Use Accessibility on the installed app. Do not add a test bridge or
+// developer options to the production executable.
+final class PhoneNavigationTests: XCTestCase {
+    @MainActor
+    func testNavigation() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.holobox.mobile")
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        let device = XCUIDevice.shared
+        device.orientation = .portrait
+        defer { device.orientation = .portrait }
+
+        func shot(_ name: String) {
+            let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            image.name = "iPhone-" + name
+            image.lifetime = .keepAlways
+            add(image)
+        }
+        func button(_ name: String) throws -> XCUIElement {
+            let target = app.buttons.matching(NSPredicate(format: "label == %@",name)).firstMatch
+            guard target.waitForExistence(timeout: 18) else {
+                shot("missing")
+                throw NSError(domain: "SmokeCheck", code: 1, userInfo: [NSLocalizedDescriptionKey:"Missing control " + name])
+            }
+            return target
+        }
+        func press(_ name: String) throws {
+            try button(name).tap()
+            // Wait past any route / sheet transition.
+            Thread.sleep(forTimeInterval: 0.65)
+        }
+        app.launch()
+        try press("Explore all activities")
+        try press("More")
+        _ = try button("Calendar")
+        shot("menu")
+        try press("Calendar")
+        try press("Next month")
+        try press("Previous month")
+        _ = try button("Today")
+        shot("calendar")
+        try press("More")
+        try press("Settings")
+        _ = try button("General")
+        shot("settings")
+        device.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 1)
+        _ = try button("More")
+        shot("wide")
+        device.orientation = .portrait
+        Thread.sleep(forTimeInterval: 1)
+        try press("More")
+        try press("Members")
+        _ = try button("More")
+        shot("members")
+        app.terminate()
+        app.launch()
+        _ = try button("More")
+        XCTAssertFalse(app.buttons["Explore all activities"].exists)
+        shot("return")
+        app.terminate()
+    }
+}

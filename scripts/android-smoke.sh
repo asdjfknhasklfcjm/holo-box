@@ -186,9 +186,30 @@ PY
   tap_label 'More|もっと見る|更多'
   assert_view '(Settings|设置|設定)'
   tap_label 'Settings|设置|設定'
-  assert_view '(Search settings|搜索设置|搜尋設定|設定を検索)'
+  # In TalkBack the empty search field may expose no placeholder at all.
+  # Check a real setting and use the first enabled select in that section.
+  assert_view '(Open at launch|启动时打开|啟動時開啟|起動時の画面)'
   adb exec-out screencap -p >"$out/Android-preferences.png"
-  tap_label 'English|Language|Language, English'
+  xy=$(python3 - "$work/view.xml" <<'PY'
+import re,sys,xml.etree.ElementTree as ET
+picks=[]
+for n in ET.parse(sys.argv[1]).iter("node"):
+    if n.get('enabled')!='true' or n.get('clickable')!='true':
+        continue
+    if not (n.get('class')=='android.widget.Spinner' or any(
+        re.search(r'English|Language|言語|语言|語言',n.get(k,'')) for k in ('text','content-desc'))):
+        continue
+    l,t,r,b=map(int,re.findall(r'-?\d+',n.get('bounds')))
+    if 0<l<r<=1080 and 0<t<b<2240:
+        picks.append((t,(l+r)//2,(t+b)//2))
+if not picks:
+    sys.exit('No language picker in the settings form')
+_,x,y=min(picks)
+print(x,y)
+PY
+)
+  adb shell input tap $xy
+  sleep 1
   assert_view '日本語'
   tap_label '日本語'
   assert_view '(設定を検索|言語|一般)'
