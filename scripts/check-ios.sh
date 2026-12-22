@@ -122,11 +122,12 @@ db, = root.rglob("holo-box.sqlite3")
 assert db.resolve().is_relative_to(root)
 with sqlite3.connect(db.as_uri()+"?mode=rw", uri=True) as conn:
     assert conn.execute("SELECT count(*) FROM bookmarks").fetchone()[0] == 0
-    for platform, key, link, title in [
-        ("youtube","M7lc1UVf-VE","https://www.youtube.com/watch?v=","YouTube sample"),
-        ("bilibili","BV1qjwPevEHf","https://www.bilibili.com/video/","Bilibili sample"),
+    for platform, key, link, title, kind in [
+        ("youtube","M7lc1UVf-VE","https://www.youtube.com/watch?v=","YouTube sample","video"),
+        ("bilibili","BV1qjwPevEHf","https://www.bilibili.com/video/","Bilibili sample","video"),
+        ("youtube","rFjiBE-W0OY","https://www.youtube.com/shorts/","Short sample","short"),
     ]:
-        item = dict(id=platform+":"+key, platform=platform, kind="video", memberIds=[],
+        item = dict(id=platform+":"+key, platform=platform, kind=kind, memberIds=[],
                     title=title, summary="", url=link+key, publisher="Sample", role="official",
                     publishedAt=1740000000, receivedAt=1740000001, youtubeVideoVerified=platform=="youtube")
         conn.execute("INSERT INTO bookmarks(activity_id,data) VALUES (?,?)",(item["id"],json.dumps(item)))
@@ -148,7 +149,7 @@ from pathlib import Path
 folder = Path("Attachments")
 for test in json.loads((folder/"manifest.json").read_text()):
     for shot in test.get("attachments", []):
-        name = re.match(r"iPhone-(home|menu|calendar|settings|wide|opposite|horizontalmenu|members|return|missing|library|Bilibili|YouTube)",shot.get("suggestedHumanReadableName", ""))
+        name = re.match(r"iPhone-(home|menu|calendar|settings|wide|opposite|horizontalmenu|members|return|missing|library|(?:Bilibili|YouTube|Shorts)(?:-ready|-played|-later)?)",shot.get("suggestedHumanReadableName", ""))
         if name:
             original = folder / Path(shot["exportedFileName"]).name
             if original.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n':

@@ -110,9 +110,30 @@ final class PhoneNavigationTests: XCTestCase {
             // screen for inspection. Opening the shell alone is not playback.
             Thread.sleep(forTimeInterval: 9)
             shot(site)
+            // One capture before the tap for autoplay and two after for
+            // tap-to-play. Inspect the video's frames, not just the controls.
+            Thread.sleep(forTimeInterval: 4)
+            shot(site + "-ready")
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.40)).tap()
+            Thread.sleep(forTimeInterval: 7)
+            shot(site + "-played")
+            Thread.sleep(forTimeInterval: 5)
+            shot(site + "-later")
             try press("Close player")
             XCTAssertTrue(sample.waitForExistence(timeout: 10), "Did not return from \(site)")
         }
+        try press("Shorts")
+        let short = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Play Short ")
+        ).firstMatch
+        XCTAssertTrue(short.waitForExistence(timeout: 10), "Missing the saved Short")
+        short.tap()
+        _ = try button("Close player")
+        Thread.sleep(forTimeInterval: 9)
+        shot("Shorts")
+        Thread.sleep(forTimeInterval: 5)
+        shot("Shorts-later")
+        try press("Close player")
         app.terminate()
     }
 }
