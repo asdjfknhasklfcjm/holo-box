@@ -2,7 +2,7 @@
 
 一款独立的 Hololive 粉丝应用。按成员看开播、回放、推文、作品与企划，给喜欢的画作做收藏，用素材待办给直播打时间点。支持简体中文、繁體中文、English、日本語。
 
-[下载与安装说明](RELEASE.md) · [数据与隐私](PRIVACY.md) · [构建](BUILDING.md) · [检验记录](TESTING.md)
+[下载 Holo Box / Downloads](https://github.com/asdjfknhasklfcjm/holo-box/releases/latest) · [安装说明](RELEASE.md) · [数据与隐私](PRIVACY.md) · [构建](BUILDING.md) · [检验记录](TESTING.md)
 
 ## 第一次使用
 
@@ -22,7 +22,12 @@
 
 ## 关于发布
 
-当前仓库用于私有分发。请按发行说明区分可安装包、签名前构建和模拟器包。请勿上传个人数据库、订阅配置、下载、个人签名或设备上的缓存。第三方角色、名称、图像和内容归原权利人所有。使用前请遵守原站条款与创作者的授权范围。
+Holo Box 是独立的非官方粉丝项目，与 COVER 株式会社没有隶属或合作关系。建议从上方 GitHub Releases 下载，在 Assets 中按设备选择文件。
+
+- **Android** 选已签名的 APK。**iPhone** 的设备包尚需 Apple 签名，不能直接安装。
+- **Mac** 选 Apple 芯片版 ZIP。当前使用本地签名，尚未公证。**Windows** 选 x64 安装程序，当前没有发布者签名。系统可能提示或拦截。请保留系统安全设置。
+
+仓库公开供查阅，项目自有代码暂未指定开源许可证。第三方组件按各自许可证使用，见[声明与源码](src-tauri/resources/notices/Third-Party-Notices.txt)。反馈问题时请先遮盖私人信息。请勿上传个人数据库、订阅配置、下载、个人签名或设备上的缓存。第三方角色、名称、图像和内容归原权利人所有。使用前请遵守原站条款与创作者的授权范围。
 
 This is an unofficial fan project. It is not affiliated with, endorsed by, or operated by COVER Corporation.
 

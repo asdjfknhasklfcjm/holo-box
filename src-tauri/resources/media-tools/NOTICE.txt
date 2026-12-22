@@ -2,6 +2,7 @@ Holo Box media components
 
 yt-dlp 2026.12.06 (macOS PyInstaller executable, GPLv3+)
 https://github.com/yt-dlp/yt-dlp#license
+https://github.com/yt-dlp/yt-dlp/tree/2026.12.06
 https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.06
 
 Deno v2.9.8 (MIT)
@@ -9,10 +10,13 @@ https://github.com/denoland/deno/tree/v2.9.8
 
 FFmpeg and FFprobe 9.0.2 (GPLv3+, Apple Silicon build)
 https://github.com/aagedal/ffmpeg-apple-silicon/releases/tag/v9.0.2-1
-https://github.com/aagedal/FFmpeg/tree/n9.0.2
+https://github.com/FFmpeg/FFmpeg/tree/n9.0.2
+Build scripts, dependency versions and patches:
+https://github.com/aagedal/ffmpeg-apple-silicon/tree/v9.0.2-1
 
 Windows x64 binaries (not bundled on mobile)
 https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.06
 https://github.com/denoland/deno/releases/tag/v2.9.8
 https://github.com/GyanD/codexffmpeg/releases/tag/9.1
+https://github.com/FFmpeg/FFmpeg/tree/74e4393595cf2b5857f0da925c4e0dd74ea306e5
 https://ffmpeg.org/releases/

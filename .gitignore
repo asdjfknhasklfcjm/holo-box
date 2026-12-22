@@ -12,6 +12,15 @@ src-tauri/target/
 .DS_Store
 
 /Holo Box.app/
+# Local release verification can include the owner's paths and subscriptions.
+/Holo Box * 发布复核与恢复说明.md
+/Holo Box * 本机验证/
+*.p12.backup
+*.key
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3-journal
 /src-tauri/resources/media-tools/*
 !/src-tauri/resources/media-tools/NOTICE.txt
 
