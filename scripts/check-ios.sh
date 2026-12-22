@@ -60,12 +60,39 @@ xcodegen generate
 udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(v["udid"] for group in json.load(sys.stdin)["devices"].values() for v in group if "iPhone" in v["name"] and v["state"]=="Shutdown"))')
 test -n "$udid"
 xcrun simctl boot "$udid"
-trap 'xcrun simctl shutdown "$udid" || true' EXIT
+finish() {
+  local rc=$?
+  if [ "$rc" -ne 0 ]; then
+    # Only the new empty simulator on the CI host. Keep failure evidence even
+    # when the system cannot launch the app before the UI test starts.
+    xcrun simctl io "$udid" screenshot "$out/iPhone-diagnostic.png" || true
+    xcrun simctl spawn "$udid" log show --last 5m --style compact --predicate \
+      '(process == "Holo Box" OR eventMessage CONTAINS "com.holobox.mobile") AND (messageType == error OR messageType == fault OR eventMessage CONTAINS "watchdog" OR eventMessage CONTAINS "termination")' | tail -30 | cut -c1-300 || true
+    python3 - <<'PY' || true
+import json, pathlib
+folder = pathlib.Path.home() / 'Library/Logs/DiagnosticReports'
+for path in sorted(folder.glob('Holo Box*.ips'))[-2:]:
+    report=json.loads(path.read_text().split('\n',1)[1])
+    for key in ['exception','termination','asi']:
+        print(key, str(report.get(key))[:600])
+    for thread in report.get("threads",[]):
+        if thread.get("triggered"):
+            print([f.get("symbol",f.get("imageOffset")) for f in thread["frames"][:12]])
+PY
+  fi
+  xcrun simctl shutdown "$udid" || true
+}
+trap finish EXIT
 xcrun simctl bootstatus "$udid"
 if xcrun simctl get_app_container "$udid" com.holobox.mobile data >/dev/null 2>&1; then
   echo "Refusing to open an existing profile" >&2
   exit 2
 fi
+# Boot completion can precede SpringBoard becoming responsive on a cold CI
+# host. Wait for the simulator to open its own Settings before cold launching.
+xcrun simctl launch "$udid" com.apple.Preferences
+sleep 4
+xcrun simctl terminate "$udid" com.apple.Preferences || true
 xcrun simctl install "$udid" "$app"
 # Only ever seed the disposable simulator just installed above. Make the app
 # create its own schema first. No test mode or sample data ships in the IPA.
@@ -76,7 +103,8 @@ for round in {1..20}; do
   [ -n "$(find "$profile" -name holo-box.sqlite3 -print -quit)" ] && break
   sleep 1
 done
-sleep 2
+sleep 10
+xcrun simctl io "$udid" screenshot "$out/iPhone-first-open.png"
 xcrun simctl terminate "$udid" com.holobox.mobile
 python3 - "$profile" <<'PY'
 from pathlib import Path
