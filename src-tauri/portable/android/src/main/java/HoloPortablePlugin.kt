@@ -31,7 +31,8 @@ import java.io.File
 import kotlin.concurrent.thread
 
 @TauriPlugin(permissions = [
-    Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "banners")
+    Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "banners"),
+    Permission(strings = ["android.permission.ACCESS_LOCAL_NETWORK"], alias = "lan")
 ])
 class HoloPortablePlugin(initial: Activity) : Plugin(initial) {
     @Volatile private var host: Activity = initial
@@ -212,6 +213,20 @@ class HoloPortablePlugin(initial: Activity) : Plugin(initial) {
             flush()
         }
     }
+
+    private fun localNetworkAllowed(): Boolean =
+        Build.VERSION.SDK_INT < 37 || host.applicationInfo.targetSdkVersion < 37 ||
+            host.checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK") == PackageManager.PERMISSION_GRANTED
+
+    @Command
+    fun localNetwork(invoke: Invoke) {
+        if (!localNetworkAllowed() && invoke.getArgs().optBoolean("request")) {
+            requestPermissionForAlias("lan", invoke, "localNetworkResult")
+        } else localNetworkResult(invoke)
+    }
+
+    @PermissionCallback
+    fun localNetworkResult(invoke: Invoke) { invoke.resolve(value("ok", localNetworkAllowed())) }
 
     private fun permissionState(): Int {
         if (Build.VERSION.SDK_INT >= 33 &&

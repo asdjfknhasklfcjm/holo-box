@@ -44,6 +44,8 @@ info=os.environ["HB_PACKAGE_INFO"].splitlines()
 expected="package: name='{}' versionCode='{}' versionName='{}'".format(mobile['identifier'],android['versionCode'],base['version'])
 if not any(line.startswith(expected) for line in info) or "sdkVersion:'{}'".format(android["minSdkVersion"]) not in info:
     raise SystemExit("Incorrect Android package, version or minimum SDK")
+if not any("android.permission.ACCESS_LOCAL_NETWORK" in line for line in info):
+    raise SystemExit("Missing permission for local device linking on Android 17")
 PY
     "$(dirname "$bt")/zipalign" -c -P 16 4 "$apk"
     python3 - "$apk" "$bundle" <<'PY'

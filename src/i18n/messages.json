@@ -1,4 +1,5 @@
 {
+  "请在系统设置中允许 Holo Box 访问附近设备或局域网，再点立即同步或重新配对。": ["Allow Holo Box to access nearby devices or your local network in system settings. Then tap Sync now or pair again.", "システム設定で Holo Box に付近のデバイスまたはローカルネットワークへのアクセスを許可し、同期またはペアリングを再試行してください。", "請在系統設定中允許 Holo Box 存取附近裝置或區域網路，再點立即同步或重新配對。"],
   "设备互联": ["Device linking", "デバイス連携", "裝置互聯"],
   "局域网 配对 同步 手机 主机 收藏 电脑": ["LAN pairing sync phone host bookmarks computer", "LAN ペアリング 同期 スマホ ホスト 保存 パソコン", "區域網路 配對 同步 手機 主機 收藏 電腦"],
   "设备互联前自动备份": ["Automatic backup before linking", "デバイス連携前の自動バックアップ", "裝置互聯前自動備份"],

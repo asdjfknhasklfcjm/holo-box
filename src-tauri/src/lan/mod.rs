@@ -458,12 +458,29 @@ async fn control(
 
 #[tauri::command]
 pub async fn devices(
+    gui: tauri::AppHandle,
     app: tauri::State<'_, Arc<App>>,
     action: String,
     input: Option<String>,
     prefs: Value,
     prefer: Option<bool>,
 ) -> Result<Value> {
+    #[cfg(not(target_os = "android"))]
+    let _ = gui;
+    #[cfg(target_os = "android")]
+    if matches!(action.as_str(), "join" | "sync" | "address") {
+        if action == "join" {
+            code(input.as_deref().unwrap_or_default())?;
+        }
+        let prompt = action == "join" || (action == "sync" && input.as_deref() == Some("user"));
+        let access =
+            tauri_plugin_holo_portable::call(&gui, "localNetwork", json!({"request":prompt}))
+                .await
+                .map_err(|_| "permission".to_string())?;
+        if access["ok"] != true {
+            return Err("permission".into());
+        }
+    }
     control(
         app.inner().clone(),
         &action,

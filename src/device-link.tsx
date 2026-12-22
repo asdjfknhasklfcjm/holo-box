@@ -73,6 +73,7 @@ export function DevicePulse({reload,appearance}:{reload:()=>Promise<void>;appear
 
 function problem(code:string){
   switch(code){
+    case "permission":return tr("请在系统设置中允许 Holo Box 访问附近设备或局域网，再点立即同步或重新配对。");
     case "address":case "bind":return tr("无法使用该地址，请选择电脑当前的局域网地址。");
     case "code":return tr("请粘贴完整的配对码。");
     case "pair":return tr("配对失败。请检查同一网络、局域网权限及配对码是否有效。");
@@ -110,7 +111,7 @@ export function DeviceLinkPanel(){
   return <>
     <section className="panel hb-link">
       <div className="section-heading"><h2><Wifi size={18}/>{tr("局域网互联")}</h2>
-        <button disabled={wait} className="secondary" onClick={()=>void run(client?"sync":"status")}><RefreshCw className={wait?"spin":""} size={14}/>{wait?tr("处理中…"):client?tr("立即同步"):tr("刷新")}</button></div>
+        <button disabled={wait} className="secondary" onClick={()=>void run(client?"sync":"status","user")}><RefreshCw className={wait?"spin":""} size={14}/>{wait?tr("处理中…"):client?tr("立即同步"):tr("刷新")}</button></div>
       <p>{tr("同步我推、订阅开关、自订主播、筛选预设、活动与画册及二创收藏、语言和外观。下载、素材、日历和通知仍由各设备管理。")}</p>
       {active?<div className="hb-connected"><strong>{host?tr("本机为主机"):tr("已配对")} · {s.ip}</strong><Stamp at={s.at}/></div>:
         <p>{tr("先在 Mac 或 Windows 开启主机，再让手机连接同一 Wi-Fi。首次互联会自动备份，两边的收藏和我推会合并。")}</p>}
