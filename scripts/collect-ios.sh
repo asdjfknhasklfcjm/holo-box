@@ -76,7 +76,12 @@ fi
 ditto -c -k --keepParent "$app" "$temp/$suffix.zip"
 mv "$temp/$suffix.zip" "$out/Holo-Box-iOS-$suffix.zip"
 if [ "$mode" = simulator ] && [ "${CI_SMOKE:-0}" = 1 ]; then
-  udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next((v["udid"] for group in json.load(sys.stdin)["devices"].values() for v in group if "iPhone" in v["name"] and v["state"]=="Shutdown"), ""))')
+  python3 scripts/ios-simulator.py > "$temp/simulator"
+  udid=$(head -1 "$temp/simulator")
+  swift_libs=$(sed -n '2p' "$temp/simulator")
+  if test -n "$swift_libs"; then
+    export SIMCTL_CHILD_DYLD_FALLBACK_LIBRARY_PATH="$swift_libs"
+  fi
   if test -n "$udid"; then
     xcrun simctl boot "$udid"
     booted=$udid

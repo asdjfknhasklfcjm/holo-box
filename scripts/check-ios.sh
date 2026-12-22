@@ -56,8 +56,15 @@ schemes:
     test:
       targets: [Flow]
 YAML
+python3 "$src/scripts/ios-simulator.py" > simulator
+udid=$(head -1 simulator)
+swift_libs=$(sed -n '2p' simulator)
+if test -n "$swift_libs"; then
+  export SIMCTL_CHILD_DYLD_FALLBACK_LIBRARY_PATH="$swift_libs"
+  echo 'Configured iOS 18.5 simulator Swift WebKit library directory'
+fi
+python3 -c 'import json,sys; print("let simulatorSwiftPath = "+json.dumps(sys.argv[1], ensure_ascii=False))' "$swift_libs" > Tests/Simulator.swift
 xcodegen generate
-udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(v["udid"] for group in json.load(sys.stdin)["devices"].values() for v in group if "iPhone" in v["name"] and v["state"]=="Shutdown"))')
 test -n "$udid"
 xcrun simctl boot "$udid"
 finish() {

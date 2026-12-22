@@ -9,6 +9,9 @@ final class PhoneNavigationTests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "com.holobox.mobile")
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        if !simulatorSwiftPath.isEmpty {
+            app.launchEnvironment["DYLD_FALLBACK_LIBRARY_PATH"] = simulatorSwiftPath
+        }
         let device = XCUIDevice.shared
         device.orientation = .portrait
         defer { device.orientation = .portrait }
