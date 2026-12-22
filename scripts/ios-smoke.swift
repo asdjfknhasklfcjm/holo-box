@@ -136,7 +136,19 @@ final class PhoneNavigationTests: XCTestCase {
         let official = app.descendants(matching: .any).matching(
             NSPredicate(format: "label == %@", "Open YouTube here")
         ).firstMatch
-        if official.exists && official.isHittable {
+        if !official.waitForExistence(timeout: 8) {
+            try press("Close player")
+            try press("Uploads")
+            let upload = app.descendants(matching: .any).matching(
+                NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "YouTube sample", "I VISITED ")
+            ).firstMatch
+            XCTAssertTrue(upload.waitForExistence(timeout: 10))
+            upload.tap()
+            _ = try button("Close player")
+            Thread.sleep(forTimeInterval: 8)
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.40)).tap()
+        }
+        if official.waitForExistence(timeout: 14) && official.isHittable {
             official.tap()
             Thread.sleep(forTimeInterval: 8)
             shot("official")
