@@ -514,30 +514,35 @@ fn advance_settings_revision(db: &Connection) -> Result<()> {
 
 pub fn save_settings(db: &mut Connection, new: &Settings, members: &[Member]) -> Result<()> {
     let tx = db.transaction().map_err(error)?;
-    let old = settings(&tx)?;
+    write_settings(&tx, new, members)?;
+    tx.commit().map_err(error)
+}
+
+pub(crate) fn write_settings(tx: &Connection, new: &Settings, members: &[Member]) -> Result<()> {
+    let old = settings(tx)?;
     tx.execute(
         "UPDATE config SET data=?1 WHERE key='settings'",
         [encode(new)?],
     )
     .map_err(error)?;
-    advance_settings_revision(&tx)?;
+    advance_settings_revision(tx)?;
     let followed_at = now();
     for id in new.favorites.iter().filter(|id| !old.favorites.contains(id)) {
         tx.execute("INSERT OR REPLACE INTO inbox_follow_start VALUES (?1,?2)", params![id, followed_at]).map_err(error)?;
     }
     for member in members.iter().filter(|m| new.favorites.contains(&m.id)) {
-        add_member_sources(&tx, member)?;
+        add_member_sources(tx, member)?;
     }
-    for mut source in sources(&tx)? {
+    for mut source in sources(tx)? {
         if feed_url(&source, &old) != feed_url(&source, new) {
             source.next_poll = 0;
             source.failures = 0;
             source.error = None;
             source.last_success = None;
-            update_source(&tx, &source)?;
+            update_source(tx, &source)?;
         }
     }
-    tx.commit().map_err(error)
+    Ok(())
 }
 
 pub fn add_sources(db: &mut Connection, list: impl Iterator<Item = Source>) -> Result<()> {

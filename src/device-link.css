@@ -1,0 +1,19 @@
+.hb-link,.hb-release {min-width:0;overflow-wrap:anywhere}
+.hb-link :is(h2,.section-heading),.hb-release :is(h2,.section-heading) {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hb-link p,.hb-release p,.hb-connected small {font-size:13px;color:var(--muted);line-height:1.65;margin:8px 0}
+.hb-link .form-error {color:var(--danger,#c94558)}
+.hb-link :is(input,textarea,select) {min-width:0;max-width:100%;font-size:14px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.hb-link textarea,.hb-ticket input {display:block;width:100%;margin:12px 0;font-family:ui-monospace,monospace;word-break:break-all}
+.hb-link textarea {resize:vertical}
+.hb-link .workbench-actions,.hb-release .workbench-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hb-connected,.release-choice,.hb-ticket {border-radius:14px;padding:14px;margin:12px 0;background:var(--accent-soft)}
+.hb-connected {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--accent)}
+.hb-connected small {margin:0}
+.hb-ticket {display:grid;grid-template-columns:minmax(130px,172px) minmax(0,1fr);gap:16px;align-items:center}
+.hb-ticket svg[role=img] {background:white;width:100%;max-width:190px;border-radius:10px}
+.hb-update {flex-wrap:wrap;gap:8px}
+.hb-update button {min-height:34px}
+.hb-link .option-row>span {min-width:0}
+.handset .hb-link :is(input,textarea,select) {font-size:16px}
+.handset :is(.hb-link,.hb-release) button {min-height:44px}
+@media(max-width:890px){.hb-ticket {grid-template-columns:minmax(0,1fr)}.hb-ticket svg[role=img]{justify-self:center}}

@@ -1,4 +1,6 @@
 import "./boot-state";
+import {DevicePulse} from "./device-link";
+import {UpdateNotice} from "./updates";
 import {errorText} from "./i18n/errors.ts";
 import { publisherOf, uiLabels, tr, locale } from "./i18n/language";
 import {bootLanguage, LanguagePicker, useLanguage} from "./i18n/picker";
@@ -1255,6 +1257,7 @@ function App({overview}: {overview:boolean}) {
   const tabs = view === "live" || view === "replays" ? liveTabs : view === "videos" || view === "shorts" ? videoTabs
     : view === "tweets" || view === "dynamics" ? postTabs : null;
   return <div className="app" data-page={view}>
+    <DevicePulse reload={reload} appearance={appearance}/>
     <Sidebar data={data} view={view} setView={(v,a)=>{if(v==="settings"){focus("");addSource(false);groupTo(a===undefined?"sources":"general")}changeView(a===false?currentView.current:lastTab(v),a)}} />
     {search!==null && <HistorySearch data={data} projects={projects.data?.projects??[]} seed={search} close={()=>searchFor(null)} member={detail} project={id=>openProject({projectId:id})} navigate={changeView}
       row={a=><ActivityRow key={a.id} activity={a} member={data.members.find(m=>m.id===a.memberIds[0])} now={data.now} select={()=>open(a.url)} bookmarks={bookmarks}/>}/>}
@@ -1287,6 +1290,7 @@ function App({overview}: {overview:boolean}) {
             </button>
           </>}</div>
         </header>
+        <UpdateNotice hidden={guide||view==="settings"&&group==="help"} open={()=>preferences("help")}/>
         {error && <div className="notice error" role="alert"><Bell size={16} />{error}<button aria-label={tr("关闭提示")} onClick={() => setError("")}><Close size={16} /></button></div>}
         {reloadError && <div className="notice error" role="alert">{tr("暂时无法读取最新数据，正在显示上次内容。")} {reloadError}
           <button className="secondary" onClick={retryRead}>{tr("重试读取")}</button></div>}

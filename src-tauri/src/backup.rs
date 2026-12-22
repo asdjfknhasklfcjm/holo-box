@@ -97,7 +97,7 @@ fn attach(db: &Connection, path: &Path, name: &str) -> Result<()> {
     Ok(())
 }
 // No CREATE here. A missing live database must never become a blank replacement.
-fn open_existing(path: &Path) -> Result<Connection> {
+pub(crate) fn open_existing(path: &Path) -> Result<Connection> {
     let db = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE)
         .map_err(error)?;
     db.busy_timeout(std::time::Duration::from_secs(5))
@@ -126,7 +126,7 @@ fn setup(root: &Path, bank: &Path) -> Result<(Connection, &'static str)> {
     };
     Ok((db, alias))
 }
-fn snapshot(root: &Path, bank: &Path, label: &str, prefs: &Value) -> Result<Value> {
+pub(crate) fn snapshot(root: &Path, bank: &Path, label: &str, prefs: &Value) -> Result<Value> {
     let id = chrono::Utc::now().timestamp_micros().to_string();
     let path = file(root, &id)?;
     fs::create_dir_all(root.join(FOLDER)).map_err(error)?;
@@ -191,7 +191,7 @@ fn snapshot(root: &Path, bank: &Path, label: &str, prefs: &Value) -> Result<Valu
 
 // Hold the same process-independent lock across prepare, commit and acknowledgement.
 // The OS releases it on process exit, including an abrupt exit during recovery.
-fn lock(root: &Path) -> Result<fs::File> {
+pub(crate) fn lock(root: &Path) -> Result<fs::File> {
     // Windows LockFileEx rejects an append-only handle. Reuse the same
     // file without replacing/truncating it while another process owns it.
     let guard = fs::OpenOptions::new()
@@ -204,7 +204,7 @@ fn lock(root: &Path) -> Result<fs::File> {
     Ok(guard)
 }
 
-fn pending(db: &Connection) -> Result<Option<String>> {
+pub(crate) fn pending(db: &Connection) -> Result<Option<String>> {
     db.query_row("SELECT data FROM config WHERE key=?1", [PENDING], |r| {
         r.get(0)
     })
@@ -389,6 +389,8 @@ fn replace_records(
         INSERT INTO {b}.config SELECT * FROM arc.preferences WHERE key IN ({SHARED_KEYS});
         DELETE FROM main.config WHERE key IN ({LOCAL_KEYS}) AND (key!='games_personal_v1' OR EXISTS(SELECT 1 FROM arc.preferences WHERE key='games_personal_v1'));
         INSERT INTO main.config SELECT * FROM arc.preferences WHERE key IN ({LOCAL_KEYS});
+        DELETE FROM main.config WHERE key IN ('lan_link_v1','lan_personal_base','lan_ui','lan_ui_seen');
+        DELETE FROM {b}.config WHERE key='lan_shared_base';
         DELETE FROM main.config WHERE key IN ('fan_synced_policy','fan_cache_v1','fan_cache_at');
         UPDATE {b}.art_items SET saved_at=0 WHERE saved_at>0;
         INSERT OR REPLACE INTO {b}.art_items SELECT * FROM arc.works;

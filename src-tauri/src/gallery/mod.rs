@@ -98,6 +98,12 @@ pub enum Edit {
 }
 static TAGS: LazyLock<BTreeMap<String, String>> =
     LazyLock::new(|| serde_json::from_str(include_str!("../art-tags.json")).unwrap());
+pub(crate) fn valid_saved_work(id: &str, value: &serde_json::Value) -> bool {
+    serde_json::from_value::<Work>(value.clone()).is_ok_and(|w| w.id == id
+        && sources::PLATFORMS.contains(&w.source.as_str()) && w.url.starts_with("https://")
+        && !w.images.is_empty() && w.images.iter().all(|u| sources::valid_image(u)))
+}
+
 fn profiles(db: &Connection, members: &[Member]) -> Result<Vec<Profile>> {
     let settings = store::settings(db)?;
     let all = store::all_members(db, members)?;

@@ -1,3 +1,5 @@
+import {DeviceLinkPanel} from "./device-link";
+import {UpdatePanel} from "./updates";
 import {errorText} from "./i18n/errors.ts";
 import { locale } from "./i18n/language";
 import { readInterface } from "./interface-settings";
@@ -8,7 +10,7 @@ import { useState, useEffect, useRef, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { device, isMobile, isWindows, sendPhoneUsage } from "./device";
 import {revealItemInDir} from "@tauri-apps/plugin-opener";
-import { Bell, ChevronRight, Database, Download, LifeBuoy, Palette, Radio, Search, Settings2 } from "lucide-react";
+import { Bell, MonitorSmartphone, ChevronRight, Database, Download, LifeBuoy, Palette, Radio, Search, Settings2 } from "lucide-react";
 import {ConfirmDelete, DownloadSettingsPanel, RuleSettings, useWorkbench} from "./workbench";
 import type {Snapshot, View} from "./types";
 
@@ -18,6 +20,7 @@ const groups=[
   ["notifications","通知与提醒",Bell,"我推 系统通知 横幅 弹窗 免打扰 静音 权限 消息"],
   ["media","播放与下载",Download,"下载文件夹 下载目录 下载路径 下载位置 保存位置 封面 播放器 队列 进度 历史"],
   ["look","外观与阅读",Palette,"主题 成员印象色 随机轮换 自选成员 滤镜 配色 皮肤 正文字号 文字大小 字体 颜色 深色 浅色 密度 动效 时间 紧凑 侧边栏 图标"],
+  ["devices","设备互联",MonitorSmartphone,"局域网 配对 同步 手机 主机 收藏 电脑"],
   ["data","数据与隐私",Database,"缓存 清理 占用 资料 备份 还原 恢复 隐私"],
   ["help","帮助与关于",LifeBuoy,"快捷键 诊断 版本 首次 引导 更新 使用"],
 ] as const;
@@ -154,7 +157,9 @@ export function Preferences({data,initial,change,sources,browse,guide,focusMembe
         <ChoiceRow title={tr("活动时间")} name="hb-time" defaultValue="relative" values={[["relative","相对时间"],["date","具体时间"]]} />
       </section></>}
       {current==="data"&&<Storage options={options} clean={()=>update("clean")} data={data}/>}
+      {current==="devices"&&<DeviceLinkPanel/>}
       {current==="help"&&<>
+        <UpdatePanel/>
         <section className="panel"><h2>Holo Box · {options?.version||device()}</h2>
           <p>{tr("成员名册可以查看个人主页和订阅状态。爱心加入我推，书签收藏内容，单场加入日历，企划按选定节点提醒。")}</p>
           <div className="workbench-actions">

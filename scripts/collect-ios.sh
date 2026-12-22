@@ -40,6 +40,10 @@ case "$mode/$target" in
   *) echo "Wrong iOS platform in $archive" >&2; exit 1 ;;
 esac
 test -s "$app/$exe"
+test -s "$app/Assets.car"
+test -n "$(read_field NSLocalNetworkUsageDescription)"
+sips -s format png "$app/AppIcon60x60@2x.png" --out "$temp/icon.png" >/dev/null
+swift scripts/check-app-icon.swift "$temp/icon.png"
 test ! -e "$app/embedded.mobileprovision"
 # Old locally generated projects may lack the resource phase. Only the
 # unsigned copy can be supplemented. Never modify a signed device archive.
@@ -59,6 +63,12 @@ plutil -lint "$app/PrivacyInfo.xcprivacy"
 echo "Verified $target $id version $(read_field CFBundleShortVersionString) ($(read_field CFBundleVersion))"
 test "$(lipo -archs "$app/$exe")" = arm64
 if find "$app" \( -name '*.sqlite3*' -o -name media-tools -o -name collector.json \) | grep .; then exit 1; fi
+if [ "$mode" = device ]; then
+  mkdir -p "$temp/Payload"
+  ditto "$app" "$temp/Payload/Holo Box.app"
+  ditto -c -k --norsrc --keepParent "$temp/Payload" "$temp/device.ipa"
+  mv "$temp/device.ipa" "$out/Holo-Box-iPhone-unsigned.ipa"
+fi
 if [ "$mode" = simulator ]; then
   codesign --force --deep --sign - "$app"
   codesign --verify --deep --strict "$app"

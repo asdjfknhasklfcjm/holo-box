@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import { isMobile } from "./device";
+import { device, isMobile } from "./device";
 import { locale, tr } from "./i18n/language";
 
 export type Source = {platform:"youtube" | "bilibili" | "biliRoom"; id:string};
@@ -21,11 +21,12 @@ function surfaceBounds(element:HTMLElement):Box|null {
   return [left/innerWidth,top/innerHeight,w/innerWidth,h/innerHeight];
 }
 
-function MobileYouTube({id,seconds,autoplay,read,failed,onSwipe}:Props) {
+function MobileVideo({id,seconds,autoplay,read,failed,onSwipe,platform,part}:Props & {platform: Source["platform"];part:number}) {
   const host=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     const element=host.current!;
-    const token=crypto.randomUUID();
+    // WebKit can omit randomUUID for custom-scheme pages.
+    const token=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
     const call=(op:object)=>invoke<number>("inline_video",{token,op});
     let active=true,ready=false;
     let previous="",nextFrame=0;
@@ -38,7 +39,8 @@ function MobileYouTube({id,seconds,autoplay,read,failed,onSwipe}:Props) {
         if(!active)return;
         if(ready) await call({action:"resize",rect});
         else {
-          await call({action:"open",video:id,seconds,autoplay,rect});
+          await call(platform==="youtube" ? {action:"open",video:id,seconds,autoplay,rect}
+            : {action:"bili",video:id,room:platform==="biliRoom",seconds,part,rect});
           ready=true;
         }
       }).catch(()=>{if(active)failed()});
@@ -54,6 +56,7 @@ function MobileYouTube({id,seconds,autoplay,read,failed,onSwipe}:Props) {
     window.addEventListener("resize",queue);
     window.visualViewport?.addEventListener("resize",queue);
     queue();
+    const timeout=window.setTimeout(()=>{if(active&&!ready)failed()},15000);
     read.current=async()=>{
       if(!ready || !active)return null;
       const ms=await call({action:"position"}).catch(()=>-1);
@@ -63,6 +66,7 @@ function MobileYouTube({id,seconds,autoplay,read,failed,onSwipe}:Props) {
     return ()=>{
       active=false;
       read.current=null;
+      clearTimeout(timeout);
       cancelAnimationFrame(nextFrame);
       observer.disconnect();
       window.removeEventListener("hb-inline-swipe",onNativeSwipe);
@@ -71,8 +75,8 @@ function MobileYouTube({id,seconds,autoplay,read,failed,onSwipe}:Props) {
       // A late close carries the old token, so it cannot tear down a newer Short.
       void transition.finally(()=>call({action:"close"}).catch(()=>{}));
     };
-  },[id,seconds,autoplay,read,failed,onSwipe]);
-  return <div ref={host} className="native-video" role="group" aria-label={tr("YouTube 播放器")}/>;
+  },[id,seconds,autoplay,read,failed,onSwipe,platform,part]);
+  return <div ref={host} className="native-video" role="group" aria-label={platform==="youtube"?tr("YouTube 播放器"):tr("B 站播放器")}/>;
 }
 
 const youtube="https://www.youtube.com";
@@ -117,7 +121,9 @@ function WindowsYouTube({id,seconds,autoplay,read,failed}:Props){
 
 export function RemoteVideo({source,part,...props}:{source:Source;part:number;seconds:number;autoplay:boolean;onSwipe?:(step:1|-1)=>void}&Base){
   const id=encodeURIComponent(source.id);
-  if(source.platform==="youtube")return isMobile()?<MobileYouTube id={id} {...props}/>:<WindowsYouTube id={id} {...props}/>;
+  if(device()==="ios" || (isMobile()&&source.platform==="youtube"))
+    return <MobileVideo id={id} part={part} platform={source.platform} {...props}/>;
+  if(source.platform==="youtube")return <WindowsYouTube id={id} {...props}/>;
   const url=source.platform==="biliRoom"?"https://www.bilibili.com/blackboard/live/live-activity-player.html?cid="+id:
     "https://player.bilibili.com/player.html?bvid="+id+"&p="+part+"&t="+props.seconds+"&autoplay=0";
   return <iframe title={tr("B 站播放器")} src={url} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen

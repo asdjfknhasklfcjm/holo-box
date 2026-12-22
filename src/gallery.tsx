@@ -127,6 +127,12 @@ export function Gallery({data,saved=false,browse,initialMember}:{initialMember?:
     }catch(e){if(token===request.current)setFailure(errorText(e))}
   },[saved]);
   useEffect(()=>{void load();return ()=>{request.current++}},[load,scope]);
+  useEffect(()=>{
+    if(overlay||busy)return;
+    const refresh=()=>void load();
+    window.addEventListener("hb-linked",refresh);
+    return ()=>window.removeEventListener("hb-linked",refresh);
+  },[load,overlay,busy]);
   const waiting=!!feed?.profiles.some(p=>p.status.some(s=>!s.success && !s.issue));
   useEffect(()=>{
     if(saved||overlay||busy)return;

@@ -211,6 +211,10 @@ struct Entry {
     matches: BTreeMap<String, i64>,
     links: Vec<parse::Link>,
 }
+pub(crate) fn valid_saved_entry(id: &str, value: &Value) -> bool {
+    serde_json::from_value::<Entry>(value.clone()).is_ok_and(|e| e.item.id == id
+        && e.item.url.starts_with("https://") && e.links.iter().all(|l|l.url.starts_with("https://")))
+}
 impl Entry {
     fn new(mut item: Activity, author: String, legacy: bool) -> Self {
         let links = parse::links(&item.summary, &item.id);

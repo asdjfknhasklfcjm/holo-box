@@ -14,6 +14,13 @@ pub enum Operation {
         autoplay: bool,
         rect: [f64; 4],
     },
+    Bili {
+        video: String,
+        room: bool,
+        part: u32,
+        seconds: u32,
+        rect: [f64; 4],
+    },
     Resize {
         rect: [f64; 4],
     },
@@ -50,6 +57,30 @@ fn payload(identifier: &str, token: &str, op: Operation) -> Result<Value> {
         Operation::Close {} => json!({"op":"close","token":token}),
         Operation::Position {} => json!({"op":"position","token":token}),
         Operation::Resize { rect } => json!({"op":"resize","token":token,"rect":valid_rect(rect)?}),
+        Operation::Bili {
+            video,
+            room,
+            part,
+            seconds,
+            rect,
+        } => {
+            let valid = if room {
+                (1..=20).contains(&video.len()) && video.bytes().all(|b| b.is_ascii_digit())
+            } else {
+                video.starts_with("BV")
+                    && video.len() == 12
+                    && video.bytes().all(|b| b.is_ascii_alphanumeric())
+            };
+            if !valid || seconds > 604800 || !(1..=10000).contains(&part) {
+                return Err("无效的播放区域".into());
+            }
+            let url = if room {
+                format!("https://www.bilibili.com/blackboard/live/live-activity-player.html?cid={video}")
+            } else {
+                format!("https://player.bilibili.com/player.html?bvid={video}&p={part}&t={seconds}&autoplay=0")
+            };
+            json!({"op":"open","token":token,"rect":valid_rect(rect)?,"destination":url})
+        }
         Operation::Open {
             video,
             seconds,
@@ -71,7 +102,8 @@ fn payload(identifier: &str, token: &str, op: Operation) -> Result<Value> {
                 .replace("__START__", &seconds.to_string())
                 .replace("__PLAY__", if autoplay { "1" } else { "0" })
                 .replace("__ID__", &video);
-            json!({"op":"open","token":token,"rect":valid_rect(rect)?,"html":html,"shorts":autoplay})
+            json!({"op":"open","token":token,"rect":valid_rect(rect)?,"html":html,"shorts":autoplay,
+                "identifier":identifier, "embed":format!("https://www.youtube.com/embed/{video}?playsinline=1&start={seconds}&autoplay={}",u8::from(autoplay))})
         }
     })
 }
@@ -97,6 +129,32 @@ pub async fn inline_video(gui: tauri::AppHandle, token: String, op: Operation) -
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn bilibili_player_uses_only_the_two_official_endpoints() {
+        let op = |video: &str, room| {
+            payload(
+                "com.holobox.mobile",
+                "session",
+                Operation::Bili {
+                    video: video.into(),
+                    room,
+                    part: 2,
+                    seconds: 12,
+                    rect: [0., 0., 1., 1.],
+                },
+            )
+        };
+        assert!(op("123&url=abc", true).is_err());
+        assert!(op("BV12345678/9", false).is_err());
+        assert_eq!(
+            op("123", true).unwrap()["destination"],
+            "https://www.bilibili.com/blackboard/live/live-activity-player.html?cid=123"
+        );
+        assert_eq!(
+            op("BV1234567890", false).unwrap()["destination"],
+            "https://player.bilibili.com/player.html?bvid=BV1234567890&p=2&t=12&autoplay=0"
+        );
+    }
     #[test]
     fn embedded_surface_accepts_no_user_urls_or_script() {
         let open = |v: &str| Operation::Open {

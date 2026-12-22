@@ -258,6 +258,12 @@ export function FanPage({ data, bookmarks, open, saved = false, target }: Props)
       if (seq.current === n) sayError(e);
     }
   }, []);
+  const [linked,refreshLinked]=useState(0);
+  useEffect(()=>{
+    const reload=()=>refreshLinked(n=>n+1);
+    window.addEventListener("hb-linked",reload);
+    return ()=>window.removeEventListener("hb-linked",reload);
+  },[]);
   useEffect(() => {
     let live = true;
     void persistence
@@ -278,7 +284,7 @@ export function FanPage({ data, bookmarks, open, saved = false, target }: Props)
       live = false;
       seq.current++;
     };
-  }, [read]);
+  }, [read,linked]);
   useEffect(() => {
     const refresh = async () => {
       try {

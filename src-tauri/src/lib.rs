@@ -1,5 +1,7 @@
 mod games;
 mod backup;
+mod lan;
+mod updates;
 mod desktop;
 mod history;
 mod bili_collection;
@@ -46,6 +48,7 @@ use tauri::{Emitter, Manager, State};
 use tokio::sync::Notify;
 
 struct App {
+    lan: lan::Runtime,
     db: Mutex<rusqlite::Connection>,
     members: Vec<Member>,
     wake: Notify,
@@ -89,6 +92,7 @@ impl App {
             workspace::set_config(&db,"fresh_profile",&true).map_err(std::io::Error::other)?;
         }
         Ok(Self {
+            lan: lan::Runtime::default(),
             db: Mutex::new(db),
             members,
             wake: Notify::new(),
@@ -1004,6 +1008,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             snapshot,
             backup::personal_data,
+            updates::check_release, updates::download_release,
+            lan::devices,
             games::indie::game_steam, games::cards::game_cards,games::cards::game_card_detail, games::games_data, games::games_save, games::games_refresh,
             locale::set_language,
             desktop::desktop_options,
