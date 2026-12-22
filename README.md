@@ -1,4 +1,4 @@
-# Holo Box 1.0
+# Holo Box 1.1 预览版
 
 一款独立的 Hololive 粉丝应用。按成员看开播、回放、推文、作品与企划，给喜欢的画作做收藏，用素材待办给直播打时间点。支持简体中文、繁體中文、English、日本語。
 
@@ -18,7 +18,20 @@
 - 从左缘向右滑返回，向下拖动面板顶部收起。Android 也支持系统返回。画册支持捏合放大、拖动、双击复位以及换图。Shorts 支持上下滑动。
 - 横屏时保留播放控制。可选取本机视频来记时间点。使用系统保存界面导出插画、封面或时间点表。完整视频下载、文件夹管理和永久本地文件关联保留在桌面端。
 - 省流量模式默认跟随网络计费状态，减少未浏览板块的同步。手机被系统挂起时，已经交给系统的定时提醒仍可触发。新推文、突发开播等消息需要应用联网采集。请先在应用内开启需要的提醒，再允许系统通知。
-- 资料按设备独立保存。此版本没有跨设备账户登录或自动同步。请保留旧设备上的原始资料。手机应用内的备份在卸载时可能一并删除。
+- 资料默认独立保存，电脑和手机都装上 1.1 后可选择局域网互联。手机应用内的备份在卸载时可能一并删除。
+
+## 电脑与手机互联
+
+1. 电脑打开「设置 → 设备互联」，选择当前网络的地址，点「开启主机 → 生成配对码」。Mac 和 Windows 均可。只在你信任的家庭网络开启，遇到系统询问时只允许当前所需的局域网连接。
+2. 手机连入同一网络，在「更多 → 设置 → 设备互联」粘贴电脑显示的完整代码。可以用系统相机识别二维码后复制文字。配对码限用一次，五分钟过期。每台手机单独生成，避免截图或公开分享。
+3. 第一次连接会先在各端建立个人资料备份。两边的我推与收藏取并集。若双方为同一设置选了不同值，默认保留主机值，也能改选本机。后续同步时，仅一端改动的项目会传到另一端，同时修改同一设置则以主机为准。取消收藏和取消我推也会同步。
+4. 主机保持开启，手机回到前台或点「立即同步」就会交换变更，前台约每分钟一次。断网可继续使用本机资料。网络地址变化后，在电脑和已配对设备上更新地址。手机换机时可在主机移除旧设备，解除配对会保留两端现有内容。恢复旧备份后需重新配对。
+
+同步范围包括我推、订阅开关、自订主播、筛选预设、活动与画册及二创收藏、语言和主要外观选项。下载、文件路径、素材、历史、日历、通知和私有订阅服务配置由各设备分别管理。手机间直连和公网同步尚未提供。
+
+## 版本更新
+
+在「设置 → 帮助与关于 → 软件更新」手动检查或关闭自动检查。默认每天检查 GitHub 正式版一次，可以下载、稍后提醒或跳过。不会静默安装。Mac 和 Windows 在取得 GitHub 的 SHA-256 校验值时由应用校验并定位安装包。缺少安装包资料时请到发布页查看。Android 通过系统安装同一签名的新版 APK。侧载 iPhone 需保留应用，用同一 Apple 账户重新签装新版 IPA。
 
 ## 关于发布
 
@@ -35,7 +48,7 @@ This is an unofficial fan project. It is not affiliated with, endorsed by, or op
 
 在歡迎頁選擇語言，或到「設定 → 通用 → 語言」。手機上先點「更多」。進入「成員」點愛心加入我推，書籤會收藏單篇內容，星號會追蹤企劃或場次。「二創 → 本週小報」會回顧最近 7 天已收錄且仍符合條件的作品。
 
-每部裝置各自保存資料。手機版備份位於 App 內，移除 App 時可能一併刪除。更新前在「設定 → 資料與隱私」備份，影片原檔請分開保存。首次開啟需連線，系統通知需取得授權。手機在背景暫停時，只有已交由系統排程的提醒能繼續運作。
+預設各裝置分別儲存資料。1.1 預覽版可從「設定 → 裝置互聯」讓 Mac 或 Windows 在同一區域網路下與手機配對，同步我推、收藏及部分偏好。可在「說明與關於」管理版本更新。手機版備份位於 App 內，移除 App 時可能一併刪除。更新前在「設定 → 資料與隱私」備份，影片原檔請分開保存。首次開啟需連線，系統通知需取得授權。手機在背景暫停時，只有已交由系統排程的提醒能繼續運作。
 
 Windows 安裝程式尚未簽署，Mac 版僅限本機簽署，未經公證。Android 請使用已簽署的 APK。iPhone 真機版仍需 Apple 簽署及佈建描述檔。詳見[安裝檔與限制](RELEASE.md) · [隱私說明](PRIVACY.md)
 
@@ -43,7 +56,7 @@ Windows 安裝程式尚未簽署，Mac 版僅限本機簽署，未經公證。An
 
 Choose a language on the welcome screen or in **Settings → General → Language**. On a phone, tap **More** first. In **Members**, tap a heart to follow an oshi. A bookmark saves an item. A star follows an event or a single session. **Fan works → Weekly digest** looks back at eligible works published in the last seven days.
 
-Your library stays on each device. Uninstalling the phone app may also delete its local backups. Make a backup under **Settings → Data & privacy** before upgrading. Keep the original media separately. Connect to the internet on first launch. Allow notifications for system alerts. While your phone suspends the app, only reminders already scheduled with the system can fire.
+Your library stays on each device by default. In the 1.1 preview, use **Settings → Device linking** to pair a phone with a Mac or Windows PC on the same network and sync favorites, bookmarks and selected preferences. Manage release checks in **Help & about**. Uninstalling the phone app may also delete its local backups. Make a backup under **Settings → Data & privacy** before upgrading. Keep the original media separately. Connect to the internet on first launch. Allow notifications for system alerts. While your phone suspends the app, only reminders already scheduled with the system can fire.
 
 The Windows installer is unsigned. The Mac app uses a local signature and has not been notarized. Install the signed APK on Android. The device ZIP for iOS still needs Apple signing and a provisioning profile. Check the [release notes](RELEASE.md) and the [privacy notice](PRIVACY.md) before installing.
 
@@ -51,6 +64,6 @@ The Windows installer is unsigned. The Mac app uses a local signature and has no
 
 初回の画面か「設定 → 一般 → 言語」で表示言語を選べます。スマートフォンでは先に「その他」をタップしてください。「メンバー」のハートで推しを登録し、ブックマークで個別の投稿を保存できます。星は企画や公演ごとのフォローに使います。「二次創作 → 今週の新聞」には、過去 7 日間に公開され、現在も条件を満たす収録済みの作品が掲載されます。
 
-データは端末ごとに保存されます。スマートフォンではアプリを削除すると、アプリ内のバックアップも消える場合があります。更新前に「設定 → データとプライバシー」でバックアップを作成し、元の動画は別に保管してください。初回はネット接続が必要です。システム通知を使うには端末の許可が必要です。アプリの休止中は端末に登録済みのリマインダーのみが通知対象です。省電力設定などで遅れる場合があります。
+初期設定では端末ごとに保存します。1.1 プレビュー版では「設定 → デバイス連携」で同じ LAN 内の Mac または Windows PC とスマートフォンを連携し、推し、保存項目、一部の設定を同期できます。更新確認は設定のヘルプで管理できます。スマートフォンではアプリを削除すると、アプリ内のバックアップも消える場合があります。更新前に「設定 → データとプライバシー」でバックアップを作成し、元の動画は別に保管してください。初回はネット接続が必要です。システム通知を使うには端末の許可が必要です。アプリの休止中は端末に登録済みのリマインダーのみが通知対象です。省電力設定などで遅れる場合があります。
 
 Windows 版のインストーラーは未署名です。Mac 版はローカル署名のみで、公証は受けていません。Android では署名済みの APK を使用してください。iPhone の実機用 ZIP には Apple の署名とプロビジョニングプロファイルが必要です。[リリースノート](RELEASE.md)と[プライバシーについて](PRIVACY.md)もご確認ください。

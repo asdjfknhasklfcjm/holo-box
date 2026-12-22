@@ -245,3 +245,67 @@ async fn multi_frame_profile_on_local_connection() {
     assert!(response == content);
     server.await.unwrap();
 }
+
+#[tokio::test]
+async fn backups_and_status_exclude_private_pairing_data_and_leave_keeps_records() {
+    let (_scratch, app) = empty();
+    book(&app, "before");
+    let link = Link {
+        ip: "192.168.0.32".into(),
+        client: Some(Peer {
+            id: "0000000000000123".into(),
+            key: secret_key().unwrap(),
+            os: "macos".into(),
+            at: 1,
+        }),
+        ..Default::default()
+    };
+    set_config(&app.db().unwrap(), LINK, &link).unwrap();
+    let prefs = json!({"holo-theme":"dark"});
+    prepare(&app, &prefs).unwrap();
+    let view = control(app.clone(), "status", "", prefs.clone(), false)
+        .await
+        .unwrap();
+    assert_eq!(view["role"], "client");
+    assert!(view.get("key").is_none() && view.get("client").is_none());
+    let archive = std::fs::read_dir(app.data_dir.join("资料备份"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let snapshot =
+        rusqlite::Connection::open_with_flags(archive, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap();
+    let n = |sql| snapshot.query_row(sql, [], |r| r.get::<_, i64>(0)).unwrap();
+    assert_eq!(
+        n("SELECT count(*) FROM preferences WHERE key LIKE 'lan_%'"),
+        0
+    );
+    assert_eq!(n("SELECT count(*) FROM bookmarks"), 1);
+    let view = control(app.clone(), "leave", "", prefs, false)
+        .await
+        .unwrap();
+    assert_eq!(view["role"], "off");
+    assert_eq!(ids(&app), vec!["before"]);
+    assert!(check(&app).unwrap().client.is_none());
+}
+
+#[test]
+fn independent_saved_fan_work_and_nonportable_history() {
+    let (_first, a) = empty();
+    let (_second, b) = empty();
+    book(&a, "work");
+    let item = store::bookmarks(&a.db().unwrap()).unwrap().remove(0);
+    let row = json!({"saved":{"work":{"item":item,"author":"test","legacy":false,"links":[]}},"read":["private"]});
+    set_config(&a.db().unwrap(), "fan_personal_v1", &row).unwrap();
+    cycle(&a, &b, Personal, false);
+    let from_b = || config::<Value>(&b.db().unwrap(), "fan_personal_v1").unwrap();
+    assert_eq!(from_b()["saved"]["work"]["item"]["id"], "work");
+    assert!(from_b().get("read").is_none());
+    set_config(&b.db().unwrap(), "fan_personal_v1", &json!({"saved":{}})).unwrap();
+    cycle(&a, &b, Personal, false);
+    let after = config::<Value>(&a.db().unwrap(), "fan_personal_v1").unwrap();
+    assert_eq!(after["read"], row["read"]);
+    assert_eq!(after["saved"], json!({}));
+}
