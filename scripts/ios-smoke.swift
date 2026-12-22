@@ -81,6 +81,32 @@ final class PhoneNavigationTests: XCTestCase {
         _ = try button("More")
         XCTAssertFalse(app.buttons["Explore all activities"].exists)
         shot("return")
+        try press("More")
+        try press("Bookmarks")
+        // "Videos" appears both in the category strip and the bottom bar.
+        // Open the upper control even if the bottom bar comes first in AX.
+        _ = try button("Videos")
+        let videos = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@", "Videos")
+        ).allElementsBoundByIndex.filter { $0.isHittable }.min { $0.frame.minY < $1.frame.minY }
+        try XCTUnwrap(videos).tap()
+        Thread.sleep(forTimeInterval: 1)
+        shot("library")
+        for site in ["Bilibili", "YouTube"] {
+            let sample = app.descendants(matching: .any).matching(
+                NSPredicate(format: "label ENDSWITH %@", site + " sample")
+            ).firstMatch
+            XCTAssertTrue(sample.waitForExistence(timeout: 10))
+            sample.tap()
+            let close = try button("Close player")
+            XCTAssertTrue(close.isHittable)
+            // External services can reject the CI network. Retain the actual
+            // screen for inspection. Opening the shell alone is not playback.
+            Thread.sleep(forTimeInterval: 9)
+            shot(site)
+            try press("Close player")
+            XCTAssertTrue(sample.waitForExistence(timeout: 10))
+        }
         app.terminate()
     }
 }

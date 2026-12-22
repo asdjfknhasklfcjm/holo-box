@@ -67,6 +67,35 @@ if xcrun simctl get_app_container "$udid" com.holobox.mobile data >/dev/null 2>&
   exit 2
 fi
 xcrun simctl install "$udid" "$app"
+# Only ever seed the disposable simulator just installed above. Make the app
+# create its own schema first. No test mode or sample data ships in the IPA.
+xcrun simctl launch "$udid" com.holobox.mobile -AppleLanguages '(en)' -AppleLocale en_US
+profile=$(xcrun simctl get_app_container "$udid" com.holobox.mobile data)
+test -d "$profile" && test -n "$profile" || exit 2
+for round in {1..20}; do
+  [ -n "$(find "$profile" -name holo-box.sqlite3 -print -quit)" ] && break
+  sleep 1
+done
+sleep 2
+xcrun simctl terminate "$udid" com.holobox.mobile
+python3 - "$profile" <<'PY'
+from pathlib import Path
+import json, sqlite3, sys
+root = Path(sys.argv[1]).resolve(strict=True)
+assert "CoreSimulator" in root.parts and "Application" in root.parts
+db, = root.rglob("holo-box.sqlite3")
+assert db.resolve().is_relative_to(root)
+with sqlite3.connect(db.as_uri()+"?mode=rw", uri=True) as conn:
+    assert conn.execute("SELECT count(*) FROM bookmarks").fetchone()[0] == 0
+    for platform, key, link, title in [
+        ("youtube","M7lc1UVf-VE","https://www.youtube.com/watch?v=","YouTube sample"),
+        ("bilibili","BV1qjwPevEHf","https://www.bilibili.com/video/","Bilibili sample"),
+    ]:
+        item = dict(id=platform+":"+key, platform=platform, kind="video", memberIds=[],
+                    title=title, summary="", url=link+key, publisher="Sample", role="official",
+                    publishedAt=1740000000, receivedAt=1740000001, youtubeVideoVerified=platform=="youtube")
+        conn.execute("INSERT INTO bookmarks(activity_id,data) VALUES (?,?)",(item["id"],json.dumps(item)))
+PY
 result=0
 xcodebuild -quiet test -project HoloTest.xcodeproj -scheme PhoneFlow -destination "platform=iOS Simulator,id=$udid" \
   -parallel-testing-enabled NO -derivedDataPath "$PWD/Derived" -resultBundlePath Report.xcresult || result=$?
@@ -84,7 +113,7 @@ from pathlib import Path
 folder = Path("Attachments")
 for test in json.loads((folder/"manifest.json").read_text()):
     for shot in test.get("attachments", []):
-        name = re.match(r"iPhone-(home|menu|calendar|settings|wide|opposite|horizontalmenu|members|return|missing)",shot.get("suggestedHumanReadableName", ""))
+        name = re.match(r"iPhone-(home|menu|calendar|settings|wide|opposite|horizontalmenu|members|return|missing|library|Bilibili|YouTube)",shot.get("suggestedHumanReadableName", ""))
         if name:
             original = folder / Path(shot["exportedFileName"]).name
             if original.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n':
