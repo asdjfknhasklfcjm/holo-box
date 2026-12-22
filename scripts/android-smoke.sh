@@ -243,31 +243,9 @@ assert_view() {
   echo "The expected interface was not present: $expr"
   exit 1
 }
-adb shell dumpsys gfxinfo "$id" | head -14 || true
-assert_view '(text|content-desc)="(More|更多|その他|もっと見る)"'
-adb exec-out screencap -p >"$out/Android-start.png"
-adb exec-out screencap | python3 "$work/content.py" home
-# Exercise sheet navigation and Back in a running Android WebView.
-adb shell input tap 964 2070
-assert_view '(text|content-desc)="(Settings|設定|设置)"'
-adb exec-out screencap -p >"$out/Android-navigation.png"
-adb shell input keyevent 4
-sleep 2
-assert_view '(text|content-desc)="(More|更多|その他|もっと見る)"'
-adb exec-out screencap -p >"$out/Android-back.png"
-adb exec-out screencap | python3 "$work/content.py" home
-# Both sheets and the page behind them may appear in a WebView. Make
-# sure the actual dialog, not just a sibling behind it, has gone away.
-if grep -Eqi '(text|content-desc)="(Calendar|日历|日曆|行事曆|カレンダー)"' "$work/view.xml"; then
-  echo "Calendar shortcut still visible after Back"
-  exit 1
-fi
-if $pages16 || [[ "$api" = 37.* ]]; then
-  # Exercise the native OS picker in a second runtime. Only match known UI
-  # labels and coordinates, never log the timeline, user data or screen XML.
-  tap_label() {
-    local xy
-    xy=$(python3 - "$work/view.xml" "$1" <<'PY'
+tap_label() {
+  local xy
+  xy=$(python3 - "$work/view.xml" "$1" <<'PY'
 import re,sys,xml.etree.ElementTree as ET
 tree=ET.parse(sys.argv[1])
 root=tree.find("node")
@@ -288,9 +266,31 @@ _,_,x,y=min(choices)
 print(x,y)
 PY
 )
-    adb shell input tap $xy
-    sleep 2
-  }
+  adb shell input tap $xy
+  sleep 2
+}
+adb shell dumpsys gfxinfo "$id" | head -14 || true
+assert_view '(text|content-desc)="(More|更多|その他|もっと見る)"'
+adb exec-out screencap -p >"$out/Android-start.png"
+adb exec-out screencap | python3 "$work/content.py" home
+# Exercise sheet navigation and Back in a running Android WebView.
+tap_label 'More|もっと見る|その他|更多'
+assert_view '(text|content-desc)="(Settings|設定|设置)"'
+adb exec-out screencap -p >"$out/Android-navigation.png"
+adb shell input keyevent 4
+sleep 2
+assert_view '(text|content-desc)="(More|更多|その他|もっと見る)"'
+adb exec-out screencap -p >"$out/Android-back.png"
+adb exec-out screencap | python3 "$work/content.py" home
+# Both sheets and the page behind them may appear in a WebView. Make
+# sure the actual dialog, not just a sibling behind it, has gone away.
+if grep -Eqi '(text|content-desc)="(Calendar|日历|日曆|行事曆|カレンダー)"' "$work/view.xml"; then
+  echo "Calendar shortcut still visible after Back"
+  exit 1
+fi
+if $pages16 || [[ "$api" = 37.* ]]; then
+  # Exercise the native OS picker in a second runtime. Only match known UI
+  # labels and coordinates, never log the timeline, user data or screen XML.
   tap_label 'More|もっと見る|その他|更多'
   assert_view '(Settings|设置|設定)'
   tap_label 'Settings|设置|設定'
@@ -472,6 +472,58 @@ PY
   fi
   adb shell svc data enable
   adb shell svc wifi enable
+  if [[ "$signature" = release && "$api" = 36 ]]; then
+    # Capture one real stream at full width, if public programming happens
+    # to be available now. The instrumentation job also tests the single
+    # item layout deterministically, irrespective of the broadcast schedule.
+    adb shell am force-stop "$id"
+    adb shell am start -W -n "$id/.MainActivity"
+    sleep 6
+    assert_view '(text|content-desc)="(その他|もっと見る)"'
+    tap_label '配信'
+    sleep 3
+    assert_view '配信'
+    adb exec-out screencap -p >"$out/Android-live.png"
+    selection=$(python3 - "$work/view.xml" <<'PY'
+import re,sys,xml.etree.ElementTree as ET
+field=None
+words=[]
+skip={'shorts','youtube','english','hololive','live','channel','holo','short','more','game'}
+for n in ET.parse(sys.argv[1]).iter('node'):
+    bounds=list(map(int,re.findall(r'-?\d+',n.get('bounds',''))))
+    if len(bounds)!=4:
+        continue
+    x,y,r,b=bounds
+    if n.get('class')=='android.widget.EditText' and 0<x<r<=1080 and 0<y<b<1850:
+        field=(int((x+r)/2),int((y+b)/2))
+    # Only plain letters may enter the search field. Do not echo the
+    # titles or hand arbitrary post text to a device shell.
+    if 0<=x<860 and 660<y<1720 and b<=1970:
+        for part in ('text','content-desc'):
+            title=n.get(part,'')
+            if len(title)>12:
+                words.extend(w for w in re.findall(r'\b[A-Za-z]{5,22}\b',title)
+                             if w.lower() not in skip)
+if field and words:
+    print(*field,max(words,key=len))
+PY
+)
+    if [[ -n $selection ]]; then
+      read -r px py keyword <<< "$selection"
+      [[ $px =~ ^[0-9]+$ && $py =~ ^[0-9]+$ && $keyword =~ ^[A-Za-z]{5,22}$ ]]
+      adb shell input tap "$px" "$py"
+      sleep 1
+      adb shell input text "$keyword"
+      sleep 2
+      if adb shell dumpsys input_method | grep -E 'mInputShown=true|mIsInputViewShown=true' >/dev/null; then
+        adb shell input keyevent 4
+        sleep 2
+      fi
+      assert_view "(text|content-desc)=\"$keyword\""
+      adb exec-out screencap -p >"$out/Android-live-filtered.png"
+      echo "Recorded the live page after narrowing via its search field"
+    fi
+  fi
 fi
 adb shell pidof "$id"
 adb shell dumpsys activity activities | grep -Ei '(mResumedActivity|topResumedActivity|ResumedActivity:)' | grep -F "$id"
