@@ -24,7 +24,11 @@ function nativeFixture(device) {
     settings: {favorites:[], xFeed:"", rsshub:"", presets:[]},
     settingsRevision:0, now, syncing:false, activities:[], sources:[],
     members:[{id:"tester", name:"テスト", japanese:"テスト", roman:"Test member", group:"JP", avatar:"", profile:""}],
-    shortCatalog:[], bookmarks:[], lost:[], collector:{connected:false, address:""},
+    shortCatalog:[], bookmarks:[{
+      id:"youtube:abcdefgh123",platform:"youtube",kind:"short",title:"Saved short probe",summary:"",
+      memberIds:[],role:"official",publisher:"Test",url:"https://www.youtube.com/shorts/abcdefgh123",
+      publishedAt:now-600,receivedAt:now-400,
+    }], lost:[], collector:{connected:false, address:""},
   };
   const data = {
     device, snapshot, art_feed:{connected:false, profiles:[], works:[]},
@@ -73,6 +77,7 @@ function nativeFixture(device) {
         return -1;
       }
       if(key==="short_comments")return [];
+      if(key==="play_shorts")return window.testPlay({payload});
       if(key==="check_release")return {current:"1.1.0",latest:"2.0.0",newer:true,verifiedDownload:false,
         notes:"https://github.com/example/test/releases/tag/v2.0.0",download:null,size:0};
       if(key==="devices"){
@@ -228,6 +233,13 @@ async function exercise([device, engine, locale, language, width, height]) {
       await page.evaluate(()=>window.testFailVideo=false);
       await click(page.locator(".player-unavailable button"));
       await page.waitForFunction(()=>window.testVideo.filter(x=>x.op.video==="bbbbbbbbbbb").length>1);
+      await click(page.locator(".portable-player header button").last());
+      await page.locator(".portable-player").waitFor({state:"detached"});
+      await go("bookmarks");
+      await click(page.locator("#bookmark-tab-video"));
+      await click(page.locator("#bookmark-panel").getByText("Shorts",{exact:true}));
+      await click(page.getByRole("button",{name:"Play Short Saved short probe",exact:true}));
+      await page.waitForFunction(()=>window.testVideo.some(x=>x.op.video==="abcdefgh123" && x.op.autoplay));
       await click(page.locator(".portable-player header button").last());
       await page.locator(".portable-player").waitFor({state:"detached"});
     }
