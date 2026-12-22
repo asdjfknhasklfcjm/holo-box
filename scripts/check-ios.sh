@@ -123,13 +123,19 @@ assert db.resolve().is_relative_to(root)
 with sqlite3.connect(db.as_uri()+"?mode=rw", uri=True) as conn:
     assert conn.execute("SELECT count(*) FROM bookmarks").fetchone()[0] == 0
     for platform, key, link, title, kind in [
-        ("youtube","M7lc1UVf-VE","https://www.youtube.com/watch?v=","YouTube sample","video"),
+        ("youtube","tMXPRujJZO8","https://www.youtube.com/watch?v=","YouTube sample","video"),
         ("bilibili","BV1qjwPevEHf","https://www.bilibili.com/video/","Bilibili sample","video"),
         ("youtube","rFjiBE-W0OY","https://www.youtube.com/shorts/","Short sample","short"),
     ]:
         item = dict(id=platform+":"+key, platform=platform, kind=kind, memberIds=[],
                     title=title, summary="", url=link+key, publisher="Sample", role="official",
-                    publishedAt=1740000000, receivedAt=1740000001, youtubeVideoVerified=platform=="youtube")
+                    publishedAt=1740000000, receivedAt=1740000001,
+                    youtubeVideoVerified=platform=="youtube" and kind=="video")
+        # Use an actual classified record, as the normal bookmark flow does.
+        # Otherwise a fresh unclassified feed row can mask a bookmark-only Short.
+        if platform=="youtube":
+            conn.execute("INSERT OR REPLACE INTO activities(id,published,received,data) VALUES (?,?,?,?)",
+                         (item["id"],item["publishedAt"],item["receivedAt"],json.dumps(item)))
         conn.execute("INSERT INTO bookmarks(activity_id,data) VALUES (?,?)",(item["id"],json.dumps(item)))
 PY
 result=0

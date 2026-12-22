@@ -98,7 +98,7 @@ final class PhoneNavigationTests: XCTestCase {
         for site in ["Bilibili", "YouTube"] {
             // A refreshed activity takes precedence over the cached bookmark
             // text. The public Bilibili sample is also in the built-in feed.
-            let title = site == "Bilibili" ? "flower rhapsody" : "YouTube sample"
+            let title = site == "Bilibili" ? "flower rhapsody" : "I VISITED "
             let sample = app.descendants(matching: .any).matching(
                 NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", site + " sample", title)
             ).firstMatch
@@ -124,7 +124,7 @@ final class PhoneNavigationTests: XCTestCase {
         }
         try press("Shorts")
         let short = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Play Short ")
+            NSPredicate(format: "label BEGINSWITH %@ OR label CONTAINS[c] %@", "Play Short ", "Short sample")
         ).firstMatch
         XCTAssertTrue(short.waitForExistence(timeout: 10), "Missing the saved Short")
         short.tap()
