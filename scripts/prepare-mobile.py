@@ -91,6 +91,7 @@ def ios():
             "CFBundleVersion": IOS_BUILD,
             "CFBundleLocalizations": ["zh-Hans", "zh-Hant", "en", "ja"],
             "NSLocalNetworkUsageDescription": plistlib.loads((BASE / "Info.plist").read_bytes())["NSLocalNetworkUsageDescription"],
+            "NSCameraUsageDescription": "仅在你选择扫码配对时，用相机读取电脑上 Holo Box 的二维码。画面仅在设备上处理，不保存也不上传。",
             "UIFileSharingEnabled": False,
             "LSSupportsOpeningDocumentsInPlace": False,
         })

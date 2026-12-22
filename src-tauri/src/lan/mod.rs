@@ -87,11 +87,20 @@ fn addresses() -> Vec<String> {
     }
 }
 fn code(text: &str) -> Result<(Ipv4Addr, [u8; 32])> {
-    let (addr, key) = text
-        .trim()
-        .strip_prefix("HB1:")
-        .and_then(|s| s.split_once(':'))
-        .ok_or("code")?;
+    // Some scanners and pasteboards treat HB1 as a URL scheme and lowercase it.
+    // Only the marker is case-insensitive. Never change the key's alphabet/case.
+    if text.len() > 512 {
+        return Err("code".into());
+    }
+    let compact: String = text
+        .chars()
+        .filter(|c| !c.is_whitespace() && !matches!(c, '\u{feff}' | '\u{200b}'))
+        .collect();
+    let (marker, rest) = compact.split_once(':').ok_or("code")?;
+    if !marker.eq_ignore_ascii_case("HB1") {
+        return Err("code".into());
+    }
+    let (addr, key) = rest.split_once(':').ok_or("code")?;
     if key.len() != 43 {
         return Err("code".into());
     }
@@ -102,6 +111,25 @@ fn code(text: &str) -> Result<(Ipv4Addr, [u8; 32])> {
             .try_into()
             .map_err(|_| "code")?,
     ))
+}
+
+// Scanning alone must not connect to a host. Only return a valid Holo Box
+// invitation to the pairing screen, where the user confirms the address.
+#[cfg(target_os = "ios")]
+#[tauri::command]
+pub async fn scan_link_code(gui: tauri::AppHandle) -> Result<String> {
+    let result = tauri_plugin_holo_portable::call(&gui, "scanLinkCode", json!({}))
+        .await
+        .map_err(|_| "camera")?;
+    match result["state"].as_str() {
+        Some("cancel") => Ok(String::new()),
+        Some("denied") => Err("camera_permission".into()),
+        Some("scanned") => {
+            let (addr, key) = code(result["code"].as_str().ok_or("code")?)?;
+            Ok(format!("HB1:{addr}:{}", B64.encode(key)))
+        }
+        _ => Err("camera".into()),
+    }
 }
 fn prepare(app: &App, prefs: &Value) -> Result<()> {
     let _db = app.db()?;

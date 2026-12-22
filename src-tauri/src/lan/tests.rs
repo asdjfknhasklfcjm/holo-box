@@ -130,6 +130,32 @@ fn rejects_public_addresses_and_bad_codes() {
     let pass = format!("HB1:10.0.0.7:{}", B64.encode([0u8; 32]));
     assert_eq!(code(&pass).unwrap().1, [0; 32]);
 }
+#[test]
+fn iphone_paste_preserves_the_entire_case_sensitive_secret() {
+    let key: [u8; 32] = std::array::from_fn(|n| n as u8);
+    let token = B64.encode(key);
+    assert_ne!(token, token.to_lowercase());
+    for prefix in ["hb1", "HB1", "hB1", "Hb1"] {
+        let pasted = format!(
+            "\u{feff}{prefix}:192.168.0.2:{}\r\n{}\u{200b} ",
+            &token[..14],
+            &token[14..]
+        );
+        let (addr, decoded) = code(&pasted).unwrap();
+        assert_eq!(addr, Ipv4Addr::new(192, 168, 0, 2));
+        assert_eq!(decoded, key);
+    }
+    for invalid in [
+        format!("hb2:192.168.0.2:{token}"),
+        format!("https://hb1:192.168.0.2:{token}"),
+        format!("hb1:8.8.8.8:{token}"),
+        format!("hb1:192.168.0.2:{}", &token[..42]),
+        format!("hb1:192.168.0.2:{token}/"),
+        format!("hb1:192.168.0.2:{token}{}", " ".repeat(512)),
+    ] {
+        assert!(code(&invalid).is_err());
+    }
+}
 #[tokio::test]
 async fn secure_loopback_pair_once_transfer_revoke() {
     let (_d, app) = empty();

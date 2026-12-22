@@ -1010,6 +1010,8 @@ pub fn run() {
             backup::personal_data,
             updates::check_release, updates::download_release,
             lan::devices,
+            #[cfg(target_os = "ios")]
+            lan::scan_link_code,
             games::indie::game_steam, games::cards::game_cards,games::cards::game_card_detail, games::games_data, games::games_save, games::games_refresh,
             locale::set_language,
             desktop::desktop_options,

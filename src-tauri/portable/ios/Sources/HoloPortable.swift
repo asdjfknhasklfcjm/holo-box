@@ -86,6 +86,15 @@ private enum ReminderCenter {
 final class HoloPortablePlugin: Plugin, UNUserNotificationCenterDelegate {
     private weak var web: WKWebView?
     private let inlinePlayer = InlinePlayer()
+    @objc public func scanLinkCode(_ invoke: Invoke) {
+        DispatchQueue.main.async {
+            guard #available(iOS 16.0, *), let presenter = self.web?.window?.rootViewController else {
+                invoke.resolve(["state": "unavailable"])
+                return
+            }
+            PairingScanner.show(from: presenter, reply: invoke)
+        }
+    }
     private let monitor = NWPathMonitor()
     private var metered = true
     private var active = true

@@ -42,6 +42,7 @@ esac
 test -s "$app/$exe"
 test -s "$app/Assets.car"
 test -n "$(read_field NSLocalNetworkUsageDescription)"
+test -n "$(read_field NSCameraUsageDescription)"
 sips -s format png "$app/AppIcon60x60@2x.png" --out "$temp/icon.png" >/dev/null
 swift scripts/check-app-icon.swift "$temp/icon.png"
 test ! -e "$app/embedded.mobileprovision"

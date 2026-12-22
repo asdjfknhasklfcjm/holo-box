@@ -9,11 +9,17 @@
 .hb-connected,.release-choice,.hb-ticket {border-radius:14px;padding:14px;margin:12px 0;background:var(--accent-soft)}
 .hb-connected {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--accent)}
 .hb-connected small {margin:0}
-.hb-ticket {display:grid;grid-template-columns:minmax(130px,172px) minmax(0,1fr);gap:16px;align-items:center}
-.hb-ticket svg[role=img] {background:white;width:100%;max-width:190px;border-radius:10px}
+.hb-ticket {display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.hb-ticket>div:first-child {flex:1 1 300px;min-width:0}
+.hb-link-qr {flex:1 1 220px;min-width:0;text-align:center}
+.hb-link-qr p {max-width:300px;margin:10px auto 0}
+.hb-ticket svg[role=img] {display:block;margin:auto;background:white;width:100%;max-width:246px;aspect-ratio:1;border-radius:12px}
+.hb-link .hb-scan {width:100%;justify-content:center;margin-top:12px}
+.hb-confirm-address {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;padding:10px 12px;background:var(--accent-soft);color:var(--accent);border-radius:12px}
+.hb-confirm-address strong {min-width:0;flex:1 1 165px;font-size:14px;font-variant-numeric:tabular-nums}
+.hb-confirm-address button {margin-left:auto}
 .hb-update {flex-wrap:wrap;gap:8px}
 .hb-update button {min-height:34px}
 .hb-link .option-row>span {min-width:0}
 .handset .hb-link :is(input,textarea,select) {font-size:16px}
 .handset :is(.hb-link,.hb-release) button {min-height:44px}
-@media(max-width:890px){.hb-ticket {grid-template-columns:minmax(0,1fr)}.hb-ticket svg[role=img]{justify-self:center}}

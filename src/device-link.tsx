@@ -1,7 +1,7 @@
-import {useEffect,useState,useSyncExternalStore} from "react";
+import {useEffect,useRef,useState,useSyncExternalStore} from "react";
 import {invoke,isTauri} from "@tauri-apps/api/core";
-import {Copy,Link2,Monitor,RefreshCw,Smartphone,Unlink,Wifi} from "lucide-react";
-import {isMobile} from "./device";
+import {CheckCircle2,Copy,Link2,Monitor,QrCode,RefreshCw,ScanLine,Smartphone,Unlink,Wifi} from "lucide-react";
+import {device,isMobile} from "./device";
 import {bootLanguage} from "./i18n/picker";
 import {locale,tr} from "./i18n/language";
 import {readInterface} from "./interface-settings";
@@ -73,6 +73,9 @@ export function DevicePulse({reload,appearance}:{reload:()=>Promise<void>;appear
 
 function problem(code:string){
   switch(code){
+    case "camera_permission":return tr("相机权限未开启。可以粘贴配对码，或到系统设置允许 Holo Box 使用相机。");
+    case "camera":return tr("这台设备暂时无法扫码，请粘贴电脑上的配对码。");
+    case "scan_invalid":return tr("未识别到 Holo Box 配对码，请扫描电脑「设备互联」中的二维码。");
     case "permission":return tr("请在系统设置中允许 Holo Box 访问附近设备或局域网，再点立即同步或重新配对。");
     case "address":case "bind":return tr("无法使用该地址，请选择电脑当前的局域网地址。");
     case "code":return tr("请粘贴完整的配对码。");
@@ -87,22 +90,86 @@ function Stamp({at}:{at:number}){
 }
 function Ticket({ticket}:{ticket:Invite}){
   const [copied,set]=useState(false);
+  const [showQR,toggleQR]=useState(false);
+  const [manual,selectManually]=useState(false);
+  const input=useRef<HTMLInputElement>(null);
   const [now,time]=useState(Date.now());
   useEffect(()=>{const timer=setInterval(()=>time(Date.now()),1000);return ()=>clearInterval(timer)},[]);
   const left=Math.ceil(ticket.expires-now/1000);
   if(left<=0)return <p>{tr("配对码已失效，请重新生成。")}</p>;
   const path=ticket.qr.map((row,y)=>Array.from(row,(bit,x)=>bit==="1"?"M"+x+" "+y+"h1v1h-1z":"").join("")).join("");
-  return <div className="hb-ticket"><svg aria-label={tr("一次性配对码")} role="img" viewBox={[-4,-4,ticket.qr.length+8,ticket.qr.length+8].join(" ")} shapeRendering="crispEdges"><path d={path} fill="#000"/></svg>
+  const copy=async()=>{
+    try{
+      await navigator.clipboard.writeText(ticket.code);
+      selectManually(false);set(true);
+    }catch{
+      set(false);selectManually(true);input.current?.focus();input.current?.select();
+    }
+  };
+  return <div className="hb-ticket">
     <div><strong>{tr("一次性配对码")} · {Math.floor(left/60)}:{String(left%60).padStart(2,"0")}</strong>
-      <p>{tr("用手机相机识别并复制文字，或私下传送配对码。请勿公开。")}</p>
-      <input aria-label={tr("配对码")} readOnly value={ticket.code} onFocus={e=>e.target.select()}/>
-      <div className="workbench-actions"><button className="secondary" onClick={()=>void navigator.clipboard?.writeText(ticket.code).then(()=>set(true)).catch(()=>set(false))}><Copy size={14}/>{copied?tr("已复制"):tr("复制配对码")}</button>
-        <button className="subtle" onClick={()=>void run("cancel")}>{tr("作废")}</button></div></div></div>
+      <p>{tr("在另一台设备的「设备互联」中粘贴完整配对码。仅供本人使用，请勿分享或截图。")}</p>
+      <input ref={input} aria-label={tr("配对码")} readOnly value={ticket.code} onFocus={e=>e.target.select()}/>
+      <div className="workbench-actions"><button className="secondary" onClick={()=>void copy()}><Copy size={14}/>{copied?tr("已复制"):tr("复制配对码")}</button>
+        <button className="secondary" aria-expanded={showQR} onClick={()=>toggleQR(!showQR)}><QrCode size={15}/>{showQR?tr("收起二维码"):tr("显示二维码")}</button>
+        <button className="subtle" onClick={()=>void run("cancel")}>{tr("作废")}</button></div>
+      {manual&&<p role="status">{tr("已选中配对码，请手动复制。")}</p>}
+    </div>
+    {showQR&&<div className="hb-link-qr">
+      <svg aria-label={tr("一次性配对码")} role="img" viewBox={[-4,-4,ticket.qr.length+8,ticket.qr.length+8].join(" ")} shapeRendering="crispEdges"><path d={path} fill="#000"/></svg>
+      <p>{tr("在 iPhone 的 Holo Box 打开「设备互联 → 扫码配对」。没有扫码按钮时，请复制配对码。")}</p>
+    </div>}
+  </div>
+}
+
+// The system pasteboard can treat HB1 as a URL scheme. Only repair the
+// marker. The final 43 characters are a case-sensitive, opaque credential.
+function normalizeTicket(value:string){
+  return value.replace(/[\s\u200b]/gu,"").replace(/^hb1:/i,"HB1:");
+}
+function JoinForm({wait}:{wait:boolean}){
+  const [code,enter]=useState(""),[prefer,local]=useState(false);
+  const [scanning,scan]=useState(false),[problemCode,showProblem]=useState("");
+  const field=useRef<HTMLTextAreaElement>(null);
+  const address=/^HB1:((?:\d{1,3}\.){3}\d{1,3}):[a-zA-Z0-9_-]{43}$/.exec(code)?.[1];
+  const setCode=(text:string)=>{
+    enter(normalizeTicket(text));showProblem("");change({error:""});
+  };
+  const readQR=async()=>{
+    scan(true);showProblem("");change({error:""});
+    try{
+      const ticket=await invoke<string>("scan_link_code");
+      if(ticket)setCode(ticket);
+    }catch(e){
+      showProblem(e==="code"||e==="address"?"scan_invalid":e==="camera_permission"?"camera_permission":"camera");
+    }finally{scan(false)}
+  };
+  const clear=()=>{
+    setCode("");
+    requestAnimationFrame(()=>field.current?.focus());
+  };
+  return <>
+    {address?<div className="hb-confirm-address">
+      <CheckCircle2 size={18} aria-hidden="true"/>
+      <strong role="status">{tr("请核对电脑地址")} · {address}</strong>
+      <button className="subtle" disabled={wait} onClick={clear}>{tr("重新输入")}</button>
+    </div>:<>
+      {device()==="ios"&&<button className="secondary hb-scan" disabled={wait||scanning} onClick={()=>void readQR()}><ScanLine size={18}/>{tr("扫码配对")}</button>}
+      <textarea ref={field} value={code} rows={3} maxLength={512} disabled={wait||scanning} aria-label={tr("配对码")} autoCapitalize="off" autoComplete="off" autoCorrect="off" spellCheck={false} onChange={e=>setCode(e.target.value)} placeholder={tr("粘贴电脑端的一次性配对码")}/>
+      <p>{tr("开头 HB1 或 hb1 均可，后面的字符请保持原样。")}</p>
+    </>}
+    {problemCode&&<p role="alert" className="form-error">{problem(problemCode)}</p>}
+    <label className="option-row"><span>{tr("首次设置冲突时")}</span><select disabled={wait||scanning} value={prefer?"local":"host"} onChange={e=>local(e.target.value==="local")}><option value="host">{tr("优先电脑")}</option><option value="local">{tr("优先本机")}</option></select></label>
+    <button disabled={wait||scanning||!code} className="primary" onClick={()=>{
+      if(!address){showProblem("code");return}
+      showProblem("");void run("join",code,prefer);
+    }}>{tr("配对并同步")}</button>
+  </>
 }
 
 export function DeviceLinkPanel(){
   const {status:s,busy,error,invite}=useSyncExternalStore(watch,()=>state);
-  const [addr,pick]=useState(""),[code,enter]=useState(""),[prefer,local]=useState(false),[confirm,ask]=useState("");
+  const [addr,pick]=useState(""),[confirm,ask]=useState("");
   useEffect(()=>{if(!state.busy)void run("status")},[]);
   const host=s?.role==="host",client=s?.role==="client",active=host||client;
   const address=addr||(s?.addresses.includes(s.ip)?s.ip:s?.addresses[0])||"";
@@ -132,9 +199,7 @@ export function DeviceLinkPanel(){
     </section>}
     {s&&!host&&<section className="panel hb-link"><h2><Link2 size={17}/>{client?tr("主机地址"):tr("连接电脑")}</h2>
       {client?<div className="workbench-actions"><input aria-label={tr("主机地址")} value={addr||s.ip} onChange={e=>pick(e.target.value)} autoComplete="off" inputMode="decimal"/><button className="secondary" disabled={wait||!addr||addr===s.ip} onClick={()=>void run("address",addr.trim())}>{tr("更新地址")}</button></div>:
-      <><textarea value={code} rows={3} aria-label={tr("配对码")} autoCapitalize="off" autoComplete="off" autoCorrect="off" spellCheck={false} onChange={e=>enter(e.target.value)} placeholder={tr("粘贴电脑端的一次性配对码")}/>
-      <label className="option-row"><span>{tr("首次设置冲突时")}</span><select value={prefer?"local":"host"} onChange={e=>local(e.target.value==="local")}><option value="host">{tr("优先电脑")}</option><option value="local">{tr("优先本机")}</option></select></label>
-      <button disabled={wait||!code.trim()} className="primary" onClick={()=>void run("join",code.trim(),prefer).then(v=>{if(v){enter("");pick("")}})}>{tr("配对并同步")}</button></>}
+      <JoinForm wait={wait}/>}
     </section>}
     {active&&<div className="workbench-actions"><button disabled={wait} className="secondary" onClick={()=>{if(confirm!=="off")ask("off");else void run("leave").then(()=>{pick("");ask("")})}}><Unlink size={14}/>{confirm==="off"?tr("确认断开并保留资料"):host?tr("关闭主机并解除全部配对"):tr("解除配对")}</button>{confirm==="off"&&<button className="subtle" onClick={()=>ask("")}>{tr("取消")}</button>}</div>}
   </>;

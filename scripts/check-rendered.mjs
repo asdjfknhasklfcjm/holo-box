@@ -45,7 +45,8 @@ function nativeFixture(device) {
   let paired=false;
   let hosting=false;
   const address="192.168.0.32";
-  const invite={code:"HB1:"+address+":"+"a".repeat(43),qr:["111","101","111"],expires:now+300};
+  const invite={code:"HB1:"+address+":"+"Aa_-".repeat(10)+"BgA",qr:["111","101","111"],expires:now+300};
+  window.testJoinCount=0;
   window.isTauri = true;
   window.__TAURI__ = {};
   window.__TAURI_EVENT_PLUGIN_INTERNALS__ = {unregisterListener(){}};
@@ -81,9 +82,17 @@ function nativeFixture(device) {
       if(key==="play_shorts")return window.testPlay({payload});
       if(key==="check_release")return {current:"1.1.0",latest:"2.0.0",newer:true,verifiedDownload:false,
         notes:"https://github.com/example/test/releases/tag/v2.0.0",download:null,size:0};
+      if(key==="scan_link_code"){
+        if(window.testScanError)throw window.testScanError;
+        return window.testScanValue??invite.code;
+      }
       if(key==="devices"){
         if(payload.action==="host")hosting=true;
-        if(payload.action==="join")paired=true;
+        if(payload.action==="join"){
+          window.testJoinCount++;
+          if(payload.input!==invite.code)throw "code";
+          paired=true;
+        }
         if(payload.action==="leave")hosting=paired=false;
         const extra=payload.action==="invite"?invite:null;
         return {role:hosting?"host":paired?"client":"off",ip:paired||hosting?address:"",at:paired?now:0,peers:[],
@@ -190,15 +199,46 @@ async function exercise([device, engine, locale, language, width, height]) {
     await click(page.locator(".prefs-index nav button").filter({hasText:"Device linking"}));
     const link=page.locator(".hb-link");
     if(mobile){
-      await link.locator("textarea").fill("HB1:192.168.0.32:"+"a".repeat(43));
+      const input=link.locator("textarea");
+      const address=link.locator(".hb-confirm-address");
+      await input.fill("hb1:192.168.0.32:short");
+      await click(link.locator("button.primary"));
+      await link.getByRole("alert").waitFor();
+      await input.fill("hb1:192.168.0.32:"+"Aa_-".repeat(10)+"BgA\n");
+      await address.waitFor();
+      assert.match(await address.innerText(),/192\.168\.0\.32/);
+      assert.equal(await input.count(),0,"A complete credential should disappear after paste");
+      if(device==="ios"){
+        await click(address.getByRole("button"));
+        const scan=link.getByRole("button",{name:"Scan pairing code"});
+        await page.evaluate(()=>{window.testScanError="camera_permission"});
+        await click(scan);
+        await link.getByText(/Camera access is off/).waitFor();
+        await page.evaluate(()=>{window.testScanError="code"});
+        await click(scan);
+        await link.getByText(/Scan the Holo Box QR code/).waitFor();
+        await page.evaluate(()=>{window.testScanError="";window.testScanValue=""});
+        await click(scan);
+        await input.waitFor();
+        assert.equal(await link.getByRole("alert").count(),0);
+        await page.evaluate(()=>{window.testScanValue=null});
+        await click(scan);
+        await address.waitFor();
+      }
+      assert.equal(await page.evaluate(()=>window.testJoinCount),0,"Wait for confirmation before connecting");
       await click(link.locator("button.primary"));
       await page.locator(".hb-connected").waitFor();
+      assert.equal(await page.evaluate(()=>window.testJoinCount),1);
       assert.equal(await page.evaluate(()=>localStorage.getItem("holo-theme")),"dark");
       assert.notEqual(await page.evaluate(()=>localStorage.getItem("hb-welcome")),"invalid");
     }else{
       await click(link.getByText("Enable hosting",{exact:true}));
       await click(link.getByText("Generate code"));
+      assert.equal(await page.locator(".hb-ticket svg[role=img]").count(),0);
+      await click(link.getByText("Show QR code"));
       await page.locator(".hb-ticket svg[role=img]").waitFor();
+      await click(link.getByText("Hide QR code"));
+      assert.equal(await page.locator(".hb-ticket svg[role=img]").count(),0);
     }
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await click(page.locator(".prefs-index nav button").last());
