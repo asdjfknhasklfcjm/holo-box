@@ -155,7 +155,7 @@ from pathlib import Path
 folder = Path("Attachments")
 for test in json.loads((folder/"manifest.json").read_text()):
     for shot in test.get("attachments", []):
-        name = re.match(r"iPhone-(home|menu|calendar|settings|wide|opposite|horizontalmenu|members|return|missing|library|(?:Bilibili|YouTube|Shorts)(?:-ready|-played|-later)?)",shot.get("suggestedHumanReadableName", ""))
+        name = re.match(r"iPhone-(home|menu|calendar|settings|wide|opposite|horizontalmenu|members|return|missing|library|official|(?:Bilibili|YouTube|Shorts)(?:-ready|-played|-later)?)",shot.get("suggestedHumanReadableName", ""))
         if name:
             original = folder / Path(shot["exportedFileName"]).name
             if original.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n':

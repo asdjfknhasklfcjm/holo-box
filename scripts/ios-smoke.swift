@@ -133,7 +133,16 @@ final class PhoneNavigationTests: XCTestCase {
         shot("Shorts")
         Thread.sleep(forTimeInterval: 5)
         shot("Shorts-later")
-        try press("Close player")
+        let official = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@", "Open YouTube here")
+        ).firstMatch
+        if official.exists && official.isHittable {
+            official.tap()
+            Thread.sleep(forTimeInterval: 8)
+            shot("official")
+        } else {
+            try press("Close player")
+        }
         app.terminate()
     }
 }
