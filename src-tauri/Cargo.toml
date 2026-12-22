@@ -17,7 +17,7 @@ hex = "0.4"
 semver = "1"
 getrandom = "0.4"
 sha2 = "0.11"
-snow = { version = "0.10", default-features = false, features = ["std","use-chacha20poly1305","use-curve25519","use-sha2","use-getrandom"] }
+snow = { version = "0.10", default-features = false, features = ["std", "use-chacha20poly1305", "use-curve25519", "use-sha2", "use-getrandom"] }
 chrono = { version = "0.4.46", features = ["serde"] }
 feed-rs = "2"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }

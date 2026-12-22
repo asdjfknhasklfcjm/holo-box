@@ -9,6 +9,12 @@ on:
         required: true
         default: all
         options: [all, windows, android, ios, android-check, windows-check, ios-check]
+      ios_runner:
+        description: Apple silicon builder for iPhone packages
+        type: choice
+        required: false
+        default: macos-26
+        options: [macos-26, macos-15]
       windows_run:
         description: Existing workflow run ID for windows-check
         type: string
@@ -55,7 +61,7 @@ jobs:
       fail-fast: false
       matrix:
         platform: ${{ fromJSON(inputs.platform == 'all' && '["windows","android","ios"]' || format('["{0}"]',inputs.platform)) }}
-    runs-on: ${{ matrix.platform == 'windows' && 'windows-2025' || matrix.platform == 'ios' && 'macos-26' || 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.platform == 'windows' && 'windows-2025' || matrix.platform == 'ios' && (inputs.ios_runner == 'macos-15' && 'macos-15' || 'macos-26') || 'ubuntu-24.04' }}
     timeout-minutes: 70
     name: ${{ matrix.platform }}
     steps:

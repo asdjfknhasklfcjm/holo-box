@@ -172,3 +172,76 @@ async fn secure_loopback_pair_once_transfer_revoke() {
     set_config(&app.db().unwrap(), LINK, &state).unwrap();
     assert!(ticket(&app, &peer.id).is_err());
 }
+
+#[test]
+#[ignore = "requires an explicitly supplied pair of read-only fixture databases"]
+fn existing_profile_readonly() {
+    let path = PathBuf::from(std::env::var_os("HB_TEST_LINK_FIXTURE").unwrap());
+    let (_scratch, client) = empty();
+    for (label, scope) in [("collector", Shared), ("desktop", Personal)] {
+        let db = rusqlite::Connection::open_with_flags(
+            path.join(format!("{label}.sqlite3")),
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )
+        .unwrap();
+        let incoming = data::push(&db, scope, "fresh", true).unwrap();
+        let packet = serde_json::to_vec(&incoming).unwrap();
+        let items = serde_json::from_slice::<Value>(&packet).unwrap();
+        let keys = items["head"].as_object().unwrap();
+        let count = |prefix: &str| keys.keys().filter(|k| k.starts_with(prefix)).count();
+        println!(
+            "{label} transfer {} bytes. Follows {}. Sources {}. Bookmarks {}. Art {}. Fan {}.",
+            packet.len(),
+            count("oshi/"),
+            count("source/"),
+            count("book/"),
+            count("art/"),
+            count("fan/")
+        );
+        transact(&client, scope, |db| {
+            data::merge(db, incoming, &client.members)
+        })
+        .unwrap();
+        let current =
+            transact(&client, scope, |db| data::push(db, scope, "verify", false)).unwrap();
+        let check = serde_json::to_value(&current).unwrap();
+        for (k, hash) in keys {
+            assert!(
+                check["head"].get(k) == Some(hash),
+                "missing or different {}",
+                k.split('/').next().unwrap()
+            );
+        }
+        let second = transact(&client, scope, |db| {
+            data::merge(
+                db,
+                serde_json::from_slice(&packet).unwrap(),
+                &client.members,
+            )
+        })
+        .unwrap();
+        assert_eq!(second.conflicts, 0);
+    }
+}
+
+#[tokio::test]
+async fn multi_frame_profile_on_local_connection() {
+    let listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let secret = secret_key().unwrap();
+    let content = "x".repeat(204_800);
+    let server = tokio::spawn(async move {
+        let (socket, _) = listener.accept().await.unwrap();
+        let mut channel = wire::Channel::connect(socket, &secret, false)
+            .await
+            .unwrap();
+        let text: String = channel.read().await.unwrap();
+        channel.write(&text).await.unwrap();
+    });
+    let socket = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+    let mut channel = wire::Channel::connect(socket, &secret, true).await.unwrap();
+    channel.write(&content).await.unwrap();
+    let response: String = channel.read().await.unwrap();
+    assert!(response == content);
+    server.await.unwrap();
+}

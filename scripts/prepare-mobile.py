@@ -90,7 +90,7 @@ def ios():
             "CFBundleShortVersionString": VERSION,
             "CFBundleVersion": IOS_BUILD,
             "CFBundleLocalizations": ["zh-Hans", "zh-Hant", "en", "ja"],
-            "NSLocalNetworkUsageDescription": "Holo Box 仅在你开启设备互联后连接局域网中的个人电脑，同步我推、收藏和偏好。",
+            "NSLocalNetworkUsageDescription": plistlib.loads((BASE / "Info.plist").read_bytes())["NSLocalNetworkUsageDescription"],
             "UIFileSharingEnabled": False,
             "LSSupportsOpeningDocumentsInPlace": False,
         })

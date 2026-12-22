@@ -20,6 +20,7 @@ final class InlinePlayer: NSObject, WKNavigationDelegate, UIGestureRecognizerDel
     private var token: String?
     private var surface: WKWebView?
     private var allowedHost = ""
+    private var bilibili: URL?
     private var direct: URL?
     private var failed = false
     private var fallback: DispatchWorkItem?
@@ -52,6 +53,7 @@ final class InlinePlayer: NSObject, WKNavigationDelegate, UIGestureRecognizerDel
         fallback?.cancel()
         fallback = nil
         direct = nil
+        bilibili = nil
         failed = false
         surface?.stopLoading()
         surface?.removeFromSuperview()
@@ -75,6 +77,11 @@ final class InlinePlayer: NSObject, WKNavigationDelegate, UIGestureRecognizerDel
             config.allowsInlineMediaPlayback = true
             config.mediaTypesRequiringUserActionForPlayback = []
             config.websiteDataStore = .nonPersistent()
+            // Ask WebKit for the ordinary full player. Bilibili can still
+            // choose its mobile player, so allow that exact redirect too.
+            if request.destination?.hasPrefix("https://player.bilibili.com/player.html?") == true {
+                config.defaultWebpagePreferences.preferredContentMode = .desktop
+            }
             let child = WKWebView(frame: .zero, configuration: config)
             child.navigationDelegate = self
             child.scrollView.contentInsetAdjustmentBehavior = .never
@@ -100,7 +107,7 @@ final class InlinePlayer: NSObject, WKNavigationDelegate, UIGestureRecognizerDel
             if let raw = request.destination, let url = URL(string: raw), url.scheme == "https",
                (url.host == "player.bilibili.com" && url.path == "/player.html") ||
                (url.host == "www.bilibili.com" && url.path == "/blackboard/live/live-activity-player.html") {
-                allowedHost = url.host ?? ""
+                bilibili = url
                 child.load(URLRequest(url: url, timeoutInterval: 20))
             } else if let html = request.html, let identifier = request.identifier,
                       let raw = request.embed, let url = URL(string: raw),
@@ -153,7 +160,18 @@ final class InlinePlayer: NSObject, WKNavigationDelegate, UIGestureRecognizerDel
                   !!window.hbReady : !!document.querySelector('video,iframe,canvas,.bpx-player-container')
                 """) { [weak self, weak view] result, _ in
                 guard let self = self, let view = view, view === self.surface else { return }
-                if result as? Bool != true { self.recover(view) }
+                if result as? Bool != true {
+                    // A live room can be between broadcasts. Keep the official
+                    // standby / status UI available if the player has started.
+                    if self.bilibili?.host == "www.bilibili.com" {
+                        view.evaluateJavaScript("!!document.body && document.body.innerText.trim().length > 0") { [weak self, weak view] visible, _ in
+                            guard let self = self, let view = view, view === self.surface else { return }
+                            if visible as? Bool != true { self.recover(view) }
+                        }
+                    } else {
+                        self.recover(view)
+                    }
+                }
             }
         }
         fallback = check
@@ -195,6 +213,20 @@ final class InlinePlayer: NSObject, WKNavigationDelegate, UIGestureRecognizerDel
             return
         }
         let url = action.request.url
+        if let initial = bilibili {
+            // player.html navigates the main frame to the mobile wplayer on
+            // iPhone. A blanket same-host rule silently cancels that handoff.
+            guard let page = url, page.scheme == "https", page.user == nil, page.password == nil,
+                  page.port == nil || page.port == 443 else {
+                decisionHandler(.cancel)
+                return
+            }
+            let same = page.host == initial.host && page.path == initial.path
+            let mobile = initial.host == "player.bilibili.com" && page.host == "www.bilibili.com"
+                && page.path == "/blackboard/webplayer/mbplayer.html"
+            decisionHandler(same || mobile ? .allow : .cancel)
+            return
+        }
         let ownDocument = url?.scheme == "about" || (url?.scheme == "https" && url?.host?.lowercased() == allowedHost)
         decisionHandler(ownDocument ? .allow : .cancel)
     }

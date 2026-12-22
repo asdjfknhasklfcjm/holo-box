@@ -36,12 +36,18 @@ function nativeFixture(device) {
     project_data:{projects:[],agenda:[],follows:[],alerts:[],activities:[],health:{},shop:{geekJack:{}},extraX:0,reviewCount:0,connected:false}
   };
   let callback = 0;
+  const callbacks=new Map();
+  window.testVideo=[];
+  let paired=false;
+  let hosting=false;
+  const address="192.168.0.32";
+  const invite={code:"HB1:"+address+":"+"a".repeat(43),qr:["111","101","111"],expires:now+300};
   window.isTauri = true;
   window.__TAURI__ = {};
   window.__TAURI_EVENT_PLUGIN_INTERNALS__ = {unregisterListener(){}};
   window.__TAURI_INTERNALS__ = {
     metadata:{currentWindow:{label:"main"}, currentWebview:{label:"main"}},
-    transformCallback(){return ++callback},
+    transformCallback(fn){callbacks.set(++callback,fn);return callback},
     unregisterCallback(){},
     convertFileSrc(){return ""},
     async invoke(key, payload) {
@@ -57,7 +63,26 @@ function nativeFixture(device) {
       if (key === "desktop_options") return {version:"1.0.0",login:false,close:true,
         fresh:!localStorage.getItem("hb-welcome"),bytes:0,cache:0,submitted:0};
       if (key === "personal_data") return payload.action === "pending-interface" ? null : {list:[]};
-      if (key === "plugin:event|listen") return ++callback;
+      if (key === "plugin:event|listen") {
+        if(payload.event==="portable-player")window.testPlay=callbacks.get(payload.handler);
+        return ++callback;
+      }
+      if(key==="inline_video"){
+        window.testVideo.push(payload);
+        if(window.testFailVideo&&payload.op.action==="position")return -2;
+        return -1;
+      }
+      if(key==="short_comments")return [];
+      if(key==="check_release")return {current:"1.1.0",latest:"2.0.0",newer:true,verifiedDownload:false,
+        notes:"https://github.com/example/test/releases/tag/v2.0.0",download:null,size:0};
+      if(key==="devices"){
+        if(payload.action==="host")hosting=true;
+        if(payload.action==="join")paired=true;
+        if(payload.action==="leave")hosting=paired=false;
+        const extra=payload.action==="invite"?invite:null;
+        return {role:hosting?"host":paired?"client":"off",ip:paired||hosting?address:"",at:paired?now:0,peers:[],
+          issue:"",conflicts:0,addresses:[address],ui:paired?{"holo-theme":"dark","hb-welcome":"invalid"}:{},pending:!!extra,extra};
+      }
       return Object.hasOwn(data,key) ? structuredClone(data[key]) : null;
     }
   };
@@ -156,6 +181,56 @@ async function exercise([device, engine, locale, language, width, height]) {
     await go("settings");
     await select.waitFor();
     assert.equal(await select.inputValue(),"en");
+    await click(page.locator(".prefs-index nav button").filter({hasText:"Device linking"}));
+    const link=page.locator(".hb-link");
+    if(mobile){
+      await link.locator("textarea").fill("HB1:192.168.0.32:"+"a".repeat(43));
+      await click(link.locator("button.primary"));
+      await page.locator(".hb-connected").waitFor();
+      assert.equal(await page.evaluate(()=>localStorage.getItem("holo-theme")),"dark");
+      assert.notEqual(await page.evaluate(()=>localStorage.getItem("hb-welcome")),"invalid");
+    }else{
+      await click(link.getByText("Enable hosting",{exact:true}));
+      await click(link.getByText("Generate code"));
+      await page.locator(".hb-ticket svg[role=img]").waitFor();
+    }
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await click(page.locator(".prefs-index nav button").last());
+    await click(page.locator(".hb-release button").first());
+    await page.locator(".release-choice").getByText(/2.0.0/).waitFor();
+    await click(page.locator(".release-choice").getByText("Skip this version"));
+    assert.equal(await page.evaluate(()=>localStorage.getItem("hb-update-skip")),"2.0.0");
+    if(mobile) {
+      const play=payload=>page.evaluate(payload=>window.testPlay({payload}),payload);
+      const activity={title:"Playback test",kind:"video",platform:"youtube",memberIds:[],role:"official",id:"youtube:abcdefghijk",publisher:"Test",summary:""};
+      for(const [platform,id] of [["bilibili","BV1bGC8zZEXs"],["biliRoom","12345"],["youtube","abcdefghijk"]]){
+        await play({activity:{...activity,kind:platform==="biliRoom"?"live":"video"},source:{platform,id},part:2,link:"https://example.com",startMs:27000});
+        if(platform==="youtube"||device==="ios") {
+          await page.waitForFunction(key=>window.testVideo.some(x=>x.op.video===key),id);
+          const {op}=await page.evaluate(key=>window.testVideo.find(x=>x.op.video===key),id);
+          assert.equal(op.action,platform==="youtube"?"open":"bili");
+          assert.equal(op.seconds,27);
+          assert(op.rect[2]>0.5&&op.rect[3]>0.2&&op.rect[3]+op.rect[1]<=1.001);
+          if(platform!=="youtube"){assert.equal(op.room,platform==="biliRoom");assert.equal(op.part,2)}
+        }else await page.locator(".portable-stage iframe").waitFor();
+        await click(page.locator(".portable-player header button").last());
+        await page.locator(".portable-player").waitFor({state:"detached"});
+      }
+      await play({clips:["aaaaaaaaaaa","bbbbbbbbbbb"].map(id=>({id,title:id,publisher:"test"})),start:0});
+      await page.waitForFunction(()=>window.testVideo.some(x=>x.op.video==="aaaaaaaaaaa"&&x.op.autoplay));
+      await page.evaluate(()=>{
+        const {token}=window.testVideo.find(x=>x.op.video==="aaaaaaaaaaa");
+        window.dispatchEvent(new CustomEvent("hb-inline-swipe",{detail:{token,step:1}}));
+        window.testFailVideo=true;
+      });
+      await page.waitForFunction(()=>window.testVideo.some(x=>x.op.video==="bbbbbbbbbbb"));
+      await page.locator(".player-unavailable").waitFor();
+      await page.evaluate(()=>window.testFailVideo=false);
+      await click(page.locator(".player-unavailable button"));
+      await page.waitForFunction(()=>window.testVideo.filter(x=>x.op.video==="bbbbbbbbbbb").length>1);
+      await click(page.locator(".portable-player header button").last());
+      await page.locator(".portable-player").waitFor({state:"detached"});
+    }
     await go("calendar");
     await page.locator(".calendar-toolbar").waitFor();
     if (mobile) {
@@ -197,7 +272,7 @@ async function exercise([device, engine, locale, language, width, height]) {
     }
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     assert.deepEqual(issues,[]);
-    console.log(device+" "+width+"×"+height+" · "+locale+" · welcome, four languages, rollback, reopen, settings, calendar, members OK");
+    console.log(device+" "+width+"×"+height+" · "+locale+" · welcome, four languages, rollback, reopen, settings, linking, release, mobile player bridge, calendar, members OK");
   } finally {
     await browser.close();
   }
