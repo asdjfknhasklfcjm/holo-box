@@ -1,4 +1,5 @@
 import Foundation
+import SafariServices
 import Tauri
 import UIKit
 import WebKit
@@ -64,6 +65,23 @@ final class InlinePlayer: NSObject, WKNavigationDelegate, UIGestureRecognizerDel
     }
 
     func dispatch(_ request: InlineVideoArgs, in root: WKWebView, reply: Invoke) {
+        if request.op == "watch" {
+            // Open the official page only on demand, with its own browser UI
+            // and no injected JavaScript, app credentials or automatic login.
+            guard let raw = request.destination, let page = URL(string: raw),
+                  page.scheme == "https", page.host == "www.youtube.com",
+                  page.user == nil, page.password == nil, page.port == nil,
+                  page.path == "/watch" || page.path.hasPrefix("/shorts/"),
+                  let presenter = root.window?.rootViewController, presenter.presentedViewController == nil else {
+                reply.reject("Cannot open YouTube")
+                return
+            }
+            let browser = SFSafariViewController(url: page)
+            browser.dismissButtonStyle = .close
+            presenter.present(browser, animated: true)
+            reply.resolve(["ms": -1])
+            return
+        }
         if request.op == "open" {
             guard let id = Bundle.main.bundleIdentifier?.lowercased(),
                   let base = URL(string: "https://" + id + "/") else {
@@ -134,10 +152,12 @@ final class InlinePlayer: NSObject, WKNavigationDelegate, UIGestureRecognizerDel
             if failed { reply.resolve(["ms": -2]); return }
             player.evaluateJavaScript("window.hbPosition ? window.hbPosition() : -1") { [weak self] raw, _ in
                 let value = (raw as? NSNumber)?.intValue ?? -1
-                if value == -153, self?.surface === player {
+                if value == -1153, self?.surface === player, self?.direct != nil {
                     self?.recover(player)
+                    reply.resolve(["ms": -1])
+                    return
                 }
-                reply.resolve(["ms": value == -153 ? -1 : value])
+                reply.resolve(["ms": value])
             }
             return
         } else if let rect = request.rect, rect.count == 4 {
@@ -157,7 +177,7 @@ final class InlinePlayer: NSObject, WKNavigationDelegate, UIGestureRecognizerDel
             guard let self = self, let view = view, view === self.surface else { return }
             view.evaluateJavaScript("""
                 typeof window.hbPosition === 'function' ?
-                  !!window.hbReady : !!document.querySelector('video,iframe,canvas,.bpx-player-container')
+                  (!!window.hbReady || window.hbPosition() <= -1000) : !!document.querySelector('video,iframe,canvas,.bpx-player-container')
                 """) { [weak self, weak view] result, _ in
                 guard let self = self, let view = view, view === self.surface else { return }
                 if result as? Bool != true {

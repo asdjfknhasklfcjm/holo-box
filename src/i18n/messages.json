@@ -1,4 +1,9 @@
 {
+  "在应用内打开 YouTube": ["Open YouTube here", "アプリ内で YouTube を開く", "在 App 內開啟 YouTube"],
+  "YouTube 不允许嵌入播放这条视频": ["YouTube does not allow embedding this video", "この動画は埋め込み再生できません", "YouTube 不允許嵌入播放這部影片"],
+  "视频已移除或设为私密": ["Video removed or private", "動画は削除済みまたは非公開です", "影片已移除或設為私人"],
+  "YouTube 未能验证播放器来源": ["YouTube could not identify this player", "YouTube がプレーヤーの認証に失敗しました", "YouTube 無法驗證播放器來源"],
+  "YouTube 播放出错": ["YouTube playback error", "YouTube 再生エラー", "YouTube 播放錯誤"],
   "请在系统设置中允许 Holo Box 访问附近设备或局域网，再点立即同步或重新配对。": ["Allow Holo Box to access nearby devices or your local network in system settings. Then tap Sync now or pair again.", "システム設定で Holo Box に付近のデバイスまたはローカルネットワークへのアクセスを許可し、同期またはペアリングを再試行してください。", "請在系統設定中允許 Holo Box 存取附近裝置或區域網路，再點立即同步或重新配對。"],
   "设备互联": ["Device linking", "デバイス連携", "裝置互聯"],
   "局域网 配对 同步 手机 主机 收藏 电脑": ["LAN pairing sync phone host bookmarks computer", "LAN ペアリング 同期 スマホ ホスト 保存 パソコン", "區域網路 配對 同步 手機 主機 收藏 電腦"],

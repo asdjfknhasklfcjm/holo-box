@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { ChevronDown, ChevronUp, Clock3, ExternalLink, FileVideo, MessageCircle, RefreshCcw, ThumbsUp, X } from "lucide-react";
 import { remember } from "./browse";
-import { isMobile } from "./device";
+import { device, isMobile } from "./device";
 import { errorText } from "./i18n/errors";
 import { openUrl } from "./i18n/external";
 import { publisherOf, tr } from "./i18n/language";
@@ -57,6 +57,7 @@ function Session({request,close}:{request:Request;close:()=>void}){
   const local=!!(file||media?.local);
   const live=!local && activity?.kind==="live"&&activity.liveStatus!=="ended";
   const [retry,refresh]=useState(0);
+  const [providerError,report]=useState(0);
   const [blocked,block]=useState(false);
   const failed=useCallback(()=>block(true),[]);
   const [message,say]=useState("");
@@ -69,9 +70,20 @@ function Session({request,close}:{request:Request;close:()=>void}){
   const title=activity?.title??clip?.title??"";
   const publisher=activity?publisherOf(activity):clip?.publisher;
   const link=media?.link??"https://www.youtube.com/shorts/"+encodeURIComponent(id);
+  const iosYouTube=!local && device()==="ios" && source.platform==="youtube";
+  const again=()=>{report(0);refresh(v=>v+1);block(false);say("")};
+  const watchOnSite=async()=>{
+    try{
+      await invoke("inline_video",{token:"watch",op:{action:"watch",video:id,shorts:!!playlist,seconds}});
+    }catch(e){say(errorText(e))}
+  };
+  const recovery=iosYouTube&&<div className="player-recovery">
+    <button className="portable-mark" onClick={()=>void watchOnSite()}><ExternalLink size={15}/>{tr("在应用内打开 YouTube")}</button>
+    <button onClick={again}><RefreshCcw size={15}/>{tr("重试")}</button>
+  </div>;
   const slide=useCallback((delta:number)=>{
     if(!playlist||playlist.length<2)return;
-    session.current++; say("");block(false);
+    session.current++; say("");block(false);report(0);
     select(i=>(i+playlist.length+delta)%playlist.length);
   },[playlist]);
   useLayoutEffect(()=>{
@@ -138,11 +150,15 @@ function Session({request,close}:{request:Request;close:()=>void}){
     </header>
     <div className="portable-stage" key={id+"-"+retry}>
       {blocked?<div className="player-unavailable"><p>{tr("这里暂时无法播放，可重试或在原站打开。")}</p>
-        <button onClick={()=>{refresh(v=>v+1);block(false)}}><RefreshCcw size={15}/>{tr("重试")}</button></div>:
+        {recovery||<button onClick={again}><RefreshCcw size={15}/>{tr("重试")}</button>}</div>:
        local?<LocalVideo read={read} failed={failed} file={file} path={media?.local?.path} offset={media?.local?.offsetMs??0} start={media?.startMs??null}/>:
-       <RemoteVideo read={read} failed={failed} source={source} part={part} seconds={seconds} autoplay={!!playlist} onSwipe={slide}/>}
+       <RemoteVideo read={read} failed={failed} report={report} source={source} part={part} seconds={seconds} autoplay={!!playlist} onSwipe={slide}/>}
     </div>
     <div className="portable-info">
+      {iosYouTube&&!blocked&&providerError>0&&<div className="player-issue" role="alert">
+        <small>{providerError===101||providerError===150?tr("YouTube 不允许嵌入播放这条视频"):providerError===100?tr("视频已移除或设为私密"):providerError===153?tr("YouTube 未能验证播放器来源"):tr("YouTube 播放出错")} · {providerError}</small>
+        {recovery}
+      </div>}
       <div className="portable-controls">
         {playlist&&<>
           <button aria-label={tr("上一条")} disabled={playlist.length<2} onClick={()=>slide(-1)}><ChevronUp size={21}/></button>
@@ -153,7 +169,7 @@ function Session({request,close}:{request:Request;close:()=>void}){
           <FileVideo size={17}/>{tr("本地视频")}
           <input aria-label={tr("选取本地视频")} type="file" accept="video/*" onChange={e=>{
             const selected=e.target.files?.[0];
-            if(selected){pick(selected);block(false);say(tr("仅本次打开，时间点按所选文件记录"))}
+            if(selected){pick(selected);report(0);block(false);say(tr("仅本次打开，时间点按所选文件记录"))}
           }}/>
         </label>:<button onClick={()=>{pick(undefined);block(false);say("")}}>{tr("返回原片")}</button>)}
       </div>

@@ -6,7 +6,7 @@ import { locale, tr } from "./i18n/language";
 export type Source = {platform:"youtube" | "bilibili" | "biliRoom"; id:string};
 export type ReadPosition = RefObject<(() => Promise<number | null>) | null>;
 type Base = {read:ReadPosition; failed:()=>void};
-type Props = Base & {id:string; seconds:number; autoplay:boolean; onSwipe?:(step:1|-1)=>void};
+type Props = Base & {id:string; seconds:number; autoplay:boolean; onSwipe?:(step:1|-1)=>void; report?:(code:number)=>void};
 type Box = [number,number,number,number];
 const valid = (ms:number) => Number.isFinite(ms) && ms>=0 && ms<=604800000 ? Math.round(ms) : null;
 
@@ -21,7 +21,7 @@ function surfaceBounds(element:HTMLElement):Box|null {
   return [left/innerWidth,top/innerHeight,w/innerWidth,h/innerHeight];
 }
 
-function MobileVideo({id,seconds,autoplay,read,failed,onSwipe,platform,part}:Props & {platform: Source["platform"];part:number}) {
+function MobileVideo({id,seconds,autoplay,read,failed,onSwipe,platform,part,report}:Props & {platform: Source["platform"];part:number}) {
   const host=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     const element=host.current!;
@@ -61,6 +61,9 @@ function MobileVideo({id,seconds,autoplay,read,failed,onSwipe,platform,part}:Pro
       if(!ready || !active)return null;
       const ms=await call({action:"position"}).catch(()=>-1);
       if(ms===-2 && active)failed();
+      // Leave the platform's own explanation visible. These values are
+      // status signals and must never be recorded as playback positions.
+      if(active&&platform==="youtube"&&ms<=-1000)report?.(-ms-1000);
       return active ? valid(ms) : null;
     };
     return ()=>{
@@ -75,7 +78,7 @@ function MobileVideo({id,seconds,autoplay,read,failed,onSwipe,platform,part}:Pro
       // A late close carries the old token, so it cannot tear down a newer Short.
       void transition.finally(()=>call({action:"close"}).catch(()=>{}));
     };
-  },[id,seconds,autoplay,read,failed,onSwipe,platform,part]);
+  },[id,seconds,autoplay,read,failed,onSwipe,platform,part,report]);
   return <div ref={host} className="native-video" role="group" aria-label={platform==="youtube"?tr("YouTube 播放器"):tr("B 站播放器")}/>;
 }
 
@@ -119,7 +122,7 @@ function WindowsYouTube({id,seconds,autoplay,read,failed}:Props){
     referrerPolicy="strict-origin-when-cross-origin" allowFullScreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen"/>;
 }
 
-export function RemoteVideo({source,part,...props}:{source:Source;part:number;seconds:number;autoplay:boolean;onSwipe?:(step:1|-1)=>void}&Base){
+export function RemoteVideo({source,part,...props}:{source:Source;part:number}&Omit<Props,"id">){
   const id=encodeURIComponent(source.id);
   if(device()==="ios" || (isMobile()&&source.platform==="youtube"))
     return <MobileVideo id={id} part={part} platform={source.platform} {...props}/>;

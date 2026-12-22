@@ -18,7 +18,10 @@
   // Numeric responses only. Never bridge untrusted page text or third party code
   // back into the app. The parent reads a time only for an active video.
   window.hbPosition=()=>{
-    if (failed) return failed===153 && window.hbRetryIdentity ? -153 : -2;
+    if (failed) {
+      if (window.hbRetryIdentity && [2,5,100,101,150,153].includes(failed)) return -1000-failed;
+      return -2;
+    }
     if (!player || typeof player.getPlayerState!=="function" || ![1,2].includes(player.getPlayerState())) return -1;
     const t=player.getCurrentTime();
     return Number.isFinite(t)&&t>=0 ? Math.round(t*1000) : -1;

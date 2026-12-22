@@ -74,6 +74,7 @@ function nativeFixture(device) {
       if(key==="inline_video"){
         window.testVideo.push(payload);
         if(window.testFailVideo&&payload.op.action==="position")return -2;
+        if(window.testProviderError&&payload.op.action==="position")return -1150;
         return -1;
       }
       if(key==="short_comments")return [];
@@ -231,8 +232,16 @@ async function exercise([device, engine, locale, language, width, height]) {
       await page.waitForFunction(()=>window.testVideo.some(x=>x.op.video==="bbbbbbbbbbb"));
       await page.locator(".player-unavailable").waitFor();
       await page.evaluate(()=>window.testFailVideo=false);
-      await click(page.locator(".player-unavailable button"));
+      await click(page.locator(".player-unavailable").getByText("Retry"));
       await page.waitForFunction(()=>window.testVideo.filter(x=>x.op.video==="bbbbbbbbbbb").length>1);
+      if(device==="ios"){
+        await page.evaluate(()=>window.testProviderError=true);
+        await page.locator(".player-issue").getByText(/150/).waitFor();
+        await page.locator(".portable-stage .native-video").waitFor();
+        await click(page.locator(".player-issue").getByText("Open YouTube here"));
+        await page.waitForFunction(()=>window.testVideo.some(({op})=>op.action==="watch"&&op.shorts&&op.video==="bbbbbbbbbbb"));
+        await page.evaluate(()=>window.testProviderError=false);
+      }
       await click(page.locator(".portable-player header button").last());
       await page.locator(".portable-player").waitFor({state:"detached"});
       await go("bookmarks");

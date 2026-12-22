@@ -14,6 +14,11 @@ pub enum Operation {
         autoplay: bool,
         rect: [f64; 4],
     },
+    Watch {
+        video: String,
+        seconds: u32,
+        shorts: bool,
+    },
     Bili {
         video: String,
         room: bool,
@@ -57,6 +62,21 @@ fn payload(identifier: &str, token: &str, op: Operation) -> Result<Value> {
         Operation::Close {} => json!({"op":"close","token":token}),
         Operation::Position {} => json!({"op":"position","token":token}),
         Operation::Resize { rect } => json!({"op":"resize","token":token,"rect":valid_rect(rect)?}),
+        Operation::Watch {
+            video,
+            seconds,
+            shorts,
+        } => {
+            if !crate::extras::valid_youtube_id(&video) || seconds > 604800 {
+                return Err("来源的视频编号无效或暂不支持".into());
+            }
+            let destination = if shorts {
+                format!("https://www.youtube.com/shorts/{video}")
+            } else {
+                format!("https://www.youtube.com/watch?v={video}&t={seconds}s")
+            };
+            json!({"op":"watch","token":token,"destination":destination})
+        }
         Operation::Bili {
             video,
             room,
@@ -116,7 +136,10 @@ pub async fn inline_video(gui: tauri::AppHandle, token: String, op: Operation) -
         let res = tauri_plugin_holo_portable::call(&gui, "inlineVideo", request).await?;
         Ok(res["ms"]
             .as_i64()
-            .filter(|ms| (-2..=604_800_000).contains(ms))
+            .filter(|ms| {
+                (-2..=604_800_000).contains(ms)
+                    || matches!(ms, -1002 | -1005 | -1100 | -1101 | -1150 | -1153)
+            })
             .unwrap_or(-1))
     }
     #[cfg(not(mobile))]
@@ -129,6 +152,30 @@ pub async fn inline_video(gui: tauri::AppHandle, token: String, op: Operation) -
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn primary_site_uses_a_fixed_host_and_a_valid_id() {
+        let watch = |id: &str, shorts| {
+            payload(
+                "com.holobox.mobile",
+                "watch",
+                Operation::Watch {
+                    video: id.into(),
+                    seconds: 13,
+                    shorts,
+                },
+            )
+        };
+        assert!(watch("https://example.org", true).is_err());
+        assert!(watch("abcdefghij?", false).is_err());
+        assert_eq!(
+            watch("abcdefghijk", false).unwrap()["destination"],
+            "https://www.youtube.com/watch?v=abcdefghijk&t=13s"
+        );
+        assert_eq!(
+            watch("abcdefghijk", true).unwrap()["destination"],
+            "https://www.youtube.com/shorts/abcdefghijk"
+        );
+    }
     #[test]
     fn bilibili_player_uses_only_the_two_official_endpoints() {
         let op = |video: &str, room| {
