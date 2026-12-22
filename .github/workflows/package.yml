@@ -10,11 +10,11 @@ on:
         default: all
         options: [all, windows, android, ios, android-check, windows-check, ios-check]
       ios_runner:
-        description: Apple silicon builder for iPhone packages
+        description: iPhone builder (Intel builds the device IPA only)
         type: choice
         required: false
         default: macos-26
-        options: [macos-26, macos-15]
+        options: [macos-26, macos-15, macos-15-intel]
       windows_run:
         description: Existing workflow run ID for windows-check
         type: string
@@ -61,7 +61,7 @@ jobs:
       fail-fast: false
       matrix:
         platform: ${{ fromJSON(inputs.platform == 'all' && '["windows","android","ios"]' || format('["{0}"]',inputs.platform)) }}
-    runs-on: ${{ matrix.platform == 'windows' && 'windows-2025' || matrix.platform == 'ios' && (inputs.ios_runner == 'macos-15' && 'macos-15' || 'macos-26') || 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.platform == 'windows' && 'windows-2025' || matrix.platform == 'ios' && (inputs.ios_runner == 'macos-15-intel' && 'macos-15-intel' || inputs.ios_runner == 'macos-15' && 'macos-15' || 'macos-26') || 'ubuntu-24.04' }}
     timeout-minutes: 70
     name: ${{ matrix.platform }}
     steps:
@@ -94,7 +94,7 @@ jobs:
           export PATH="$JAVA_HOME/bin:$PATH"
           export NDK_HOME="$ANDROID_NDK_HOME"
           bash scripts/package-mobile.sh android
-      - name: Build iOS device and simulator
+      - name: Build iOS device and compatible simulator
         if: matrix.platform == 'ios'
         shell: bash
         env:

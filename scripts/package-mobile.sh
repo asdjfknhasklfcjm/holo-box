@@ -103,6 +103,12 @@ PY
     fi
     pnpm exec tauri ios build --ci --no-sign --archive-only -t aarch64
     bash scripts/collect-ios.sh device "$marker"
+    # Intel Xcode hosts can archive a physical arm64 iPhone app but cannot
+    # run the arm64 simulator bundle used by our Apple silicon smoke test.
+    if test "${GITHUB_ACTIONS:-}" = "true" && test "$(uname -m)" = "x86_64"; then
+      echo "Intel host: verified physical iPhone package only."
+      exit 0
+    fi
     touch "$marker"
     pnpm exec tauri ios build --ci --no-sign --archive-only -t aarch64-sim
     bash scripts/collect-ios.sh simulator "$marker"
