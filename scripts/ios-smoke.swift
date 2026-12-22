@@ -96,19 +96,22 @@ final class PhoneNavigationTests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         shot("library")
         for site in ["Bilibili", "YouTube"] {
+            // A refreshed activity takes precedence over the cached bookmark
+            // text. The public Bilibili sample is also in the built-in feed.
+            let title = site == "Bilibili" ? "flower rhapsody" : "YouTube sample"
             let sample = app.descendants(matching: .any).matching(
-                NSPredicate(format: "label ENDSWITH %@", site + " sample")
+                NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", site + " sample", title)
             ).firstMatch
-            XCTAssertTrue(sample.waitForExistence(timeout: 10))
+            XCTAssertTrue(sample.waitForExistence(timeout: 10), "Missing the \(site) bookmark")
             sample.tap()
             let close = try button("Close player")
-            XCTAssertTrue(close.isHittable)
+            XCTAssertTrue(close.isHittable, "Close button hidden behind the \(site) view")
             // External services can reject the CI network. Retain the actual
             // screen for inspection. Opening the shell alone is not playback.
             Thread.sleep(forTimeInterval: 9)
             shot(site)
             try press("Close player")
-            XCTAssertTrue(sample.waitForExistence(timeout: 10))
+            XCTAssertTrue(sample.waitForExistence(timeout: 10), "Did not return from \(site)")
         }
         app.terminate()
     }
