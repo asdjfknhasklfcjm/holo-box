@@ -86,7 +86,7 @@ if [ "$mode" = simulator ] && [ "${CI_SMOKE:-0}" = 1 ]; then
       exit 1
     fi
     xcrun simctl install "$udid" "$app"
-    xcrun simctl launch "$udid" "$id"
+    bash scripts/launch-ios-simulator.sh "$udid" "$id"
     sleep 12
     xcrun simctl io "$udid" screenshot "$out/Simulator-start.png"
     data=$(xcrun simctl get_app_container "$udid" "$id" data)

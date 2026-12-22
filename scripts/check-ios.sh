@@ -69,7 +69,7 @@ fi
 xcrun simctl install "$udid" "$app"
 # Only ever seed the disposable simulator just installed above. Make the app
 # create its own schema first. No test mode or sample data ships in the IPA.
-xcrun simctl launch "$udid" com.holobox.mobile -AppleLanguages '(en)' -AppleLocale en_US
+bash "$src/scripts/launch-ios-simulator.sh" "$udid" com.holobox.mobile -AppleLanguages '(en)' -AppleLocale en_US
 profile=$(xcrun simctl get_app_container "$udid" com.holobox.mobile data)
 test -d "$profile" && test -n "$profile" || exit 2
 for round in {1..20}; do
