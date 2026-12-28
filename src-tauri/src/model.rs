@@ -67,6 +67,8 @@ pub struct Source {
     pub last_success: Option<i64>,
     pub last_attempt: Option<i64>,
     pub error: Option<String>,
+    #[serde(default, skip_serializing_if="Option::is_none")]
+    pub via: Option<String>,
     pub failures: u32,
     pub next_poll: i64,
     #[serde(default)]
@@ -105,6 +107,7 @@ impl Source {
             last_success: None,
             last_attempt: None,
             error: None,
+            via: None,
             failures: 0,
             next_poll: 0,
             manual: false,
@@ -177,6 +180,8 @@ pub struct Settings {
     pub favorites: Vec<String>,
     pub x_feed: String,
     pub rsshub: String,
+    pub rsshub_backup: Option<String>,
+    pub feed_proxy_port: u16,
     pub presets: Vec<Preset>,
 }
 
@@ -189,6 +194,8 @@ impl Default for Settings {
             favorites: Vec::new(),
             x_feed: DEFAULT_X_FEED.into(),
             rsshub: "https://rss.materium.io".into(),
+            rsshub_backup: None,
+            feed_proxy_port: 0,
             presets: Vec::new(),
         }
     }

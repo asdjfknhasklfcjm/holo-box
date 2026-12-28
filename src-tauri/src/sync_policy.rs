@@ -21,7 +21,7 @@ pub fn http_failure(status: u16, raw: Option<&str>, now: i64) -> String {
         None => format!("来源返回 HTTP {status}"),
     }
 }
-fn retry_after(message: &str) -> i64 {
+pub(crate) fn retry_after(message: &str) -> i64 {
     message
         .split("(Retry-After: ")
         .skip(1)
@@ -31,18 +31,17 @@ fn retry_after(message: &str) -> i64 {
         .clamp(0, 86400)
 }
 
-fn youtube_transient(reason: &str) -> bool {
+pub(crate) fn youtube_transient(reason: &str) -> bool {
     ["HTTP 502", "HTTP 503", "HTTP 504"]
         .iter()
         .any(|tag| reason.contains(tag))
 }
 
-// Channel and uploads feeds are served by YouTube. Use exactly one request
-// per poll and return to the canonical channel feed after a successful poll.
+// Alternate on subsequent polls. The first isolated 5xx may use one immediate fallback.
 pub fn try_uploads(source: &Source) -> bool {
     source.kind == "youtube"
         && source.failures % 2 == 1
-        && source.error.as_deref().is_some_and(youtube_transient)
+        && source.error.as_deref().is_some_and(|e| youtube_transient(e) && !e.contains("HTTP 429"))
 }
 
 pub fn can_refresh(source: &Source, clock: i64) -> bool {
@@ -76,7 +75,7 @@ pub fn resume_early(source: &Source, clock: i64) -> bool {
         Some(reason) => {
             !reason.contains("HTTP ")
                 && !reason.contains("返回 -")
-                && ["网络连接失败", "连接超时", "传输中断"]
+                && ["网络连接失败", "连接超时", "传输中断", "DNS 解析失败", "代理连接失败"]
                     .iter()
                     .any(|s| reason.contains(s))
         }
@@ -93,9 +92,10 @@ pub fn retry_delay(source: &Source, reason: &str) -> i64 {
                 120
             }
         }
+        "youtube" if reason.contains("HTTP 429") => 1800,
         "youtube"
             if youtube_transient(reason)
-                || matches!(reason, "连接超时" | "网络连接失败" | "传输中断") =>
+                || ["连接超时", "网络连接失败", "传输中断","DNS 解析失败","代理连接失败"].iter().any(|v| reason.contains(v)) =>
         {
             // One earlier retry after an isolated outage. After two failed
             // requests the total wait is at least the normal two intervals.

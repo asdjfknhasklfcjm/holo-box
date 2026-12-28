@@ -529,11 +529,12 @@ pub fn save_settings(db: &mut Connection, new: &Settings, members: &[Member]) ->
         add_member_sources(&tx, member)?;
     }
     for mut source in sources(&tx)? {
-        if feed_url(&source, &old) != feed_url(&source, new) {
+        if crate::feed_routes::changed(&source, &old, new) {
             source.next_poll = 0;
             source.failures = 0;
             source.error = None;
-            source.last_success = None;
+            source.via = None;
+            if feed_url(&source, &old) != feed_url(&source, new) { source.last_success = None; }
             update_source(&tx, &source)?;
         }
     }
@@ -756,13 +757,15 @@ pub fn record(
     if !source.enabled
         || source.member_id != attempted.member_id
         || source.role != attempted.role
-        || feed_url(&source, &settings(&tx)?) != feed_url(attempted, request_settings)
+        || crate::feed_routes::changed(&source, &settings(&tx)?, request_settings)
+        || feed_url(&source, request_settings) != feed_url(attempted, request_settings)
     {
         return Ok(());
     }
     let timestamp = now();
     source.last_attempt = Some(timestamp);
     source.manual = false;
+    source.via = result.as_ref().ok().and_then(|feed| feed.via.clone());
     let (failure, items, added) = match result {
         Ok(feed) => {
             let mut added = 0;
