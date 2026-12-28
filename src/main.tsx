@@ -1,4 +1,6 @@
 import "./boot-state";
+import {SourceChecks} from "./source-checks";
+import {details,healthSummary} from "./source-health";
 import {DevicePulse} from "./device-link";
 import {UpdateNotice} from "./updates";
 import {errorText} from "./i18n/errors.ts";
@@ -845,8 +847,7 @@ function sourceSummary(source: Source) {
   if(message.includes("HTTP 429"))return tr("来源限制了请求频率，稍后自动重试");
   if(source.kind==="x" && /账号搜索未返回公开推文|搜索结果中没有可核对的本人推文/.test(message))
     return source.lastSuccess ? tr("暂时无法核对账号新帖，已保留缓存") : tr("暂时无法核对账号新帖");
-  if(/HTTP 50[234]/.test(message))return tr("服务暂不可用，将自动重试");
-  return undefined;
+  return healthSummary(source.kind,message);
 }
 
 function SourceRow({ source, data, toggle }: { source: Source; data: Snapshot; toggle: (source: Source) => void }) {
@@ -856,10 +857,10 @@ function SourceRow({ source, data, toggle }: { source: Source; data: Snapshot; t
     <span className={`dot ${!source.enabled ? "" : source.error ? "warn" : source.lastSuccess ? "good" : "pending"}`} />
     <div className="source-name"><strong>{source.label}</strong><span>{sourceLabels[source.kind]}{detail && ` · ${detail}`}</span></div>
     <div className={source.error ? "source-error" : "muted"}>
-      {!source.enabled ? tr("已暂停") : [summary ?? errorText(source.error), source.lastSuccess ? tr("上次成功 {0}", relative(source.lastSuccess, data.now)) : tr("尚未同步"),
+      {!source.enabled ? tr("已暂停") : [summary ?? errorText(source.error), !source.error && source.via ? tr("经 {0} 同步",source.via) : null, source.lastSuccess ? tr("上次成功 {0}", relative(source.lastSuccess, data.now)) : tr("尚未同步"),
         source.error && source.nextPoll > data.now ? tr("{0} 重试", dateTime(source.nextPoll)) : null].filter(Boolean).join(" · ")}
       {summary && <details className="source-diagnostic">
-        <summary>{tr("查看同步详情")}</summary>{errorText(source.error)}
+        <summary>{tr("查看同步详情")}</summary><span style={{whiteSpace:"pre-line"}}>{details(source.error??"")}</span>
       </details>}
     </div>
     <button className={`toggle ${source.enabled ? "on" : ""}`} role="switch" aria-checked={source.enabled}
@@ -972,12 +973,9 @@ function SourceSettings({ data, save, run, projectSources, initial, initialTerm 
   initial:string;initialTerm:string;
   data: Snapshot; save: (settings: Settings) => Promise<boolean>; run: SettingsAction; projectSources: ReactNode;
 }) {
-  const [rsshub, setRsshub] = useState(data.settings.rsshub);
-  const [xFeed, setXFeed] = useState(data.settings.xFeed);
   const [tab,select]=useState(initial==="errors"?"list":initial);
   const [term,query]=useState(initialTerm);
   const [only,filter]=useState(initial==="errors");
-  const [feedback,tell]=useState("");
   const sources=data.sources.filter(s=>(!only||s.enabled&&s.error)&&[s.label,s.publisher,s.account,sourceLabels[s.kind]].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
   return <>
     <FilterTabs<string> id="source-section" className="prefs-tabs" label={tr("订阅与来源")} value={tab} change={select}
@@ -990,14 +988,7 @@ function SourceSettings({ data, save, run, projectSources, initial, initialTerm 
           <span>{data.collector.address}</span>
         </div>
       </div>}
-      <form className="form-grid" onSubmit={event => {
-        event.preventDefault(); void save({ ...data.settings, rsshub: rsshub.trim(), xFeed: xFeed.trim() }).then(ok=>tell(ok?tr("连接设置已保存"):tr("保存失败，保留上次可用配置")));
-      }}>
-        <label>{tr("X RSS 模板")}<input value={xFeed} onChange={e => setXFeed(e.target.value)} required /></label>
-        <label>{tr("RSSHub 实例")}<input value={rsshub} onChange={e => setRsshub(e.target.value)} required /></label>
-        <button className="primary form-action" type="submit">{tr("保存连接设置")}</button>
-      </form>
-      <p role="status">{feedback}</p>
+      <SourceChecks settings={data.settings} save={save} labels={sourceLabels} />
     </section>}
     {tab==="projects"&&projectSources}
     {tab==="add"&&<>
@@ -1011,6 +1002,7 @@ function SourceSettings({ data, save, run, projectSources, initial, initialTerm 
       <p className="muted">{tr("节目表每 2 分钟、B 站开播每 5 分钟、一般订阅每 15 分钟检查。失败后会延长重试间隔。")}</p>
       <div className="workbench-actions"><label className="search-field"><Search size={15}/><input type="search" placeholder={tr("搜索成员或来源")} value={term} onChange={e=>query(e.target.value)}/></label>
         <label><input type="checkbox" checked={only} onChange={e=>filter(e.target.checked)}/> {tr("仅看异常")}</label><button className="secondary" disabled={data.syncing} onClick={()=>void run(()=>invoke("refresh"))}>{tr("刷新订阅")}</button></div>
+      {sources.some(s=>s.enabled && s.error) && <button className="secondary" onClick={()=>select("advanced")}>{tr("连通性检测")}</button>}
       {!sources.length&&<p className="muted">{only?tr("当前没有匹配的异常来源"):tr("找不到相应订阅")}</p>}
       {sources.map(source => <SourceRow key={source.id} source={source} data={data}
         toggle={item => void run(() => invoke("set_source_enabled", { id: item.id, enabled: !item.enabled }))} />)}

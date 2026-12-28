@@ -5,12 +5,19 @@ use scraper::{Html, Selector};
 use serde::Deserialize;
 use url::Url;
 
+pub fn uploads_url(source: &Source) -> Result<Url, String> {
+    if source.kind != "youtube" || !channel_id(&source.account) {
+        return Err("频道与订阅不符".into());
+    }
+    validated_url(&format!("https://www.youtube.com/feeds/videos.xml?playlist_id=UU{}", &source.account[2..]))
+}
+
 pub fn feed_url(source: &Source, settings: &Settings) -> Result<Url, String> {
     let base = settings.rsshub.trim_end_matches('/');
     let url = match source.kind.as_str() {
         "x" => settings.x_feed.replace("{handle}", &source.account),
         "youtube" if crate::sync_policy::try_uploads(source) && channel_id(&source.account) =>
-            format!("https://www.youtube.com/feeds/videos.xml?playlist_id=UU{}", &source.account[2..]),
+            return uploads_url(source),
         "youtube" => format!(
             "https://www.youtube.com/feeds/videos.xml?channel_id={}",
             source.account
@@ -162,6 +169,7 @@ pub fn youtube_channel_profile(body: &[u8]) -> Result<YouTubeChannel, String> {
 
 #[derive(Default)]
 pub struct FeedResult {
+    pub via: Option<String>,
     /// Independently verified posts can be saved even when the full timeline
     /// is unavailable. Do not count that as a successful source sync.
     pub incomplete: Option<String>,
@@ -178,6 +186,14 @@ pub fn parse(
     members: &[Member],
     now: i64,
 ) -> Result<FeedResult, String> {
+    parse_mode(source, body, members, now, crate::sync_policy::try_uploads(source) && channel_id(&source.account))
+}
+
+pub fn parse_uploads(source: &Source, body: &[u8], now: i64) -> Result<FeedResult, String> {
+    parse_mode(source, body, &[], now, true)
+}
+
+fn parse_mode(source: &Source, body: &[u8], members: &[Member], now: i64, uploads: bool) -> Result<FeedResult, String> {
     if source.kind == "schedule" {
         return parse_schedule(body, members, now).map(|activities| FeedResult {
             activities,
@@ -189,11 +205,10 @@ pub fn parse(
     if source.kind == "youtube" {
         let account = source.account.as_str();
         let suffix = account.strip_prefix("UC").unwrap_or(account);
-        let uploads = crate::sync_policy::try_uploads(source) && channel_id(account);
         // Atom channel IDs sometimes omit the leading UC. An uploads
         // playlist must match the full playlist AND each author URI.
         if (uploads && (feed.id != format!("yt:playlist:UU{suffix}") || feed.entries.is_empty()))
-            || (!uploads && feed.id.starts_with("yt:playlist:"))
+            || (!uploads && !feed.id.starts_with("yt:channel:"))
             || feed.id.strip_prefix("yt:channel:").is_some_and(|id| id != account && id != suffix)
             || feed.entries.iter().any(|entry| {
                 let mut known = false;
@@ -209,6 +224,21 @@ pub fn parse(
             })
         {
             return Err("频道与订阅不符".into());
+        }
+    }
+    if matches!(source.kind.as_str(), "biliLive" | "biliVideo") {
+        let host = if source.kind == "biliLive" { "live.bilibili.com" } else { "space.bilibili.com" };
+        let mut matched = false;
+        for url in feed.links.iter().filter_map(|l| Url::parse(&l.href).ok()) {
+            if url.host_str() == Some(host) {
+                if url.path().trim_matches('/').split('/').next() != Some(source.account.as_str()) {
+                    return Err("B 站响应不完整或账号不符".into());
+                }
+                matched = true;
+            }
+        }
+        if !matched && (source.kind == "biliVideo" || feed.entries.is_empty()) {
+            return Err("B 站响应不完整或账号不符".into());
         }
     }
     let publisher = feed
@@ -242,6 +272,7 @@ pub fn parse(
         })
         .flatten();
     Ok(FeedResult {
+        via: None,
         activities,
         publisher,
         avatar,
@@ -351,9 +382,7 @@ fn parse_entry(
             }
         }
         "biliLive" if host == "live.bilibili.com" => {
-            let room = path
-                .first()
-                .filter(|room| room.chars().all(|c| c.is_ascii_digit()))?;
+            let room = path.first().filter(|room| **room == source.account)?;
             (
                 format!("bilibili:live:{room}:{published_at}"),
                 format!("https://live.bilibili.com/{room}"),

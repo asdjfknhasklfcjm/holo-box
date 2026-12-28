@@ -1,4 +1,5 @@
 {
+  "B 站接口返回 {code}": ["Bilibili API returned {code}", "Bilibili API が {code} を返しました"],
   "找不到本机采集库": ["Local collector database not found", "ローカルの収集データベースが見つかりません"],
   "仅支持本机采集库": ["Only local collectors are supported", "この端末の収集サービスのみ対応しています"],
   "采集资料库不可用": ["Collector database unavailable", "収集データベースを利用できません"],

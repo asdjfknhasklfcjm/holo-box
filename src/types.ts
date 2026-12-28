@@ -55,6 +55,7 @@ export interface Source {
   interval: number;
   lastSuccess: number | null;
   error: string | null;
+  via?: string;
   nextPoll: number;
 }
 
@@ -75,6 +76,8 @@ export interface Settings {
   favorites: string[];
   xFeed: string;
   rsshub: string;
+  rsshubBackup?: string|null;
+  feedProxyPort?: number;
   presets: Preset[];
 }
 

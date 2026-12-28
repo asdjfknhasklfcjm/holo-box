@@ -5,6 +5,8 @@ mod updates;
 mod desktop;
 mod history;
 mod bili_collection;
+mod bili_public;
+mod feed_routes;
 mod calendar;
 mod lost;
 mod gallery;
@@ -48,6 +50,7 @@ use tauri::{Emitter, Manager, State};
 use tokio::sync::Notify;
 
 struct App {
+    feed_health: feed_routes::Health,
     lan: lan::Runtime,
     db: Mutex<rusqlite::Connection>,
     members: Vec<Member>,
@@ -93,6 +96,7 @@ impl App {
         }
         Ok(Self {
             lan: lan::Runtime::default(),
+            feed_health: Default::default(),
             db: Mutex::new(db),
             members,
             wake: Notify::new(),
@@ -206,6 +210,12 @@ fn validate_settings(settings: &Settings) -> Result<(), String> {
     }
     provider::validated_url(&settings.x_feed.replace("{handle}", "example"))?;
     let hub = provider::validated_url(&settings.rsshub)?;
+    if let Some(root) = settings.rsshub_backup.as_deref().filter(|v| !v.is_empty()) {
+        let other = provider::validated_url(root)?;
+        if other.query().is_some() || other.fragment().is_some() || other == hub {
+            return Err("请填写不同的 RSSHub 备用根地址".into());
+        }
+    }
     if hub.query().is_some() || hub.fragment().is_some() {
         return Err("RSSHub 地址请填写实例根地址".into());
     }
@@ -227,6 +237,8 @@ async fn save_settings(
                     "presets": settings.presets,
                 "xFeed": settings.x_feed,
                 "rsshub": settings.rsshub,
+                "rsshubBackup": settings.rsshub_backup,
+                "feedProxyPort": settings.feed_proxy_port,
                     "expectedRevision": expected_revision.ok_or("请刷新共享订阅后重新保存")?,
                 }),
             )
@@ -405,7 +417,8 @@ fn bili_sources(
 
 async fn local_add_youtube_channel(app: &App, channel: String) -> Result<String, String> {
     let url = provider::youtube_channel_url(&channel)?;
-    let client = http_client().map_err(|_| "无法初始化频道连接")?;
+    let base = http_client().map_err(|_| "无法初始化频道连接")?;
+    let client = app.feed_health.subscription_client(&base, store::settings(&*app.db()?)?.feed_proxy_port)?;
     let body = download(&client, url)
         .await
         .map_err(|error| format!("读取 YouTube 频道失败：{error}"))?;
@@ -558,6 +571,9 @@ async fn export_report(app: State<'_, Arc<App>>) -> Result<String, String> {
 }
 
 fn http_client() -> Result<reqwest::Client, reqwest::Error> {
+    client_builder().build()
+}
+fn client_builder() -> reqwest::ClientBuilder {
     reqwest::Client::builder()
         .user_agent(concat!("HoloBox/", env!("CARGO_PKG_VERSION"), " (personal RSS reader)"))
         .timeout(std::time::Duration::from_secs(15))
@@ -571,7 +587,6 @@ fn http_client() -> Result<reqwest::Client, reqwest::Error> {
                 attempt.follow()
             }
         }))
-        .build()
 }
 
 async fn synchronizer(app: Arc<App>, on_change: impl Fn() + Sync) {
@@ -641,6 +656,12 @@ async fn verify_youtube(app: &App, client: &reqwest::Client, on_change: impl Fn(
                     tokio::time::sleep(std::time::Duration::from_secs(30)).await;
                     continue;
                 }
+                let Ok(subscription_client) = app.db().and_then(|db|store::settings(&db))
+                    .and_then(|cfg|app.feed_health.subscription_client(client,cfg.feed_proxy_port)) else {
+                    tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+                    continue;
+                };
+                let client = &subscription_client;
                 let results: Vec<_> = stream::iter(candidates)
                     .map(|activity_id| async move {
                         let result = verify_youtube_video(client, &activity_id).await;
@@ -687,6 +708,9 @@ async fn pull(
     if source.kind == "biliCollection" {
         return bili_collection::CollectionId::from_account(&source.account)?.fetch(client, source).await;
     }
+    if matches!(source.kind.as_str(), "biliLive" | "biliVideo") {
+        return feed_routes::pull(client, &app.feed_health, source, settings).await;
+    }
     let url = provider::feed_url(source, settings)?;
     if source.kind == "biliDynamic" {
         let public = provider::validated_url(&format!(
@@ -712,26 +736,40 @@ async fn pull(
                 });
             }
             Err(primary) => {
-                return fetch_feed(client, url, source, &app.members)
+                return feed_routes::pull(client, &app.feed_health, source, settings)
                     .await
+                    .map(|mut feed| {
+                        feed.via.get_or_insert_with(|| "RSSHub 1".into());
+                        feed
+                    })
                     .map_err(|backup| format!("B 站图文：{primary}，RSSHub：{backup}"))
             }
         }
     }
 
+    let subscription_client;
+    let client = if feed_routes::uses_proxy(source, settings) {
+        subscription_client = app.feed_health.subscription_client(client, settings.feed_proxy_port)?;
+        &subscription_client
+    } else { client };
     let use_fallback = source.kind == "x" && settings.x_feed == model::DEFAULT_X_FEED;
-    let mut feed = match fetch_feed(client, url, source, &app.members).await {
+    let result = if source.kind == "youtube" {
+        feed_routes::youtube(client, &app.feed_health, source, settings).await
+    } else if use_fallback {
+        feed_routes::pull(client, &app.feed_health, source, settings).await
+    } else {
+        fetch_feed(client, url, source, &app.members).await
+    };
+    let mut feed = match result {
         Err(primary) if use_fallback => {
-            let search_error = match yahoo_realtime::fetch(client, source).await {
-                Ok(feed) => return Ok(feed),
+            let search_error = match feed_routes::search_x(client, &app.feed_health, source).await {
+                Ok(mut feed) => {feed.via=Some("Yahoo!".into()); return Ok(feed)},
                 Err(error) => error,
             };
-            let backup =
-                provider::validated_url(&model::FXTWITTER_FEED.replace("{handle}", &source.account))?;
-            match fetch_feed(client, backup, source, &app.members).await {
-                Ok(feed) => Ok(feed),
+            match feed_routes::fx(client, &app.feed_health, source).await {
+                Ok(mut feed) => {feed.via=Some("FxTwitter".into()); Ok(feed)},
                 Err(secondary) => {
-                    let reason=format!("X RSSHub：{primary}，Yahoo! 实时搜索：{search_error}，FxTwitter：{secondary}");
+                    let reason=format!("{primary} | Yahoo!: {search_error} | FxTwitter: {secondary}");
                     if yahoo_realtime::can_recover(source, &search_error, &reason) {
                         if let Some(recovered)=yahoo_realtime::recover(client, source, app, &reason).await {
                             return Ok(recovered)
@@ -845,13 +883,7 @@ async fn download_body(request: reqwest::RequestBuilder) -> Result<Vec<u8>, Stri
     let response = request
         .send()
         .await
-        .map_err(|error| {
-            if error.is_timeout() {
-                "连接超时".into()
-            } else {
-                "网络连接失败".to_string()
-            }
-        })?;
+        .map_err(feed_routes::network_error)?;
     if !response.status().is_success() {
         return Err(sync_policy::http_failure(response.status().as_u16(),
             response.headers().get(reqwest::header::RETRY_AFTER).and_then(|value| value.to_str().ok()), now()));
@@ -1008,6 +1040,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             snapshot,
             backup::personal_data,
+            feed_routes::check_sources,
             updates::check_release, updates::download_release,
             lan::devices,
             #[cfg(target_os = "ios")]

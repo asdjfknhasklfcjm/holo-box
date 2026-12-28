@@ -69,6 +69,7 @@ fn api_router(service: Service) -> Router {
         )
         .route("/v1/subscriptions/youtube", post(add_youtube))
         .route("/v1/subscriptions/enabled", post(set_enabled))
+        .route("/v1/check-sources", post(check_sources))
         .route("/v1/refresh", post(refresh))
         .route("/v1/resume", post(resume))
         .route("/v1/fan", get(crate::fan::api))
@@ -284,6 +285,8 @@ struct SettingsUpdate {
     presets: Vec<Preset>,
     x_feed: Option<String>,
     rsshub: Option<String>,
+    rsshub_backup: Option<String>,
+    feed_proxy_port: Option<u16>,
 }
 
 async fn settings(
@@ -306,11 +309,21 @@ async fn settings(
     if let Some(url) = update.rsshub {
         settings.rsshub = url;
     }
+    if let Some(port) = update.feed_proxy_port {
+        settings.feed_proxy_port = port;
+    }
+    if let Some(url) = update.rsshub_backup {
+        settings.rsshub_backup=Some(url);
+    }
     crate::validate_settings(&settings).map_err(rejected)?;
     store::save_settings(&mut db, &settings, &service.app.members).map_err(rejected)?;
     service.app.wake.notify_one();
     service.app.gallery_wake.notify_one();
     Ok(Json(()))
+}
+
+async fn check_sources(State(service): State<Service>) -> Output<Value> {
+    success(crate::feed_routes::diagnose(&service.app).await)
 }
 
 async fn refresh(State(service): State<Service>) -> Output<()> {
