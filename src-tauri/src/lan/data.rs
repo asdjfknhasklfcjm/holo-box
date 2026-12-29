@@ -44,23 +44,33 @@ impl Scope {
 struct Base {
     peer: String,
     index: Index,
+    #[serde(default)]
+    bindings: Index,
 }
 #[derive(Serialize, Deserialize)]
 pub struct Push {
     pub scope: Scope,
     head: Index,
+    // Keep the boolean source marks in head/before for RC1 peers. Only
+    // peers exchanging this second index may change an existing binding.
+    #[serde(default)]
+    bindings: Option<Index>,
     changes: BTreeMap<String, Change>,
     prefer: bool,
 }
 #[derive(Serialize, Deserialize)]
 struct Change {
     before: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    before_binding: Option<String>,
     value: Option<Value>,
 }
 #[derive(Serialize, Deserialize)]
 pub struct Pull {
     patch: BTreeMap<String, Option<Value>>,
     pub conflicts: usize,
+    #[serde(default)]
+    sync_bindings: bool,
 }
 
 fn mark(key: &str, value: &Value) -> String {
@@ -79,6 +89,15 @@ fn mark(key: &str, value: &Value) -> String {
 }
 fn index(rows: &Records) -> Index {
     rows.iter().map(|(k, v)| (k.clone(), mark(k, v))).collect()
+}
+fn bindings(rows: &Records) -> Index {
+    rows.iter()
+        .filter(|(key, _)| key.starts_with("source/"))
+        .map(|(key, value)| {
+            let binding = json!([value["memberId"], value["role"]]);
+            (key.clone(), binding.to_string())
+        })
+        .collect()
 }
 pub fn ui(db: &Connection, observed: &Value, init: bool) -> Result<Records> {
     let mut prefs: Records = config(db, UI)?;
@@ -132,7 +151,6 @@ fn read(db: &Connection, scope: Scope) -> Result<Records> {
         );
         s.enabled = source.enabled;
         s.publisher = source.publisher;
-        s.manual = source.manual;
         rows.insert(format!("source/{}", s.id), json!(s));
     }
     for (prefix,sql) in [
@@ -156,6 +174,7 @@ fn put(
     scope: Scope,
     patch: BTreeMap<String, Option<Value>>,
     official: &[Member],
+    sync_bindings: bool,
 ) -> Result<()> {
     if patch.is_empty() {
         return Ok(());
@@ -297,13 +316,7 @@ fn put(
                 }
                 fresh.enabled = s.enabled;
                 fresh.publisher = s.publisher;
-                fresh.manual = s.manual;
-                db.execute(
-                    "INSERT OR IGNORE INTO sources VALUES(?1,?2)",
-                    params![id, json!(fresh).to_string()],
-                )
-                .map_err(error)?;
-                store::set_source_enabled(db, id, s.enabled)?;
+                store::sync_source(db, fresh, sync_bindings)?;
             }
             // Physical removal of a source is never propagated. Its enabled flag is portable.
             ("member" | "source", None) => {}
@@ -331,14 +344,21 @@ pub fn push(db: &Connection, scope: Scope, id: &str, prefer: bool) -> Result<Pus
     let mut previous = if first { Index::new() } else { base.index };
     let records = read(db, scope)?;
     let head = index(&records);
+    let bindings = bindings(&records);
     let mut changes = BTreeMap::new();
     for (key, value) in records {
         let before = previous.remove(&key);
-        if before.as_ref() != head.get(&key) {
+        let before_binding = if first {
+            None
+        } else {
+            base.bindings.get(&key).cloned()
+        };
+        if before.as_ref() != head.get(&key) || before_binding.as_ref() != bindings.get(&key) {
             changes.insert(
                 key,
                 Change {
                     before,
+                    before_binding,
                     value: Some(value),
                 },
             );
@@ -350,6 +370,7 @@ pub fn push(db: &Connection, scope: Scope, id: &str, prefer: bool) -> Result<Pus
                 key,
                 Change {
                     before: Some(hash),
+                    before_binding: None,
                     value: None,
                 },
             );
@@ -358,6 +379,7 @@ pub fn push(db: &Connection, scope: Scope, id: &str, prefer: bool) -> Result<Pus
     Ok(Push {
         scope,
         head,
+        bindings: Some(bindings),
         changes,
         prefer: first && prefer,
     })
@@ -366,11 +388,20 @@ pub fn push(db: &Connection, scope: Scope, id: &str, prefer: bool) -> Result<Pus
 pub fn merge(db: &Connection, request: Push, official: &[Member]) -> Result<Pull> {
     let rows = read(db, request.scope)?;
     let current = index(&rows);
+    let sync_bindings = request.bindings.is_some();
+    let remote_bindings = request.bindings.unwrap_or_default();
+    let local_bindings = if sync_bindings {
+        bindings(&rows)
+    } else {
+        Index::new()
+    };
     let mut conflicts = 0;
     let mut patch = BTreeMap::new();
     for (key, change) in request.changes {
         let here = current.get(&key);
-        if here == request.head.get(&key) {
+        let binding = local_bindings.get(&key);
+        let same_binding = binding == remote_bindings.get(&key);
+        if here == request.head.get(&key) && same_binding {
             continue;
         }
         // Deletions require a previously synchronized record. Never infer them
@@ -378,7 +409,11 @@ pub fn merge(db: &Connection, request: Push, official: &[Member]) -> Result<Pull
         if change.value.is_none() && change.before.is_none() {
             return Err("delete".into());
         }
-        if here == change.before.as_ref()
+        // An upgraded client has a previous switch but no previous binding.
+        // Preserve a pending switch edit only if both bindings already agree.
+        let unchanged_binding = binding == change.before_binding.as_ref()
+            || (change.before_binding.is_none() && change.before.is_some() && same_binding);
+        if (here == change.before.as_ref() && unchanged_binding)
             || (request.prefer
                 && (key.starts_with("ui/")
                     || key.starts_with("source/")
@@ -392,20 +427,31 @@ pub fn merge(db: &Connection, request: Push, official: &[Member]) -> Result<Pull
     let after = if patch.is_empty() {
         rows
     } else {
-        put(db, request.scope, patch, official)?;
+        put(db, request.scope, patch, official, sync_bindings)?;
         read(db, request.scope)?
     };
     let mut remote = request.head;
+    let after_bindings = if sync_bindings {
+        bindings(&after)
+    } else {
+        Index::new()
+    };
     let mut patch = BTreeMap::new();
     for (key, value) in after {
-        if remote.remove(&key) != Some(mark(&key, &value)) {
+        if remote.remove(&key) != Some(mark(&key, &value))
+            || remote_bindings.get(&key) != after_bindings.get(&key)
+        {
             patch.insert(key, Some(value));
         }
     }
     for key in remote.into_keys() {
         patch.insert(key, None);
     }
-    Ok(Pull { patch, conflicts })
+    Ok(Pull {
+        patch,
+        conflicts,
+        sync_bindings,
+    })
 }
 pub fn accept(
     db: &Connection,
@@ -416,13 +462,20 @@ pub fn accept(
 ) -> Result<()> {
     // No transaction is held over the network. A tap while a reply was in
     // flight must remain dirty for the next pass, never be silently overwritten.
-    if index(&read(db, sent.scope)?) != sent.head {
+    let current = read(db, sent.scope)?;
+    if index(&current) != sent.head || sent.bindings.as_ref() != Some(&bindings(&current)) {
         return Err("changed".into());
     }
-    put(db, sent.scope, answer.patch, official)?;
+    put(db, sent.scope, answer.patch, official, answer.sync_bindings)?;
+    let rows = read(db, sent.scope)?;
     let next = Base {
         peer: id.into(),
-        index: index(&read(db, sent.scope)?),
+        index: index(&rows),
+        bindings: if answer.sync_bindings {
+            bindings(&rows)
+        } else {
+            Index::new()
+        },
     };
     set_config(db, sent.scope.key(), &next)
 }

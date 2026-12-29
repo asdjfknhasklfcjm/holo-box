@@ -1,5 +1,8 @@
 use super::*;
-use crate::{model::Member, store};
+use crate::{
+    model::{Member, Source},
+    store,
+};
 use data::Scope::{Personal, Shared};
 use std::path::PathBuf;
 
@@ -25,6 +28,172 @@ fn cycle(host: &App, client: &App, domain: data::Scope, prefer: bool) -> usize {
     .unwrap();
     n
 }
+
+fn subtitles(member: &str) -> Source {
+    Source::new(
+        "biliVideo",
+        Some(member.into()),
+        "字幕组",
+        "9876543210",
+        "fan",
+    )
+}
+fn seed_source(app: &App, source: &Source) {
+    app.db()
+        .unwrap()
+        .execute(
+            "INSERT OR REPLACE INTO sources VALUES(?1,?2)",
+            rusqlite::params![source.id, json!(source).to_string()],
+        )
+        .unwrap();
+}
+fn subscription(app: &App) -> Source {
+    store::sources(&app.db().unwrap())
+        .unwrap()
+        .into_iter()
+        .find(|s| s.id == "biliVideo:9876543210")
+        .unwrap()
+}
+
+#[test]
+fn subtitle_source_conflict_respects_pairing_choice_and_local_poll_state() {
+    for prefer_phone in [false, true] {
+        let (_a, host) = empty();
+        let (_b, phone) = empty();
+        let mut mac = subtitles("shirakami-fubuki");
+        mac.manual = true;
+        mac.last_success = Some(123);
+        mac.publisher = Some("本机发布者".into());
+        let mut mobile = subtitles("sakuramiko");
+        mobile.label = "另一端的昵称".into();
+        mobile.failures = 3;
+        mobile.next_poll = 123456;
+        mobile.last_attempt = Some(789);
+        mobile.error = Some("本机错误".into());
+        seed_source(&host, &mac);
+        seed_source(&phone, &mobile);
+        assert_eq!(
+            cycle(&host, &phone, Shared, prefer_phone),
+            usize::from(!prefer_phone)
+        );
+        if prefer_phone {
+            mac.member_id.clone_from(&mobile.member_id);
+        } else {
+            mobile.member_id.clone_from(&mac.member_id);
+        }
+        assert_eq!(json!(subscription(&host)), json!(mac));
+        assert_eq!(json!(subscription(&phone)), json!(mobile));
+        assert_eq!(cycle(&host, &phone, Shared, false), 0);
+    }
+}
+#[test]
+fn subtitle_changes_reconcile_roles_unlink_and_reject_inflight_edits() {
+    let (_a, host) = empty();
+    let (_b, phone) = empty();
+    let mut source = subtitles("shirakami-fubuki");
+    source.manual = true;
+    seed_source(&host, &source);
+    assert_eq!(cycle(&host, &phone, Shared, false), 0);
+    assert!(!subscription(&phone).manual);
+
+    source.role = "creator".into();
+    seed_source(&phone, &source);
+    assert_eq!(cycle(&host, &phone, Shared, false), 0);
+    assert_eq!(subscription(&host).role, "creator");
+
+    let sent = data::push(&phone.db().unwrap(), Shared, "test", false).unwrap();
+    let copy = serde_json::from_value(json!(sent)).unwrap();
+    let reply = transact(&host, Shared, |db| data::merge(db, copy, &host.members)).unwrap();
+    source.member_id = None;
+    seed_source(&phone, &source);
+    let result = transact(&phone, Shared, |db| {
+        data::accept(db, "test", &sent, reply, &phone.members)
+    });
+    assert_eq!(result.unwrap_err(), "changed");
+    assert_eq!(cycle(&host, &phone, Shared, false), 0);
+    assert!(subscription(&host).member_id.is_none());
+
+    // Two concurrent edits after pairing always use the host, even if
+    // the initial preference was to keep the phone settings.
+    seed_source(&phone, &subtitles("sakuramiko"));
+    seed_source(&host, &subtitles("shirakami-fubuki"));
+    assert_eq!(cycle(&host, &phone, Shared, true), 1);
+    assert_eq!(
+        subscription(&phone).member_id.as_deref(),
+        Some("shirakami-fubuki")
+    );
+    assert_eq!(cycle(&host, &phone, Shared, false), 0);
+}
+
+#[test]
+fn legacy_switch_only_peer_and_upgrade_preserve_local_choices() {
+    let (_a, host) = empty();
+    let (_b, phone) = empty();
+    let mut mac = subtitles("shirakami-fubuki");
+    let mobile = subtitles("sakuramiko");
+    mac.enabled = false;
+    seed_source(&host, &mac);
+    seed_source(&phone, &mobile);
+    let sent = data::push(&phone.db().unwrap(), Shared, "test", false).unwrap();
+    let mut legacy = json!(sent);
+    legacy.as_object_mut().unwrap().remove("bindings");
+    let request = serde_json::from_value(legacy).unwrap();
+    let reply = transact(&host, Shared, |db| data::merge(db, request, &host.members)).unwrap();
+    let mut old_reply = json!(reply);
+    old_reply.as_object_mut().unwrap().remove("sync_bindings");
+    let reply = serde_json::from_value(old_reply).unwrap();
+    transact(&phone, Shared, |db| {
+        data::accept(db, "test", &sent, reply, &phone.members)
+    })
+    .unwrap();
+    assert!(!subscription(&phone).enabled);
+    assert_eq!(subscription(&phone).member_id, mobile.member_id);
+    assert_eq!(subscription(&host).member_id, mac.member_id);
+    // Both devices upgrade. A shared boolean alone cannot prove agreement.
+    assert_eq!(cycle(&host, &phone, Shared, false), 1);
+    assert_eq!(subscription(&phone).member_id, mac.member_id);
+    assert_eq!(cycle(&host, &phone, Shared, false), 0);
+}
+
+#[test]
+fn refreshed_subtitle_post_drops_old_member_but_keeps_bookmark() {
+    let (_a, host) = empty();
+    let (_b, phone) = empty();
+    seed_source(&host, &subtitles("shirakami-fubuki"));
+    seed_source(&phone, &subtitles("sakuramiko"));
+    let record = |source: &Source| {
+        let mut db = phone.db().unwrap();
+        let settings = store::settings(&db).unwrap();
+        let item = serde_json::from_value(json!({
+            "id":"bilibili:BV1test12345","platform":"bilibili","kind":"video",
+            "memberIds":[source.member_id],"title":"字幕组投稿","summary":"",
+            "url":"https://www.bilibili.com/video/BV1test12345",
+            "publisher":source.label,"role":source.role,"publishedAt":1,"receivedAt":2
+        }))
+        .unwrap();
+        store::record(
+            &mut db,
+            source,
+            &settings,
+            Ok(crate::provider::FeedResult {
+                activities: vec![item],
+                ..Default::default()
+            }),
+        )
+        .unwrap();
+    };
+    let old = subscription(&phone);
+    record(&old);
+    store::set_bookmark(&phone.db().unwrap(), "bilibili:BV1test12345", true).unwrap();
+    assert_eq!(cycle(&host, &phone, Shared, false), 1);
+    record(&subscription(&phone));
+    record(&old);
+    let saved = store::bookmarks(&phone.db().unwrap()).unwrap();
+    assert_eq!(saved.len(), 1);
+    assert_eq!(saved[0].member_ids, ["shirakami-fubuki"]);
+    assert_eq!(saved[0].received_at, 2);
+}
+
 fn book(app: &App, id: &str) {
     let item = json!({"id":id,"platform":"youtube","kind":"video","memberIds":[],"title":"sample","summary":"","url":"https://www.youtube.com/watch?v=abcdefghijk","publisher":"box","role":"official","publishedAt":1,"receivedAt":2});
     app.db()
@@ -170,7 +339,7 @@ async fn secure_loopback_pair_once_transfer_revoke() {
     let port = listener.local_addr().unwrap().port();
     let owner = app.clone();
     let task = tokio::spawn(async move {
-        for _ in 0..4 {
+        for _ in 0..5 {
             let (socket, _) = listener.accept().await.unwrap();
             let _ = handle(owner.clone(), socket).await;
         }
@@ -188,11 +357,20 @@ async fn secure_loopback_pair_once_transfer_revoke() {
     assert!(connect(pair, secret).await.is_err());
     let (_c, c) = empty();
     book(&c, "from-phone");
+    seed_source(&app, &subtitles("shirakami-fubuki"));
+    seed_source(&c, &subtitles("sakuramiko"));
     let mut io = connect(peer.id.clone(), peer.key).await.unwrap();
     let msg = transact(&c, Shared, |db| data::push(db, Shared, &peer.id, false)).unwrap();
     io.write(&msg).await.unwrap();
-    let _: data::Pull = io.read().await.unwrap();
+    let reply: data::Pull = io.read().await.unwrap();
+    assert_eq!(reply.conflicts, 1);
+    let mut io = connect(peer.id.clone(), peer.key).await.unwrap();
+    let personal = transact(&c, Personal, |db| data::push(db, Personal, &peer.id, false)).unwrap();
+    io.write(&personal).await.unwrap();
+    let reply: data::Pull = io.read().await.unwrap();
+    assert_eq!(reply.conflicts, 0);
     task.await.unwrap();
+    assert_eq!(check(&app).unwrap().conflicts, 1);
     assert_eq!(ids(&app), vec!["from-phone"]);
     state.peers.clear();
     set_config(&app.db().unwrap(), LINK, &state).unwrap();
@@ -283,6 +461,7 @@ async fn backups_and_status_exclude_private_pairing_data_and_leave_keeps_records
             key: secret_key().unwrap(),
             os: "macos".into(),
             at: 1,
+            shared_conflicts: 0,
         }),
         ..Default::default()
     };

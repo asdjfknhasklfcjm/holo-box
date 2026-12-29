@@ -707,6 +707,23 @@ pub fn set_source_enabled(db: &Connection, id: &str, enabled: bool) -> Result<()
     Ok(())
 }
 
+/// Merge portable subscription choices without importing another device's
+/// poll schedule, refresh queue, publisher metadata or failure history.
+pub(crate) fn sync_source(db: &Connection, incoming: Source, sync_bindings: bool) -> Result<()> {
+    let Some(mut local) = source_by_id(db, &incoming.id)? else {
+        return insert_source(db, &incoming);
+    };
+    if local.enabled != incoming.enabled {
+        local.enabled = incoming.enabled;
+        local.next_poll = 0;
+    }
+    if sync_bindings {
+        local.member_id = incoming.member_id;
+        local.role = incoming.role;
+    }
+    update_source(db, &local)
+}
+
 fn source_by_id(db: &Connection, id: &str) -> Result<Option<Source>> {
     let row: Option<String> = db
         .query_row("SELECT data FROM sources WHERE id=?1", [id], |row| {
@@ -988,9 +1005,17 @@ fn upsert_activity(db: &Connection, next: &Activity) -> Result<bool> {
             merged.published_at = old.published_at;
             merged.youtube_replay_verified = old.youtube_replay_verified;
         }
-        for member in &old.member_ids {
-            if !merged.member_ids.contains(member) {
-                merged.member_ids.push(member.clone());
+        // A subtitle upload or text post has one account assignment. Re-reading
+        // it after reassignment must not resurrect the former member. Keep
+        // combining credits for schedules and multi-source replay collections.
+        let subtitle_post = merged.platform == "bilibili"
+            && matches!(merged.kind.as_str(), "video" | "dynamic")
+            && (old.role == "fan" || merged.role == "fan");
+        if !subtitle_post {
+            for member in &old.member_ids {
+                if !merged.member_ids.contains(member) {
+                    merged.member_ids.push(member.clone());
+                }
             }
         }
         if merged.summary.is_empty() {

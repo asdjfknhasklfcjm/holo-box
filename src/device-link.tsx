@@ -179,7 +179,7 @@ export function DeviceLinkPanel(){
     <section className="panel hb-link">
       <div className="section-heading"><h2><Wifi size={18}/>{tr("局域网互联")}</h2>
         <button disabled={wait} className="secondary" onClick={()=>void run(client?"sync":"status","user")}><RefreshCw className={wait?"spin":""} size={14}/>{wait?tr("处理中…"):client?tr("立即同步"):tr("刷新")}</button></div>
-      <p>{tr("同步我推、订阅开关、自订主播、筛选预设、活动与画册及二创收藏、语言和外观。下载、素材、日历和通知仍由各设备管理。")}</p>
+      <p>{tr("同步我推、订阅开关及关联成员和账号角色、自订主播、筛选预设、活动与画册及二创收藏、语言和外观。下载、素材、日历和通知仍由各设备管理。")}</p>
       {active?<div className="hb-connected"><strong>{host?tr("本机为主机"):tr("已配对")} · {s.ip}</strong><Stamp at={s.at}/></div>:
         <p>{tr("先在 Mac 或 Windows 开启主机，再让手机连接同一 Wi-Fi。首次互联会自动备份，两边的收藏和我推会合并。")}</p>}
       {issue&&<p role="alert" className="form-error">{problem(issue)}</p>}

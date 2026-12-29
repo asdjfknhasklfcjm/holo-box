@@ -92,7 +92,7 @@
   "局域网互联": ["Local network sync", "LAN 同期", "區域網路互聯"],
   "立即同步": ["Sync now", "今すぐ同期", "立即同步"],
   "刷新": ["Refresh", "再読み込み", "重新整理"],
-  "同步我推、订阅开关、自订主播、筛选预设、活动与画册及二创收藏、语言和外观。下载、素材、日历和通知仍由各设备管理。": ["Sync favorites, source switches, custom channels, filters, activity, gallery and fan bookmarks, language and appearance. Downloads, materials, calendar and notifications stay local.", "推し、購読設定、追加チャンネル、フィルター、活動・画集・二次創作の保存、言語と外観を同期します。ダウンロード、素材、カレンダー、通知は端末別です。", "同步我推、訂閱開關、自訂主播、篩選預設、活動與畫冊及二創收藏、語言和外觀。下載、素材、日曆和通知仍由各裝置管理。"],
+  "同步我推、订阅开关及关联成员和账号角色、自订主播、筛选预设、活动与画册及二创收藏、语言和外观。下载、素材、日历和通知仍由各设备管理。": ["Sync favorites, subscription switches, linked members, account roles, custom channels, filters, activity, gallery and fan bookmarks, language and appearance. Downloads, materials, calendar and notifications stay local.", "推し、購読のオン・オフ、関連メンバー、アカウントの種別、追加チャンネル、フィルター、活動・画集・二次創作の保存、言語と外観を同期します。ダウンロード、素材、カレンダー、通知は端末別です。", "同步我推、訂閱開關及關聯成員和帳號角色、自訂主播、篩選預設、活動與畫冊及二創收藏、語言和外觀。下載、素材、日曆和通知仍由各裝置管理。"],
   "本机为主机": ["Hosting", "ホスト端末", "本機為主機"],
   "已配对": ["Paired", "ペアリング済み", "已配對"],
   "先在 Mac 或 Windows 开启主机，再让手机连接同一 Wi-Fi。首次互联会自动备份，两边的收藏和我推会合并。": ["Enable hosting on a Mac or Windows PC. Connect your phone to the same Wi-Fi. The first sync backs up your data and merges favorites and bookmarks.", "Mac または Windows でホストを有効にし、スマホを同じ Wi-Fi に接続してください。初回に自動バックアップし、推しと保存項目を統合します。", "先在 Mac 或 Windows 開啟主機，再讓手機連接同一 Wi-Fi。首次互聯會自動備份，兩邊的收藏和我推會合併。"],

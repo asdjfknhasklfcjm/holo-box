@@ -37,6 +37,8 @@ struct Peer {
     key: [u8; 32],
     os: String,
     at: i64,
+    #[serde(default)]
+    shared_conflicts: usize,
 }
 #[derive(Serialize, Deserialize, Default)]
 struct Link {
@@ -220,6 +222,7 @@ async fn handle(app: Arc<App>, mut socket: TcpStream) -> Result<()> {
             key: secret_key()?,
             os,
             at: now(),
+            shared_conflicts: 0,
         };
         {
             let db = app.db()?;
@@ -252,12 +255,19 @@ async fn handle(app: Arc<App>, mut socket: TcpStream) -> Result<()> {
             .iter_mut()
             .find(|p| p.id == id && p.key == key)
             .ok_or("revoked")?;
-        let answer = transact(&app, request.scope, |db| {
-            data::merge(db, request, &app.members)
-        })?;
+        let scope = request.scope;
+        let answer = transact(&app, scope, |db| data::merge(db, request, &app.members))?;
         peer.at = now();
         link.at = peer.at;
-        link.conflicts = answer.conflicts;
+        // A sync uses two connections. Keep the first count per device so
+        // another phone's request cannot be added to this phone's total.
+        link.conflicts = match scope {
+            data::Scope::Shared => {
+                peer.shared_conflicts = answer.conflicts;
+                answer.conflicts
+            }
+            data::Scope::Personal => std::mem::take(&mut peer.shared_conflicts) + answer.conflicts,
+        };
         set_config(&db, LINK, &link)?;
         answer
     };
